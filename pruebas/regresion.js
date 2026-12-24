@@ -209,6 +209,11 @@ check('«Ver mes completo» solo sale con un día elegido',!(await p.locator('#c
 await p.locator('#calendarDays .day:not(.muted):not(.other)').nth(4).click();await p.waitForTimeout(300);
 check('Y al elegir un día aparece y regresa al mes',await p.locator('#clearDay').isVisible()&&(await p.click('#clearDay'),await p.waitForTimeout(300),!(await p.locator('#clearDay').isVisible())));
 
+p=await open();await p.waitForTimeout(500);
+check('Teléfono: la barra es compacta',await p.evaluate(()=>{const r=[...document.querySelectorAll('.soma-nav button')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect());return r.length===3&&r.every(x=>x.height<=48)&&Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))<=320}));
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(500);
+check('Computadora: la barra sigue arriba, sin píldora',await p.evaluate(()=>{const n=document.querySelector('.soma-nav').getBoundingClientRect();return n.top<80&&!document.getElementById('smartPill').getClientRects().length&&!!document.getElementById('topAdd').getClientRects().length&&document.querySelectorAll('.soma-nav [data-view]').length===2}));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
