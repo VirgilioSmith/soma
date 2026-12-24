@@ -1469,8 +1469,8 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
  #health-panel-resumen #vxBodyAreaList .vx-body-group:not(.open) .vx-zone-summary-row{display:none!important}
  #health-panel-resumen #vxBodyAreaList .vx-body-group.open{padding-bottom:8px!important}
 }
-.top .actions #dataBtn{display:grid;place-items:center;width:40px;min-width:40px;height:40px;padding:0}
-@media(max-width:760px){.top .actions #dataBtn,.top .actions #themeBtn{width:38px;min-width:38px;height:38px;min-height:38px}}
+.top .actions #profileBtn{display:grid;place-items:center;width:40px;min-width:40px;height:40px;padding:0}
+@media(max-width:760px){.top .actions #profileBtn,.top .actions #themeBtn{width:38px;min-width:38px;height:38px;min-height:38px}}
 
 /* Formularios: guardar siempre a la vista, lo opcional plegado */
 #modal .dialog-buttons{position:sticky;bottom:-22px;background:var(--surface);margin:14px -4px -6px;padding:12px 4px 14px;border-top:1px solid var(--line);z-index:2}
@@ -1561,12 +1561,36 @@ html{background:#F6F1EA}html:has(body.dark){background:#0B1412}
 #hoyRing small{display:block!important;font-size:8px;line-height:1.1}#hoyRing small br,#hoyRing small i{display:none}
 }
 #hoyRing small i{font-style:normal}
+/* Barra flotante, igual en teléfono y computadora */
+.app>header.top #topAdd{display:none!important}
+.soma-nav{position:fixed!important;display:flex!important;flex-direction:row!important;align-items:center;gap:8px;left:50%!important;right:auto!important;top:auto!important;transform:translateX(-50%)!important;bottom:max(10px,calc(env(safe-area-inset-bottom) - 14px))!important;width:min(460px,calc(100vw - 24px))!important;margin:0!important;padding:7px!important;border-radius:100px!important;z-index:40}
+.soma-nav button[data-view]{flex:none;width:56px!important;height:52px;min-height:52px!important;flex-direction:column;justify-content:center;gap:2px;padding:0!important;font-size:10px;border-radius:100px}
+body[data-active-view=hoy] .soma-nav [data-view=hoy],body:not([data-active-view=hoy]) .soma-nav [data-view=salud]{display:none!important}
+.soma-nav #quickAdd{display:flex!important;flex:none;width:52px!important;height:52px!important;min-height:52px!important;margin:0!important;border-radius:50%}
+#smartPill{flex:1;min-width:0;height:56px;display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;padding:0 18px!important;border-radius:100px;text-align:left;color:var(--ink)!important}
+#smartPill i{flex:none;display:grid;color:var(--green)}#smartPill i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#smartPill[data-tone=late] i,#smartPill[data-tone=now] i{color:#c4472c}
+#smartPill span{min-width:0;display:grid;line-height:1.25}#smartPill b,#smartPill small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#smartPill b{font-size:14px}#smartPill small{font-size:11.5px;color:var(--muted)}
+/* Cristal: cada pieza flota sola */
+.soma-nav{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px}
+.soma-nav>button,.soma-nav #quickAdd,.soma-nav button[aria-selected]{background:rgba(255,255,255,.82)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 28px rgba(20,45,38,.16)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.soma-nav button[data-view]{width:56px!important;height:56px;min-height:56px!important;color:var(--green)!important}
+.soma-nav button[data-view] span{display:none}.soma-nav button[data-view] svg{width:24px;height:24px}
+.soma-nav #quickAdd{width:56px!important;height:56px!important;min-height:56px!important;color:#c4472c!important}.soma-nav #quickAdd svg{width:26px;height:26px}
+body.dark .soma-nav>button,body.dark .soma-nav #quickAdd{background:rgba(30,52,45,.74)!important;border-color:rgba(255,255,255,.12)!important}
+body.dark .soma-nav button[data-view]{color:#bfe3d3!important}body.dark .soma-nav #quickAdd,body.dark #smartPill[data-tone=late] i,body.dark #smartPill[data-tone=now] i{color:#ff9d80!important}
+body{padding-bottom:96px!important}
+.app{max-width:1180px}
+.me-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.me-box{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:2px}.me-box small,.me-box span{font-size:11px;color:var(--muted)}.me-box strong{font-size:20px}
+.me-title{margin:14px 0 6px}.me-year{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0 3px;font-size:12px}
+.me-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13px}.me-row small{display:block;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="86 21" transform="rotate(-58 20 20)"/><circle cx="20" cy="20" r="7" fill="var(--coral)"/></svg><span>soma</span></div><div class="actions"><button class="btn icon" id="dataBtn" aria-label="Mis datos" title="Mis datos"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg></button><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
-<nav aria-label="Secciones" class="nav soma-nav"><button type="button" data-view="hoy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button type="button" data-view="salud" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button></nav>
+<header class="top"><div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="86 21" transform="rotate(-58 20 20)"/><circle cx="20" cy="20" r="7" fill="var(--coral)"/></svg><span>soma</span></div><div class="actions"><button class="btn icon" id="profileBtn" aria-label="Mi perfil" title="Mis datos"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg></button><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
+<nav aria-label="Secciones" class="nav soma-nav"><button type="button" data-view="hoy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button type="button" data-view="salud" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="smartPill"><i aria-hidden="true"><svg viewBox="0 0 24 24"></svg></i><span><b></b><small></small></span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button></nav>
 <main>
 <section class="view active" id="view-hoy" aria-label="Hoy">
  <header class="hoy-head"><p class="hoy-date" id="hoyDate"></p><h1 id="hoyHello"></h1><p class="hoy-thanks">Gracias a Dios por la vida. Vamos a cuidarla.</p></header>
@@ -1627,7 +1651,7 @@ html{background:#F6F1EA}html:has(body.dark){background:#0B1412}
 <div class="goal-workspace"><article class="panel goal-collection"><div class="panel-heading"><div><span class="eyebrow">Ideas para explorar<span class="demo-only"> · ejemplos simulados</span></span><h3>Mis deseos y decisiones</h3><p>Selecciona una meta para entrar en su contexto.</p></div></div><div id="goalCards"></div><div class="goal-ideas"><button class="idea-pill" data-goal-template="health">＋ Salud</button><button class="idea-pill" data-goal-template="home">＋ Casa</button><button class="idea-pill" data-goal-template="trip">＋ Viaje</button><button class="idea-pill" data-goal-template="custom">＋ Otra meta</button></div></article><article class="panel goal-inspector" id="goalInspector"></article></div>
 </section>
 
-</main><footer class="footer"><span><b>soma</b> — Cuerpo, propósito y gratitud.</span><span><span id="dataKind">Datos de ejemplo</span> · Se guarda en este navegador</span></footer>
+</main>
 </div>
 <div class="overlay" id="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog-top"><h2 id="modalTitle"></h2><button type="button" class="close" id="modalClose" aria-label="Cerrar">×</button></div><form id="modalForm"></form></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -1719,7 +1743,7 @@ function load(){let found=readStore('vive-bienestar-v2');if(found.raw===null)fou
  s.tech=amountOf(s.tech);s.saving=amountOf(s.saving);s.referenceMonth=thisMonth();if(repaired&&found.raw!==null)rescue(found.raw);return s}
 const thisMonth=()=>new Date().toLocaleDateString('en-CA').slice(0,7);
 let state=load(),currentView='inicio',calMonth=thisMonth(),selectedDay=null,agendaCat='all';
-const saveFailed=()=>setTimeout(()=>toast('No se pudo guardar. Libera espacio y guarda una copia.'),0);
+const saveFailed=()=>setTimeout(()=>toast('No se pudo guardar. Libera espacio en el teléfono.'),0);
 function persist(){try{localStorage.setItem('vive-bienestar-v2',JSON.stringify(state))}catch(e){saveFailed()};render()}
 const category=id=>state.categories.find(c=>c.id===id)||CATS[3];
 const spent=(id,month)=>state.movements.filter(m=>(!id||m.cat===id)&&(!month||m.date.startsWith(month))).reduce((a,m)=>a+Number(m.amount||0),0);
@@ -2154,51 +2178,16 @@ paintBar();
 /* Teléfono: al elegir una meta, se muestra su detalle. */
 document.addEventListener('click',e=>{if(!matchMedia('(max-width:760px)').matches||!e.target.closest('#view-metas [data-goal-id]'))return;setTimeout(()=>document.getElementById('goalInspector').scrollIntoView({behavior:'smooth',block:'start'}),60)},true);
 </script>
-<input type="file" id="somaRestore" accept="application/json,.json" hidden>
-<script>
-/* Mis datos: todo vive en este navegador; aquí se respalda, se restaura o se empieza de cero. */
-const MINE='soma-datos-propios';
-function markData(){let mine=false;try{mine=localStorage.getItem(MINE)==='1'}catch{};document.body.classList.toggle('own-data',mine);const el=document.getElementById('dataKind');if(el)el.textContent=mine?'Tus datos':'Datos de ejemplo'}
-function dataSheet(){openDialog('Mis datos',`<p class="form-help">Lo que registras se guarda solo en este navegador. Guarda una copia de vez en cuando.</p><div class="quick"><button type="button" data-soma="backup"><b>Guardar una copia</b><small>Descarga un archivo con tus registros</small></button><button type="button" data-soma="restore"><b>Recuperar una copia</b><small>Reemplaza lo que ves por el archivo</small></button><button type="button" data-soma="fresh"><b>Empezar con mis datos</b><small>Quita los registros que hay y deja la app en blanco</small></button></div>`,()=>false)}
-function backupData(){const blob=new Blob([JSON.stringify({app:'soma',saved:new Date().toISOString(),state,give:v7.give},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`soma-copia-${new Date().toLocaleDateString('en-CA')}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia descargada')}
-function writeData(next,give){try{localStorage.setItem('vive-bienestar-v2',JSON.stringify(next));localStorage.setItem('vive-el-hoy-integral-v7',JSON.stringify({...v7,give}));localStorage.setItem(MINE,'1')}catch{toast('No se pudo guardar en este navegador');return}location.reload()}
-document.getElementById('dataBtn').onclick=dataSheet;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-soma]');if(!b)return;const k=b.dataset.soma;
- if(k==='backup')backupData();
- else if(k==='restore')document.getElementById('somaRestore').click();
- else if(confirm('¿Empezar en blanco? Se quitan las citas, chequeos, inversiones, ayudas y metas que hay ahora. Si quieres conservarlos, cancela y guarda una copia primero.'))writeData({...state,movements:[],events:[],goals:[],checkups:[],tech:0,saving:0},[])});
-document.getElementById('somaRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='soma'||!['movements','events','goals','checkups'].every(k=>Array.isArray(d.state?.[k]))||!Array.isArray(d.give))throw 0;if(confirm('¿Reemplazar lo que ves ahora por esta copia?'))writeData(d.state,d.give)}catch{toast('Ese archivo no es una copia de soma')}};
-markData();
-</script>
 <script>
 /* Cada pestaña recuerda por dónde ibas. */
 const places={};const placedShow=show;show=function(view){const from=currentView;if(from!==view)places[from]=scrollY;placedShow(view);if(from!==view)requestAnimationFrame(()=>scrollTo({top:places[view]||0,behavior:'instant'}))};
-/* Instalar: botón directo donde el navegador lo permite; en iPhone, los pasos. */
 let installPrompt=null;const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 addEventListener('appinstalled',()=>{installPrompt=null;toast('soma quedó instalada')});
-const plainDataSheet=dataSheet;
-document.getElementById('dataBtn').onclick=()=>{plainDataSheet();const list=document.querySelector('#modalForm .quick');if(!list||installed())return;
- const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
- if(installPrompt)list.insertAdjacentHTML('afterbegin','<button type="button" id="installBtn"><b>Instalar en este teléfono</b><small>Ábrela desde tu pantalla de inicio</small></button>');
- else if(ios)list.insertAdjacentHTML('afterend','<p class="install-note"><b>Instálala en tu iPhone:</b> en Safari toca Compartir y luego «Añadir a pantalla de inicio».</p>')};
-document.addEventListener('click',async e=>{if(!e.target.closest('#installBtn')||!installPrompt)return;const ask=installPrompt;installPrompt=null;closeDialog();ask.prompt()});
 </script>
 <script>
-/* La copia: se comparte desde el teléfono cuando se puede, y se recuerda cuándo fue la última. */
-const LAST='soma-ultima-copia';
-const noteCopy=()=>{try{localStorage.setItem(LAST,new Date().toLocaleDateString('en-CA'))}catch{}};
-const downloadCopy=backupData;
-backupData=async function(){const name=`soma-copia-${new Date().toLocaleDateString('en-CA')}.json`,file=new File([JSON.stringify({app:'soma',saved:new Date().toISOString(),state,give:v7.give},null,2)],name,{type:'application/json'});
- if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Copia de soma'});noteCopy();toast('Copia guardada');return}catch(e){if(e.name==='AbortError')return}}
- downloadCopy();noteCopy()};
-const copySheet=document.getElementById('dataBtn').onclick;
-document.getElementById('dataBtn').onclick=()=>{copySheet();const help=document.querySelector('#modalForm .form-help');if(!help)return;let last=null;try{last=localStorage.getItem(LAST)}catch{}
- const days=last?Math.round((new Date(new Date().toLocaleDateString('en-CA'))-new Date(last))/864e5):null;
- help.insertAdjacentHTML('beforeend',`<br><b>${days===null?'Todavía no has guardado una copia.':days===0?'Última copia: hoy.':`Última copia: hace ${days} ${days===1?'día':'días'}.`}</b>`)};
 /* Pide al navegador que no borre los registros para liberar espacio. */
-let own=false;try{own=localStorage.getItem(MINE)==='1'}catch{}
-if(own)navigator.storage?.persist?.().catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
 </script>
 <script>
 /* Dos caminos para el aviso: el calendario del teléfono o Google Calendar. */
@@ -2214,15 +2203,11 @@ addToCalendar=function(id){const ev=state.events.find(x=>x.id===id);if(!ev)retur
 <script>
 /* Resguardo: otras ventanas, cambio de día, datos dañados y registro de fallos. */
 function reloadData(){const open=!$('modal').hidden||$('v7Dialog').open;if(open){closeDialog();v7DialogClose();toast('Hubo cambios en otra ventana. Vuelve a abrir el formulario.')}
- const month=state.referenceMonth;state=load();state.referenceMonth=month;if(!Array.isArray(state.goals))state.goals=structuredClone(GOAL_EXAMPLES);if(!Array.isArray(state.checkups))state.checkups=[];v7=v7Load();markData();render()}
+ const month=state.referenceMonth;state=load();state.referenceMonth=month;if(!Array.isArray(state.goals))state.goals=structuredClone(GOAL_EXAMPLES);if(!Array.isArray(state.checkups))state.checkups=[];v7=v7Load();render()}
 addEventListener('storage',e=>{if(e.key===null||e.key==='vive-bienestar-v2'||e.key===V7_STORAGE)reloadData()});
 let seenDay=localToday();
 document.addEventListener('visibilitychange',()=>{const now=localToday();if(document.hidden||now===seenDay)return;const before=seenDay.slice(0,7);seenDay=now;state.referenceMonth=thisMonth();if(calMonth===before)calMonth=thisMonth();render()});
-function downloadRescue(){const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};const list=JSON.stringify({recuperado:read(RESCUE),fallos:read('soma-errores')},null,2);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([list],{type:'application/json'}));a.download='soma-datos-recuperados.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const rescueSheet=document.getElementById('dataBtn').onclick;
-document.getElementById('dataBtn').onclick=()=>{rescueSheet();let kept=false;try{kept=!!(localStorage.getItem(RESCUE)||localStorage.getItem('soma-errores'))}catch{}const list=document.querySelector('#modalForm .quick');if(kept&&list)list.insertAdjacentHTML('beforeend','<button type="button" id="rescueBtn"><b>Descargar recuperación y fallos</b><small>Originales dañados y registro de errores</small></button>')};
-document.addEventListener('click',e=>{if(e.target.closest('#rescueBtn'))downloadRescue()});
-if(rescued)setTimeout(()=>toast('Había datos dañados. Guardamos el original: míralo en Mis datos.'),300);
+if(rescued)setTimeout(()=>toast('Había datos dañados. Guardamos una copia del original.'),300);
 </script>
 <script>
 /* La galería reúne las inspiraciones y tus metas propias; el detalle se abre al tocar una. */
@@ -2263,6 +2248,54 @@ document.addEventListener('click',e=>{if(!matchMedia('(max-width:760px)').matche
 /* Cada campo queda unido a su nombre: el lector de pantalla lo anuncia y tocar el nombre lo selecciona. */
 function linkLabels(){document.querySelectorAll('#modalForm .field').forEach((f,i)=>{const label=f.querySelector('label'),field=f.querySelector('input,select,textarea');if(!label||!field)return;field.id=field.id||`campo-${field.name||'fijo'}-${i}`;label.htmlFor=field.id})}
 new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{childList:true,subtree:true});
+</script>
+<script>
+/* Píldora de hoy, sin datos de ejemplo y perfil con edad. */
+(function(){
+ const SEEDS={movements:exampleMovements,events:exampleEvents,goals:GOAL_EXAMPLES,checkups:[{id:9301,zone:'eyes',date:'2026-08-07',name:'Consulta visual',amount:0},{id:9302,zone:'mouth',date:'2026-09-20',name:'Consulta dental',amount:0},{id:9303,zone:'chest',date:'2026-11-06',name:'Consulta general',amount:0}]};
+ /* Solo se retira un ejemplo que sigue igual; lo retirado queda guardado aparte. */
+ function dropExamples(){try{if(localStorage.getItem('soma-sin-ejemplos'))return;
+   const same=(a,b)=>Object.keys(b).every(k=>String(a[k])===String(b[k])),out={};
+   const clean=(list,seeds,k)=>list.filter(x=>{const demo=seeds.some(d=>d.id===x.id&&same(x,d));if(demo)(out[k]=out[k]||[]).push(x);return !demo});
+   const next={...state};for(const k in SEEDS)next[k]=clean(state[k]||[],SEEDS[k],k);
+   const give=clean(v7.give,v7Demo.give,'give');
+   if(next.tech===initial.tech&&next.saving===initial.saving){out.cifras={tech:next.tech,saving:next.saving};next.tech=0;next.saving=0}
+   localStorage.setItem('soma-ejemplos-retirados',JSON.stringify(out));
+   localStorage.setItem('vive-bienestar-v2',JSON.stringify(next));localStorage.setItem(V7_STORAGE,JSON.stringify({...v7,give}));
+   state=next;v7={...v7,give};localStorage.setItem('soma-sin-ejemplos','1')}catch{}}
+
+ const BIRTH='soma-nacimiento';
+ const birth=()=>{try{const v=localStorage.getItem(BIRTH);return v&&validDate(v)&&v<=localToday()?v:''}catch{return ''}};
+ const ageAt=iso=>{const b=birth();if(!b||iso<b)return null;const n=Number(iso.slice(0,4))-Number(b.slice(0,4));return iso.slice(5)<b.slice(5)?n-1:n};
+ const since=iso=>{const d=Math.round((toDate(localToday())-toDate(iso))/864e5);if(d<=0)return 'hoy';if(d<45)return `hace ${d} ${d===1?'día':'días'}`;const m=Math.round(d/30.4);if(m<24)return `hace ${m} meses`;return `hace ${Math.floor(m/12)} años`};
+ function profile(){const list=[...state.checkups].sort((a,b)=>b.date.localeCompare(a.date)),b=birth(),year=localToday().slice(0,4),last=list[0];
+  const zone=id=>(ZONES.find(z=>z.id===id)||{}).label||'';
+  const years={};for(const c of list)(years[c.date.slice(0,4)]=years[c.date.slice(0,4)]||[]).push(c);
+  const box=(t,v,n)=>`<div class="me-box"><small>${t}</small><strong>${esc(v)}</strong><span>${esc(n)}</span></div>`;
+  openDialog('Mi perfil',`<div class="field"><label for="meBirth">Fecha de nacimiento</label><input id="meBirth" name="birth" type="date" max="${localToday()}" value="${b}"></div>
+  <div class="me-grid">${box('Edad',b?ageAt(localToday())+' años':'—',b?'calculada hoy':'pon tu fecha')}${box('Chequeos',list.length,`${(years[year]||[]).length} este año`)}${box('Último',last?since(last.date):'—',last?zone(last.zone):'sin registros')}${box('En salud',money(spent('health')),'en total')}</div>
+  ${list.length?'<h4 class="me-title">Por año</h4>'+Object.keys(years).sort().reverse().map(y=>`<div class="me-year"><b>${y}</b><span>${years[y].length} ${years[y].length===1?'chequeo':'chequeos'}</span></div>${years[y].map(c=>`<div class="me-row"><span>${esc(c.name)}<small>${shortDate(c.date)}${ageAt(c.date)!==null?` · a los ${ageAt(c.date)}`:''}</small></span><button type="button" class="btn textbtn sm" data-me-zone="${esc(c.zone)}">Ver</button></div>`).join('')}`).join(''):''}
+  <div class="modal-actions"><button type="submit" class="btn primary">Guardar</button></div>`,data=>{const v=String(data.get('birth')||'');try{v&&validDate(v)&&v<=localToday()?localStorage.setItem(BIRTH,v):localStorage.removeItem(BIRTH)}catch{toast('No se pudo guardar')}})}
+ document.getElementById('profileBtn').onclick=profile;
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-me-zone]');if(!b)return;closeDialog();show('salud');switchHealthTab('mapa');zoneSelect(b.dataset.meZone)});
+
+ /* Lo más importante de hoy, en una línea. */
+ let pillGo='';
+ const PILL={late:'<path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4.5M12 17.2v.1"/>',now:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',ok:'<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>'};PILL.next=PILL.now;
+ function paintPill(){const el=document.getElementById('smartPill');if(!el)return;const today=localToday(),open=planned().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const late=open.filter(e=>e.date<today&&e.cat==='health'),now=open.filter(e=>e.date===today),next=open.find(e=>e.date>today);
+  let tone='ok',title='Todo al día',note='Tu agenda de salud';pillGo='';
+  if(now.length){tone='now';title=now[0].name;note=`Hoy${now[0].time?' · '+now[0].time:''}${now.length>1?` · y ${now.length-1} más`:''}`;pillGo='agenda'}
+  else if(late.length){tone='late';title=`${late.length} ${late.length===1?'vencido':'vencidos'}`;note='Tu agenda de salud';pillGo='agenda'}
+  else if(next){const d=Math.round((toDate(next.date)-toDate(today))/864e5);tone='next';title=next.name;note=d===1?'Mañana':`En ${d} días`;pillGo='agenda'}
+  el.dataset.tone=tone;el.querySelector('svg').innerHTML=PILL[tone];el.querySelector('b').textContent=title;el.querySelector('small').textContent=note}
+ document.getElementById('smartPill').onclick=()=>{if(currentView!=='hoy')show('hoy');
+  setTimeout(()=>{if(pillGo)document.querySelector('[data-vx-calendar-jump]')?.click();else scrollTo({top:0,behavior:'smooth'})},currentView==='hoy'?0:80)};
+ const rows=()=>{if(!birth())return;document.querySelectorAll('#view-salud .body-history-row').forEach(r=>{const id=Number(r.querySelector('[data-check-delete]')?.dataset.checkDelete),c=state.checkups.find(x=>x.id===id),t=r.querySelector('small');if(c&&t&&ageAt(c.date)!==null&&!t.dataset.age){t.dataset.age='1';t.append(` · a los ${ageAt(c.date)}`)}})};
+ new MutationObserver(rows).observe(document.getElementById('view-salud'),{childList:true,subtree:true});
+ const base=render;render=function(){base();paintPill();rows()};
+ dropExamples();document.body.dataset.activeView=currentView;render();
+})();
 </script>
 </body>
 </html>

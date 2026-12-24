@@ -9,8 +9,9 @@ const server=http.createServer((q,r)=>{let f=decodeURIComponent(new URL(q.url,'h
 let passed=0;const failed=[];
 const check=(name,ok,detail='')=>{if(ok)passed++;else failed.push(name+(detail?' → '+JSON.stringify(detail):''));console.log((ok?'  ok  ':'FALLA ')+name)};
 (async()=>{await new Promise(r=>server.listen(0,r));const URL_=`http://localhost:${server.address().port}/`;const browser=await chromium.launch();const all=[];
-async function open({seed,device='iPhone 13'}={}){const c=await browser.newContext({...devices[device],acceptDownloads:true});
+async function open({seed,device='iPhone 13',examples=false}={}){const c=await browser.newContext({...devices[device],acceptDownloads:true});
  if(seed)await c.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
+ if(!examples)await c.addInitScript(()=>localStorage.setItem('soma-sin-ejemplos','1'));
  const p=await c.newPage();p.errors=[];all.push(p);p.on('pageerror',e=>p.errors.push(e.message));p.on('console',m=>{if(/Content Security Policy/.test(m.text()))p.errors.push(m.text())});p.on('dialog',d=>d.accept());
  await p.goto(URL_);await p.waitForTimeout(600);return p}
 const submit=async(p,values={},form='modalForm')=>{await p.evaluate(([values,form])=>{const f=document.getElementById(form);for(const k in values)f.elements[k].value=values[k];f.requestSubmit()},[values,form]);await p.waitForTimeout(250)};
@@ -22,7 +23,7 @@ let p;
 p=await open({seed:{[K]:'{"movements":[{"id":1,"name":"MIO"'}});await p.evaluate(()=>persist());
 check('H02 datos dañados: el original se conserva',await p.evaluate(()=>(localStorage.getItem('soma-recuperacion')||'').includes('MIO')));
 check('H02 datos dañados: no se mezclan ejemplos',await p.evaluate(()=>state.movements.length+state.events.length+state.goals.length+state.checkups.length)===0);
-await p.click('#dataBtn');check('H02 se puede descargar lo recuperado',await p.locator('#rescueBtn').count()===1);
+
 
 p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:1,cat:'health',name:'x',amount:5},null,{id:'abc',name:'y',date:'2026-01-02',amount:'7',extra:'se conserva'}],events:[null,{}]})}});
 check('H03 registros mal formados no rompen la app',p.errors.length===0&&await p.locator('#intelTitle').textContent()!=='',p.errors);
@@ -89,22 +90,28 @@ check('Registro sin fecha: se repara guardando el original',p.errors.length===0&
 p=await open();
 check('H12 sin aviso visual ficticio',await p.evaluate(()=>{show('inicio');state.events=[{id:3,cat:'health',name:'a',date:'2030-05-10',status:'planned',time:'',amount:0,remind:3}];calMonth='2030-05';selectedDay=null;renderAgenda();const t=document.getElementById('agendaEvents').textContent;return !t.includes('Aviso visual')}));
 check('H15 pregunta sin responder para la IA',await p.evaluate(async()=>{let t='';navigator.clipboard.writeText=async s=>{t=s};state.goals=[{id:5,title:'t',why:'porque sí quiero',origin:'yes',audience:''}];copyGoalForAI(5);return t.includes('la viera?: Sin responder')}));
-await p.evaluate(()=>show('hoy'));await p.click('#dataBtn');check('H17 el fondo queda inerte',await p.evaluate(()=>document.querySelector('.app').inert));await p.click('#modalClose');await p.waitForTimeout(200);
-check('H17 el foco vuelve al botón',await p.evaluate(()=>!document.querySelector('.app').inert&&document.activeElement.id==='dataBtn'));
+await p.evaluate(()=>show('hoy'));await p.click('#profileBtn');check('H17 el fondo queda inerte',await p.evaluate(()=>document.querySelector('.app').inert));await p.click('#modalClose');await p.waitForTimeout(200);
+check('H17 el foco vuelve al botón',await p.evaluate(()=>!document.querySelector('.app').inert&&document.activeElement.id==='profileBtn'));
 check('H20 mapa accesible',await p.evaluate(()=>{show('salud');switchHealthTab('mapa');return document.querySelector('.body-svg').getAttribute('role')==='group'}));
 check('H21 zona ovalada marca lo agendado',await p.evaluate(()=>{state.events=[{id:2,cat:'health',name:'o',zone:'head',date:'2030-01-01',status:'planned',time:'',amount:0}];renderBody();return document.querySelector('ellipse[data-body-zone=head]').classList.contains('is-planned')}));
 p=await open();await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('quota')};v7Open()});await submit(p,{title:'x'},'v7Form');
 check('H13 un guardado fallido se ve',(await p.locator('#toast').textContent()).startsWith('No se pudo guardar'));
 p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amount:'1'});check('H24 nombre vacío avisa',await p.locator('#toast').textContent()==='Escribe qué hiciste');
 
-// Copia, en blanco, recuperación
-p=await open();await p.click('#dataBtn');const [d]=await Promise.all([p.waitForEvent('download'),p.click('[data-soma=backup]')]);const copy=path.join(os.tmpdir(),'soma-prueba.json');await d.saveAs(copy);
-const shape=()=>p.evaluate(()=>[state.movements.length,state.events.length,state.goals.length,state.checkups.length,v7.give.length]);const original=await shape();
-await p.click('#modalClose');await p.click('#dataBtn');await Promise.all([p.waitForEvent('load'),p.click('[data-soma=fresh]')]);await p.waitForTimeout(600);
-check('Empezar en blanco deja todo en cero',(await shape()).every(x=>x===0));
-check('H22 sin textos de ejemplo con datos propios',await p.evaluate(()=>[...document.querySelectorAll('.demo-only')].every(e=>getComputedStyle(e).display==='none')));
-await p.click('#dataBtn');const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('[data-soma=restore]')]);await Promise.all([p.waitForEvent('load'),fc.setFiles(copy)]);await p.waitForTimeout(600);
-check('La copia se recupera completa',JSON.stringify(await shape())===JSON.stringify(original),[await shape(),original]);
+// Sin ejemplos, perfil y píldora
+p=await open({examples:true});
+check('Una instalación nueva empieza sin ejemplos',await p.evaluate(()=>state.movements.length+state.events.length+state.goals.length+state.checkups.length+v7.give.length+state.tech+state.saving===0));
+check('Sin textos de ejemplo ni menú de datos',await p.evaluate(()=>!document.body.innerText.includes('Datos de ejemplo')&&!document.body.innerText.includes('Se guarda en este navegador')&&!document.getElementById('dataBtn')));
+check('Píldora sin nada pendiente',(await p.locator('#smartPill b').textContent())==='Todo al día');
+await p.reload();await p.waitForTimeout(600);check('Los ejemplos no vuelven',await p.evaluate(()=>state.events.length+state.goals.length===0));
+p=await open({examples:true,seed:{[K]:JSON.stringify({...empty,movements:[{id:101,cat:'health',name:'MIO',amount:5,date:'2026-12-01'},{id:7,cat:'live',name:'OTRO',amount:9,date:'2026-12-02'}],events:[{id:1,name:'Chequeo de la vista',cat:'health',date:'2026-11-20',time:'09:30',amount:1800,frequency:'Según indicación',status:'planned',remind:3,place:'Consulta oftalmológica',kind:'Vista',note:'Preguntar por revisión de la visión.'}],tech:500,saving:25000})}});
+check('Se conserva lo tuyo y lo que cambiaste',await p.evaluate(()=>state.movements.length===2&&state.tech===500&&state.saving===25000&&state.events.length===0));
+check('Lo retirado queda guardado aparte',await p.evaluate(()=>localStorage.getItem('soma-ejemplos-retirados').includes('Chequeo de la vista')));
+await p.evaluate(()=>{state.events.push({id:50,cat:'health',name:'Cita de prueba',date:localToday(),time:'10:00',status:'planned',amount:0});state.checkups.push({id:51,zone:'eyes',name:'Vista',date:'2020-03-01',amount:0});persist()});
+check('La píldora muestra lo de hoy',(await p.locator('#smartPill b').textContent())==='Cita de prueba');
+await p.click('#profileBtn');await submit(p,{birth:'1996-05-10'});await p.click('#profileBtn');
+check('El perfil calcula la edad y la de cada chequeo',await p.evaluate(()=>{const t=document.getElementById('modalForm').innerText,n=new Date(),a=n.getFullYear()-1996-((n.getMonth()+1)*100+n.getDate()<510?1:0);return t.includes(a+' años')&&t.includes('a los 23')}));
+await p.click('#modalClose');
 
 // Sin conexión y teléfono
 p=await open();await p.evaluate(()=>navigator.serviceWorker.ready);await p.goto(URL_+'?a=1');await p.goto(URL_+'?a=2');await p.waitForTimeout(600);
@@ -179,7 +186,7 @@ check('Señal débil: la versión nueva queda guardada para la próxima',(await 
 await p.reload();version='OTRA';await p.reload();await p.waitForTimeout(500);check('Con buena señal se ve la versión nueva de inmediato',(await p.title()).startsWith('OTRA'),await p.title());version='';
 
 p=await open();await p.waitForTimeout(300);
-check('Barra: el + va al final a la derecha',await p.evaluate(()=>{const b=[...document.querySelectorAll('.soma-nav button')].sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left);return b.at(-1).id==='quickAdd'&&b.length===3}));
+check('Barra: el + va al final a la derecha',await p.evaluate(()=>{const b=[...document.querySelectorAll('.soma-nav button')].filter(x=>x.getClientRects().length).sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left);return b.at(-1).id==='quickAdd'&&b.length===3}));
 check('Barra: queda pegada abajo',await p.evaluate(()=>innerHeight-document.querySelector('.soma-nav').getBoundingClientRect().bottom<=10));
 
 p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
@@ -208,8 +215,7 @@ await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(
 check('H16 al volver otro día se actualiza el mes',await q.evaluate(()=>state.referenceMonth==='2030-02'&&calMonth==='2030-02'));
 await q.evaluate(()=>{document.body.addEventListener('fallo',()=>{throw new Error('prueba')},{once:true});document.body.dispatchEvent(new Event('fallo'))});
 check('H25 un fallo queda registrado y avisado',await q.evaluate(()=>localStorage.getItem('soma-errores').includes('prueba')&&document.getElementById('toast').textContent.startsWith('Algo falló')));
-await q.click('#dataBtn');const [log]=await Promise.all([q.waitForEvent('download'),q.click('#rescueBtn')]);
-check('H25 el registro de fallos se puede descargar',fs.readFileSync(await log.path(),'utf8').includes('prueba'));await ctx.close();
+await ctx.close();
 
 const errors=[...new Set(all.flatMap(p=>p.errors))];check('Sin errores de ejecución ni bloqueos de la política de contenido',!errors.length,errors);
 console.log(`\n${passed} pasan, ${failed.length} fallan`);failed.forEach(f=>console.log(' - '+f));await browser.close();server.close();process.exit(failed.length?1:0)})().catch(e=>{console.error(e);process.exit(2)});
