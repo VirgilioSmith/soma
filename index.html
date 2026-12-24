@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f9f7">
-<title>vive el hoy · Bienes</title>
+<title>Soma · Inteligencia de salud</title>
 <style>
 :root{color-scheme:light;--bg:#f7f9f7;--surface:#fff;--surface-2:#f5f7f4;--ink:#192a21;--muted:#79857e;--green:#34765a;--mint:#e9f3e9;--line:#e8ece8;--shadow:0 12px 36px rgba(29,59,39,.045);--health:#398063;--give:#a9754d;--live:#8374a7;--grow:#5a8ca5;--greenText:#398063;--hero:#192f25;--ring:#dce7de}
 *{box-sizing:border-box}
@@ -1376,18 +1376,18 @@ body.patrimony-drill .top{margin-bottom:8px!important}
 .vx-workspaces{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media(max-width:650px){.intel-grid{grid-template-columns:1fr}}
 </style>
+<style>
+#vxHealthStats{display:none}
+.app>header.top{margin-bottom:6px}.soma-nav{margin:0 0 18px}
+.intel-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:13px}.intel-head h1{font-size:clamp(28px,4vw,42px);margin-top:5px}
+.intel-actions{display:grid;gap:9px;margin-bottom:12px}.intel-action{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 17px}.intel-action div:first-child{display:grid;gap:2px}.intel-action b{font-size:14px}.intel-action span{font-size:12px;color:var(--muted)}.intel-buttons{display:flex;gap:7px}.intel-buttons .btn{min-height:40px}
+@media(max-width:650px){.soma-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.soma-nav button{min-width:0;padding-inline:4px;border-color:transparent}body{padding-bottom:70px}}
+</style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">vive el hoy</div><div class="actions"><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
-<div class="heading"><div><div class="eyebrow">El dinero al servicio de tu vida</div><h1>Bienestar<span style="color:var(--green)">.</span></h1><p>Invertir en tu salud, en otros y en los momentos que hacen valiosa la vida.</p></div><span class="sample">● Datos simulados</span></div>
-<div class="vx-workspaces" role="tablist" aria-label="Secciones">
-  <button class="vx-workspace active" type="button" role="tab" aria-selected="true" data-vx-workspace="bienestar"><span class="vx-workspace-icon"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path class="vx-symbol-fill" d="M20 32.1 7.8 20.4C.8 13 11 4.7 17.1 11.1L20 14l2.9-2.9C29 4.7 39.2 13 32.2 20.4Z"/><path d="M20 32.1 7.8 20.4C.8 13 11 4.7 17.1 11.1L20 14l2.9-2.9C29 4.7 39.2 13 32.2 20.4Z"/><path class="vx-symbol-detail" d="M8.5 20h6l3-5.5 4 11 3-5.5h7"/><path class="vx-symbol-ray" d="M5 7v4m-2-2h4M32 4v5m-2.5-2.5h5"/></svg></span><span><b>Bienestar</b><small>Mi salud y mi vida</small></span></button>
-  <button class="vx-workspace" type="button" role="tab" aria-selected="false" data-vx-workspace="metas"><span class="vx-workspace-icon"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="vx-symbol-fill" cx="18.5" cy="22" r="13.5"/><circle cx="18.5" cy="22" r="13.5"/><circle cx="18.5" cy="22" r="8.5"/><circle class="vx-symbol-center" cx="18.5" cy="22" r="2.9"/><path class="vx-symbol-detail" d="m18.5 22 14-14m-6 0V4l4 4h6l-4 4h-6"/><path class="vx-symbol-ray" d="M5 3v5M2.5 5.5h5M34 27v5m-2.5-2.5h5"/></svg></span><span><b>Metas</b><small>Lo que realmente quiero</small></span></button>
-</div>
-<div class="vx-nav-wrap" id="vxWellnessNav"><div class="vx-nav-caption">EXPLORAR BIENESTAR</div><nav aria-label="Apartados de bienestar" class="nav">
-<button type="button" data-view="salud" aria-selected="false">Mi salud</button><button type="button" data-view="inicio" aria-selected="true">Mi bienestar</button><button type="button" data-view="generosidad" aria-selected="false">Generosidad</button>
-</nav></div>
+<header class="top"><div class="brand">Soma</div><div class="actions"><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
+<nav aria-label="Secciones" class="nav soma-nav"><button type="button" data-view="salud" aria-selected="true">Salud</button><button type="button" data-view="metas" aria-selected="false">Metas</button><button type="button" data-view="inicio" aria-selected="false">Mi plan</button><button type="button" data-view="generosidad" aria-selected="false">Generosidad</button></nav>
 <main>
 <section class="view active" id="view-inicio" aria-label="Mi bienestar">
 <div class="wellbeing-forest">
@@ -1418,38 +1418,8 @@ body.patrimony-drill .top{margin-bottom:8px!important}
 <!-- inserts -->
 <!-- NUEVA VISTA: SALUD -->
 <section class="view" id="view-salud" aria-label="Mi salud integral">
-<section class="intel" aria-label="Inteligencia de salud"><span class="eyebrow">Inteligencia de salud · según tus registros</span><div class="intel-grid" id="healthIntel" aria-live="polite"></div></section>
-<div class="view-intro"><div><span class="eyebrow">Invertir en mí es cuidarme</span><h2>Mi salud, mi cuerpo, mi vida.</h2><p>Un mapa para recordar qué has atendido, qué tienes en agenda y cómo puedes darle espacio al cuidado de tu cuerpo.</p></div><div class="intro-actions"><button class="btn" data-vx-calendar-jump="health">Ver actividades ↗</button><button class="btn primary" id="healthNewCheck">＋ Registrar chequeo</button></div></div>
-<div class="health-hero">
-<div class="health-landscape" aria-hidden="true"><svg viewBox="0 0 850 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="healthSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a8c5af"/><stop offset="1" stop-color="#e5e6b9"/></linearGradient><linearGradient id="healthMeadow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#779977"/><stop offset="1" stop-color="#345e46"/></linearGradient><g id="healthPine"><path d="M0 0-14 23h7l-15 22h14l-18 24H26L8 45h14L7 23h7Z"/><path d="M-2 67h4v12h-4Z"/></g></defs>
-<rect width="850" height="280" fill="url(#healthSky)"/>
-<circle cx="694" cy="49" r="38" fill="#fff0bd"/>
-<path fill="#a1b6a0" d="M0 177 122 65 208 145 344 22 484 161 601 51 756 167 850 102v178H0z"/>
-<path fill="#799c82" d="M0 185 155 111 270 187 399 78 514 168 637 92 850 186v94H0z"/>
-<path fill="#557f64" d="M0 210Q190 166 311 208T565 171T850 198v82H0z"/>
-<path fill="url(#healthMeadow)" d="M0 238Q205 185 342 226T620 195T850 228v52H0z"/>
-<path fill="#ddd0a0" d="M432 280h145q-54-28-54-52 0-15 44-34-74 13-88 36-13 21-47 50z"/>
-<g fill="#315d48"><use href="#healthPine" transform="translate(675 139) scale(.8)"/><use href="#healthPine" transform="translate(729 120) scale(1.1)"/><use href="#healthPine" transform="translate(802 111) scale(1.45)"/><use href="#healthPine" transform="translate(355 143) scale(.7)"/></g>
-<g transform="translate(498 92) scale(1.12)">
-<ellipse cx="4" cy="153" rx="32" ry="6" fill="#234833" opacity=".4"/>
-<g class="health-runner">
-<path d="M-8 81-21 112-7 130" stroke="#bb8d6c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M11 84 24 108 17 143" stroke="#d4a484" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M-16 78-23 100l16 6 12-21 10 20 15-9-12-26z" fill="#253e38"/>
-<path d="M-10 128q7-2 13 5l-5 9-17-6zM10 141q6-5 12-3l7 11-19 4-4-6z" fill="#f5efdd"/>
-<path d="M-20 26Q0 16 20 27l3 26-7 26h-31l-6-23z" fill="#e8ba68"/>
-<path d="M-13 25q13-7 26 0l-5 8H-7z" fill="#c89272"/>
-<ellipse cx="0" cy="10" rx="12" ry="15" fill="#c89272"/>
-<path d="M-12 10Q-18-8 0-8 16-8 12 11L7 7-8 7z" fill="#293a34"/>
-<g class="health-runner-arm"><path d="M-17 31-31 52-23 71" stroke="#c89272" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M17 31 30 50 18 62" stroke="#d4a484" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-<path d="M-16 27-25 41l9 5 7-15M16 27l9 14-9 5-7-15" fill="#e8ba68"/>
-<path d="M-6 41h12m-10 7h8" stroke="#f4dda6" stroke-width="1.5" stroke-linecap="round"/>
-</g></g>
-<g fill="#254c39"><use href="#healthPine" transform="translate(825 167) scale(1.45)"/><use href="#healthPine" transform="translate(663 178) scale(.9)"/></g>
-<path d="M610 45q7-5 14 0 7-5 14 0m-68 12q5-4 10 0 5-4 10 0" stroke="#466b58" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-</svg></div>
-<div class="health-copy"><span class="eyebrow" style="color:#a8d4b7">BIENESTAR · SALUD INTEGRAL</span><h2>Vivir hoy significa estar bien.</h2><span class="health-gratitude">Gracias a Dios por la vida y la oportunidad de cuidar mi cuerpo.</span><p>Cuidar mi salud es una forma de agradecer, con atención, prevención y seguimiento profesional adaptado a mí.</p><button class="health-map-link" type="button" id="vxViewBody">Explorar el mapa corporal ↗</button></div><div class="vx-health-stats" id="vxHealthStats"></div></div>
+<section class="intel" aria-label="Inteligencia de salud"><div class="intel-head"><div><span class="eyebrow">Inteligencia de salud</span><h1 id="intelTitle"></h1></div><button class="btn primary" id="healthNewCheck">＋ Registrar chequeo</button></div><div class="intel-actions" id="intelActions" aria-live="polite"></div><div class="intel-grid" id="healthIntel"></div></section>
+<div class="vx-health-stats" id="vxHealthStats"></div>
 <div aria-label="Aspectos de salud" class="health-tabs" role="tablist"><button aria-selected="true" data-health-tab="resumen" role="tab" type="button">✳ Resumen de mi cuerpo</button><button aria-selected="false" data-health-tab="mapa" role="tab" type="button">◉ Mi cuerpo</button></div>
 <div class="health-panel active" id="health-panel-resumen" role="tabpanel">
 <div class="vx-body-summary-grid"><article class="panel vx-body-tracker"><div class="vx-body-tracker-head"><span class="eyebrow">UN REGISTRO PARA CADA ZONA</span><h3>Resumen por área</h3><p>Organizado de la cabeza a los pies, con tu próxima actividad.</p></div><div id="vxBodyAreaList"></div></article></div>
@@ -1527,7 +1497,7 @@ body.patrimony-drill .top{margin-bottom:8px!important}
   <div class="v7-two-col"><article class="panel pad"><div class="v7-title-row"><div><span class="eyebrow">REGISTROS DE AYUDA</span><h3>Mis acciones</h3></div><select id="v7GiveFilter" aria-label="Filtrar ayudas"><option value="all">Todas las ayudas</option><option value="money">Económicas</option><option value="time">Tiempo y acciones</option><option value="kind">En especie</option></select></div><div id="v7GiveList" class="v7-stack"></div></article><article class="panel pad"><span class="eyebrow">UNA MIRADA CON PROPÓSITO</span><h3>Lo que aporto va más allá del dinero.</h3><div id="v7GiveBreakdown"></div><div class="v7-muted-box"><b>Privacidad y sentido</b><p>Registra categorías generales en lugar de nombres o datos personales de quienes reciben ayuda. No necesitas convertir un gesto en una cifra para que importe.</p></div></article></div>
 </section>
 
-</main><footer class="footer"><span><b>vive el hoy</b> — Tu vida no puede quedarse siempre para después.</span><span>Prototipo interactivo · RD$ · Datos simulados · Se guarda localmente en este navegador</span></footer>
+</main><footer class="footer"><span><b>Soma</b> — Tu salud, tus metas y tu vida.</span><span>Prototipo interactivo · RD$ · Datos simulados · Se guarda localmente en este navegador</span></footer>
 </div>
 <div class="overlay" id="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog-top"><h2 id="modalTitle"></h2><button type="button" class="close" id="modalClose" aria-label="Cerrar">×</button></div><form id="modalForm"></form></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -1687,7 +1657,7 @@ render();
 
 // Tres espacios principales: las páginas previas de Bienestar siguen disponibles.
 function vxWorkspaceFor(view){return view==='metas'?'metas':'bienestar'}
-function vxSyncWorkspace(view){const w=vxWorkspaceFor(view);document.body.dataset.activeView=view;document.querySelectorAll('[data-vx-workspace]').forEach(b=>{const on=b.dataset.vxWorkspace===w;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on))});document.getElementById('vxWellnessNav').hidden=w!=='bienestar';const eyebrow=document.querySelector('.heading .eyebrow'),heading=document.querySelector('.heading h1'),intro=document.querySelector('.heading p');const [kicker,title,text]=w==='metas'?['El dinero al servicio de tu vida','Metas','Decidir qué quiero realmente, antes de decidir cuánto cuesta.']:view==='salud'?['Inteligencia de salud','Mi salud','Qué has atendido, qué está pendiente y qué toca revisar.']:['El dinero al servicio de tu vida','Bienestar','Invertir en tu salud, en otros y en los momentos que hacen valiosa la vida.'];eyebrow.textContent=kicker;heading.innerHTML=title+'<span style="color:var(--green)">.</span>';intro.textContent=text}
+function vxSyncWorkspace(view){document.body.dataset.activeView=view}
 const vxOldShow=show;
 show=function(view){vxOldShow(view);vxSyncWorkspace(view)};
 // Vista resumen del cuerpo: información longitudinal y organizada, no diagnósticos.
@@ -1872,17 +1842,25 @@ body.patrimony-bienes .app{padding:8px clamp(6px,.65vw,12px)!important;max-width
 
 
 <script>
-/* Inteligencia de salud: resume solo lo registrado; no diagnostica ni recomienda tratamientos. */
+/* Inteligencia de salud: ordena lo registrado y propone el siguiente paso; no diagnostica ni recomienda tratamientos. */
 function renderHealthIntel(){const el=document.getElementById('healthIntel');if(!el)return;
  const d=new Date(),today=d.toLocaleDateString('en-CA');d.setFullYear(d.getFullYear()-1);const yearAgo=d.toLocaleDateString('en-CA');
  const open=state.events.filter(e=>e.cat==='health'&&e.status!=='done'&&e.status!=='cancelled').sort((a,b)=>a.date.localeCompare(b.date));
  const late=open.filter(e=>e.date<today),next=open.find(e=>e.date>=today);
- const spentYear=state.movements.filter(m=>m.cat==='health'&&m.date>yearAgo&&m.date<=today).reduce((t,m)=>t+Number(m.amount||0),0);
+ const seen=new Set(state.checkups.map(c=>c.zone)),missing=ZONES.filter(z=>!seen.has(z.id)&&!vxZoneEvents(z.id).length);
+ const spent=state.movements.filter(m=>m.cat==='health'&&m.date>yearAgo&&m.date<=today).reduce((t,m)=>t+Number(m.amount||0),0);
+ const row=(title,note,buttons)=>`<article class="panel intel-action"><div><b>${esc(title)}</b><span>${esc(note)}</span></div><div class="intel-buttons">${buttons}</div></article>`;
+ const actions=late.slice(0,3).map(e=>row(e.name,`Estaba para el ${shortDate(e.date)}. ¿Lo hiciste?`,`<button class="btn primary sm" data-complete="${Number(e.id)}">Ya lo hice</button><button class="btn sm" data-editevent="${Number(e.id)}">Reprogramar</button>`));
+ if(!next)actions.push(row('No tienes ninguna cita agendada','Pon fecha a tu siguiente chequeo.','<button class="btn sm" data-intel-new>Agendar</button>'));
+ if(missing.length)actions.push(row(`${missing.length} áreas sin ningún registro`,`Puedes empezar por: ${missing[0].label}.`,`<button class="btn sm" data-vx-open-zone="${esc(missing[0].id)}">Ver en el cuerpo</button>`));
+ document.getElementById('intelTitle').textContent=late.length?`${late.length} ${late.length===1?'pendiente':'pendientes'} por confirmar`:next?'Vas al día':'Planifica tu próximo paso';
+ document.getElementById('intelActions').innerHTML=actions.join('');
  const card=(label,value,foot)=>`<article class="panel intel-card"><small>${label}</small><strong>${esc(value)}</strong><span>${esc(foot)}</span></article>`;
- el.innerHTML=card('Sin confirmar',late.length?String(late.length):'Al día',late.length?`${late[0].name} · era el ${shortDate(late[0].date)}`:'No hay citas con fecha pasada')
-  +card('Próxima cita',next?shortDate(next.date):'Sin agendar',next?next.name:'Agenda tu siguiente chequeo')
-  +card('Invertido en salud',money(spentYear),'Últimos 12 meses');
+ el.innerHTML=card('Próxima cita',next?shortDate(next.date):'Sin agendar',next?next.name:'Nada en agenda')
+  +card('Áreas con registro',`${ZONES.filter(z=>seen.has(z.id)).length} de ${ZONES.length}`,'Según tus chequeos anotados')
+  +card('Invertido en salud',money(spent),'Últimos 12 meses');
 }
+document.addEventListener('click',e=>{if(e.target.closest('[data-intel-new]'))eventModal(null,{cat:'health'})});
 const intelBaseRender=render;render=function(){intelBaseRender();renderHealthIntel()};
 render();
 </script>
