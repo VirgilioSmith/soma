@@ -112,6 +112,17 @@ await p.context().setOffline(true);await p.goto(URL_);await p.waitForTimeout(600
 for(const device of ['iPhone SE','Pixel 7','iPhone 13 landscape','Desktop Chrome']){p=await open({device});const wide=[];for(const v of ['hoy','salud','metas','inicio','generosidad']){await p.evaluate(x=>show(x),v);await p.waitForTimeout(300);if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))wide.push(v)}
  check(`Sin desbordes en ${device}`,!wide.length,wide)}
 
+// Galería de metas
+p=await open();await p.evaluate(()=>show('hoy'));
+check('Metas ya no está en el menú',await p.locator('.soma-nav [data-view=metas]').count()===0);
+await p.locator('.hoy-goal').first().click();await p.waitForTimeout(400);
+check('Desde Hoy se abre la galería completa',await p.evaluate(()=>currentView==='metas'&&document.querySelectorAll('#visionGrid [data-vision-key]').length===visionThemes.length&&document.querySelectorAll('#visionGrid [data-own-goal]').length===state.goals.length&&!document.querySelector('.goal-inspector').offsetParent));
+await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(300);
+check('Al tocar una meta se ve su detalle',await p.locator('#goalInspector').isVisible()&&!await p.locator('#visionGrid').isVisible());
+const goals=await p.evaluate(()=>state.goals.length);await p.click('[data-goal-delete]');await p.waitForTimeout(300);
+check('Al eliminarla se vuelve a la galería',await p.evaluate(()=>state.goals.length)===goals-1&&await p.locator('#visionGrid').isVisible());
+await p.click('.gallery-back[data-view=hoy]');await p.waitForTimeout(300);check('La galería vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

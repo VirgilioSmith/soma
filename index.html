@@ -1409,7 +1409,7 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 .quick{display:grid;gap:8px}.quick button{display:grid;gap:2px;text-align:left;padding:13px 16px;border:1px solid var(--line);background:var(--surface);border-radius:16px}.quick small{color:var(--muted)}
 @media(min-width:761px){.soma-nav #quickAdd{display:none}}
 @media(max-width:760px){.hoy-grid{grid-template-columns:minmax(0,1fr)}.intel-grid{grid-template-columns:1fr 1fr}.app>header.top #topAdd{display:none}
-.soma-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;width:auto;margin:0;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;border-radius:26px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.soma-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;width:auto;margin:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:6px;border-radius:26px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
 .soma-nav button{flex-direction:column;gap:2px;padding:6px 0;min-width:0;font-size:11px;border-radius:18px}.soma-nav #quickAdd{width:50px;height:50px;min-height:50px;justify-self:center;border-radius:50%}body{padding-bottom:96px}}
 
 /* aire lateral y menú un poco más arriba */
@@ -1519,12 +1519,20 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 .month-moves{margin-top:12px}.month-moves summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--green);min-height:44px;display:flex;align-items:center}
 .move-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}.move-row .grow{flex:1;min-width:0}.move-row small{display:block;color:var(--muted);font-size:11px}.move-row .btn{min-height:40px}
 body.own-data .demo-only{display:none}
+/* Metas: galería a la que se entra desde Hoy */
+#view-metas>.view-intro,#view-metas .goals-scenic,#view-metas .goal-collection,#view-metas .vision-filters,#view-metas .goal-workspace{display:none}
+#view-metas.detail .vision-board,#view-metas.detail .gallery-back[data-view]{display:none}
+#view-metas.detail .goal-workspace{display:grid}
+.gallery-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px}
+#view-metas:not(.detail) [data-gallery]{display:none}
+.vision-new{min-height:150px;align-items:center;justify-content:center;font-weight:700;color:var(--green)}
+#view-metas .vision-new{justify-content:center;align-items:center;border-style:dashed}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="86 21" transform="rotate(-58 20 20)"/><circle cx="20" cy="20" r="7" fill="var(--coral)"/></svg><span>soma</span></div><div class="actions"><button class="btn icon" id="dataBtn" aria-label="Mis datos" title="Mis datos"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg></button><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
-<nav aria-label="Secciones" class="nav soma-nav"><button type="button" data-view="hoy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button type="button" data-view="salud" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button type="button" data-view="metas" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg><span>Metas</span></button><button type="button" data-view="inicio" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.800-8-11a4.5 4.5 0 0 1 8-2.800A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11Z"/></svg><span>Vida</span></button></nav>
+<nav aria-label="Secciones" class="nav soma-nav"><button type="button" data-view="hoy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button type="button" data-view="salud" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button><button type="button" data-view="inicio" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.800-8-11a4.5 4.5 0 0 1 8-2.800A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11Z"/></svg><span>Vida</span></button></nav>
 <main>
 <section class="view active" id="view-hoy" aria-label="Hoy">
  <header class="hoy-head"><p class="hoy-date" id="hoyDate"></p><h1 id="hoyHello"></h1><p class="hoy-thanks">Gracias a Dios por la vida. Vamos a cuidarla.</p></header>
@@ -1532,7 +1540,7 @@ body.own-data .demo-only{display:none}
   <article class="focus"><div class="focus-top"><div class="vital" id="hoyRing"></div><div><span class="eyebrow">Tu siguiente paso</span><h2 id="intelTitle"></h2></div></div><div class="intel-actions" id="intelActions" aria-live="polite"></div><button type="button" class="more" id="hoyMore" aria-expanded="false" hidden></button></article>
   <div class="intel-grid" id="healthIntel"></div><button type="button" class="hoy-give" data-view="generosidad"><span><b>Lo que comparto</b><small id="hoyGive"></small></span><span aria-hidden="true">↗</span></button>
  </div>
- <div class="hoy-title"><h3>La vida que quiero</h3><button type="button" class="btn textbtn" data-view="metas">Ver metas ↗</button></div>
+ <div class="hoy-title"><h3>La vida que quiero</h3><button type="button" class="btn textbtn" data-view="metas">Ver todas ↗</button></div>
  <div class="hoy-goals" id="hoyGoals"></div>
 </section>
 <section class="view" id="view-inicio" aria-label="Mi bienestar"><div class="seg" role="group" aria-label="Vida"><button type="button" data-view="inicio" aria-pressed="true">Mi plan</button><button type="button" data-view="generosidad" aria-pressed="false">Generosidad</button></div>
@@ -1577,7 +1585,8 @@ body.own-data .demo-only{display:none}
 <div class="sidebar" style="display:block"><article class="panel body-inspector"><div class="body-inspector-header"><div><span class="eyebrow">Ficha de cuidado</span><h3 id="bodyZoneTitle">Ojos y visión</h3></div><span class="body-icon" id="bodyZoneIcon">👁️</span></div><p class="body-lead" id="bodyZoneDescription"></p><div class="body-kpis"><div class="body-kpi"><small>Último chequeo registrado</small><b id="bodyLastCheck">Sin registro</b></div><div class="body-kpi"><small>Próxima actividad agendada</small><b id="bodyNextCheck">Por definir</b></div></div><div class="eyebrow">Para conversar con tu profesional</div><div class="body-tasks" id="bodyZoneSuggestions"></div><div class="body-action-row"><button class="btn primary" id="bodyRegister">＋ Registrar chequeo</button><button class="btn soft" id="bodySchedule">＋ Agendar visita</button></div><div class="body-history-list" id="bodyCheckHistory"></div><p class="fine" style="margin-top:11px">Privacidad: tus registros se guardan sin cifrar en este navegador. Evita anotar diagnósticos o datos médicos sensibles.</p></article></div></div></div>
 </section>
 <!-- NUEVA VISTA: METAS -->
-<section class="view" id="view-metas" aria-label="Mis metas conscientes">
+<section class="view" id="view-metas" aria-label="La vida que quiero">
+<button type="button" class="btn gallery-back" data-view="hoy">‹ Hoy</button><button type="button" class="btn gallery-back" data-gallery>‹ Galería</button>
 <div class="view-intro"><div><span class="eyebrow">Decidir, no obedecer expectativas</span><h2>Mis metas, mis razones.</h2><p>Antes de convertir un deseo en una obligación financiera, descubre si realmente nace de ti.</p></div><div class="intro-actions"><button class="btn primary" id="goalNew">＋ Crear meta</button></div></div>
 <div class="goals-scenic">
 <div class="goals-landscape" aria-hidden="true"><svg viewBox="0 0 850 355" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="goalsSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9dc3bb"/><stop offset="1" stop-color="#edd5a7"/></linearGradient><linearGradient id="goalsSea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7daea5"/><stop offset="1" stop-color="#32786f"/></linearGradient></defs>
@@ -2242,6 +2251,29 @@ const rescueSheet=document.getElementById('dataBtn').onclick;
 document.getElementById('dataBtn').onclick=()=>{rescueSheet();let kept=false;try{kept=!!(localStorage.getItem(RESCUE)||localStorage.getItem('soma-errores'))}catch{}const list=document.querySelector('#modalForm .quick');if(kept&&list)list.insertAdjacentHTML('beforeend','<button type="button" id="rescueBtn"><b>Descargar recuperación y fallos</b><small>Originales dañados y registro de errores</small></button>')};
 document.addEventListener('click',e=>{if(e.target.closest('#rescueBtn'))downloadRescue()});
 if(rescued)setTimeout(()=>toast('Había datos dañados. Guardamos el original: míralo en Mis datos.'),300);
+</script>
+<script>
+/* La galería reúne las inspiraciones y tus metas propias; el detalle se abre al tocar una. */
+const metasView=document.getElementById('view-metas');
+const goalArt={health:'health',trip:'ocean',help:'giving',home:'constanza',tech:'business',custom:'learning'};
+visionFilter='all';
+const themesBoard=renderVisionBoard;
+renderVisionBoard=function(){themesBoard();const grid=document.getElementById('visionGrid');if(!grid)return;
+ const own=state.goals.filter(g=>!visionThemes.some(t=>t.key===g.visionKey));
+ grid.insertAdjacentHTML('beforeend',own.map(g=>{const theme=visionThemes.find(t=>t.key===(goalArt[g.type]||'learning'));return `<button type="button" class="vision-card" data-own-goal="${g.id}"><span class="vision-scene">${visionIllustration(theme).replaceAll('vision-gradient-',`goal-${g.id}-`)}</span><span class="vision-copy"><strong>${esc(g.title)}</strong><small>${g.target?money(g.saved)+' de '+money(g.target):esc(g.horizon||'Sin fecha impuesta')}</small><span class="vision-foot">Ver mi meta <span aria-hidden="true">↗</span></span></span></button>`}).join('')+'<button type="button" class="vision-card vision-new" data-new-goal>＋ Nueva meta</button>')};
+function goalDetail(open){metasView.classList.toggle('detail',open);scrollTo({top:0,behavior:'instant'})}
+document.addEventListener('click',e=>{if(!e.target.closest('#view-metas'))return;
+ const own=e.target.closest('[data-own-goal]'),theme=e.target.closest('[data-vision-key]');
+ if(own){selectedGoal=Number(own.dataset.ownGoal);renderGoals();goalDetail(true)}
+ else if(theme&&state.goals.some(g=>g.visionKey===theme.dataset.visionKey))setTimeout(()=>goalDetail(true));
+ else if(e.target.closest('[data-new-goal]'))goalModal();
+ else if(e.target.closest('[data-gallery]'))goalDetail(false)});
+/* Si la meta abierta se elimina, se vuelve a la galería. */
+let openGoal=null;
+document.addEventListener('click',e=>{if(e.target.closest('[data-goal-delete]')&&!goalMeta(openGoal))goalDetail(false)});
+document.addEventListener('click',()=>{if(metasView.classList.contains('detail')&&goalMeta(selectedGoal))openGoal=selectedGoal},true);
+const galleryShow=show;show=function(view){if(view==='metas'&&currentView!=='metas')metasView.classList.remove('detail');galleryShow(view)};
+render();
 </script>
 </body>
 </html>
