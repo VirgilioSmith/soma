@@ -1544,6 +1544,7 @@ body.own-data .demo-only{display:none}
 @media(max-width:760px){#wellbeing-calendar .agenda-list-panel>#agendaFilters{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}#agendaFilters::-webkit-scrollbar{display:none}#agendaFilters .filter{flex:0 0 auto}
 .agenda-grid{grid-template-columns:minmax(0,1fr)!important}.agenda-grid>*,.agenda-list-panel,#agendaFilters{min-width:0;max-width:100%}
 .back-map{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px}.body-inspector{scroll-margin-top:10px}}
+.body-toggle button{min-height:44px;min-width:66px}
 </style>
 </head>
 <body>
@@ -2238,6 +2239,11 @@ render();
 document.addEventListener('click',e=>{if(!matchMedia('(max-width:760px)').matches)return;
  if(e.target.closest('#backMap')){document.querySelector('.body-stage').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(e.target.closest('#health-panel-mapa [data-body-zone],[data-vx-open-zone]'))setTimeout(()=>document.querySelector('.body-inspector').scrollIntoView({behavior:'smooth',block:'start'}),80)},true);
+</script>
+<script>
+/* Cada campo queda unido a su nombre: el lector de pantalla lo anuncia y tocar el nombre lo selecciona. */
+function linkLabels(){document.querySelectorAll('#modalForm .field').forEach((f,i)=>{const label=f.querySelector('label'),field=f.querySelector('input,select,textarea');if(!label||!field)return;field.id=field.id||`campo-${field.name||'fijo'}-${i}`;label.htmlFor=field.id})}
+new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{childList:true,subtree:true});
 </script>
 </body>
 </html>
