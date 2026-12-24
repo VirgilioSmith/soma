@@ -196,6 +196,12 @@ await p.click('#view-inicio .gallery-back');await p.waitForTimeout(400);check('Y
 await p.click('.intel-card[data-vx-calendar-jump]');await p.waitForTimeout(1200);
 check('«Próxima cita» baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
 
+p=await open();await p.waitForTimeout(500);
+check('Teléfono: el calendario va antes que las actividades',await p.evaluate(()=>document.querySelector('#wellbeing-calendar .calendar-panel').getBoundingClientRect().top<document.querySelector('#wellbeing-calendar .agenda-list-panel').getBoundingClientRect().top));
+check('«Ver mes completo» solo sale con un día elegido',!(await p.locator('#clearDay').isVisible()));
+await p.locator('#calendarDays .day:not(.muted):not(.other)').nth(4).click();await p.waitForTimeout(300);
+check('Y al elegir un día aparece y regresa al mes',await p.locator('#clearDay').isVisible()&&(await p.click('#clearDay'),await p.waitForTimeout(300),!(await p.locator('#clearDay').isVisible())));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
