@@ -182,6 +182,11 @@ p=await open();await p.waitForTimeout(300);
 check('Barra: el + va al final a la derecha',await p.evaluate(()=>{const b=[...document.querySelectorAll('.soma-nav button')].sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left);return b.at(-1).id==='quickAdd'&&b.length===4}));
 check('Barra: queda pegada abajo',await p.evaluate(()=>innerHeight-document.querySelector('.soma-nav').getBoundingClientRect().bottom<=10));
 
+p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
+check('Vida: sin espejo financiero',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('espejo')&&!document.getElementById('mirrorBars')&&!!document.getElementById('planList').offsetParent));
+const kept=await p.evaluate(()=>[state.tech,state.saving]);await p.evaluate(()=>editPlan());await submit(p);
+check('Editar el plan conserva las cifras guardadas',await p.evaluate(k=>state.tech===k[0]&&state.saving===k[1]&&k[0]>0,kept));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
