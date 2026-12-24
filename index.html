@@ -1955,6 +1955,7 @@ function renderHoy(){const el=document.getElementById('healthIntel');if(!el)retu
  const seen=new Set(state.checkups.map(c=>c.zone)),done=ZONES.filter(z=>seen.has(z.id)).length,missing=ZONES.filter(z=>!seen.has(z.id)&&!vxZoneEvents(z.id).length);
  const row=(title,note,buttons)=>`<div class="intel-action"><div><b>${esc(title)}</b><span>${esc(note)}</span></div><div class="intel-buttons">${buttons}</div></div>`;
  const actions=late.map(e=>row(e.name,`Estaba para el ${shortDate(e.date)}. ¿Lo hiciste?`,`<button class="btn primary sm" data-complete="${Number(e.id)}">Ya lo hice</button><button class="btn sm" data-editevent="${Number(e.id)}">Reprogramar</button>`));
+ if(next)actions.push(row(next.name,`Cita del ${shortDate(next.date)}${next.time?' a las '+next.time:''}.`,`<button class="btn primary sm" data-ics="${Number(next.id)}">Poner aviso</button><button class="btn sm" data-editevent="${Number(next.id)}">Editar</button>`));
  if(!next)actions.push(row('No tienes ninguna cita agendada','Pon fecha a tu siguiente chequeo.','<button class="btn primary sm" data-intel-new>Agendar</button>'));
  if(missing.length)actions.push(row(`${missing.length} áreas sin ningún registro`,`Puedes empezar por: ${missing[0].label}.`,`<button class="btn sm" data-hoy-zone="${esc(missing[0].id)}">Ver en el cuerpo</button>`));
  document.getElementById('intelTitle').textContent=late.length?`${late.length} ${late.length===1?'pendiente':'pendientes'} por confirmar`:next?'Vas al día':'Planifica lo que sigue';
@@ -2000,6 +2001,21 @@ openDialog=function(title,content,onSave){fullDialog(title,content,onSave);const
  for(const n of names){const f=grid.querySelector(`[name="${n}"]`)?.closest('.field');if(f)box.lastElementChild.append(f)}
  if(box.lastElementChild.children.length)grid.append(box)};
 document.getElementById('modalForm').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
+</script>
+<script>
+/* Aviso real: la cita pasa al calendario del teléfono, que es quien notifica. */
+function calendarFile(ev){const two=n=>String(n).padStart(2,'0'),day=d=>`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}`,stamp=d=>`${day(d)}T${two(d.getHours())}${two(d.getMinutes())}00`;
+ const clean=t=>String(t||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
+ const start=new Date(`${ev.date}T${ev.time||'00:00'}:00`),end=new Date(start);ev.time?end.setHours(end.getHours()+1):end.setDate(end.getDate()+1);
+ const days=Number(ev.remind??3),alarm=days>0?`-P${days}D`:ev.time?'-PT1H':'PT9H';
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//soma//ES','BEGIN:VEVENT',`UID:${ev.id}@soma`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,
+  ev.time?`DTSTART:${stamp(start)}`:`DTSTART;VALUE=DATE:${day(start)}`,ev.time?`DTEND:${stamp(end)}`:`DTEND;VALUE=DATE:${day(end)}`,
+  `SUMMARY:${clean(ev.name)}`,ev.place?`LOCATION:${clean(ev.place)}`:'','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${clean(ev.name)}`,`TRIGGER:${alarm}`,'END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')}
+function addToCalendar(id){const ev=state.events.find(x=>x.id===id);if(!ev)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([calendarFile(ev)],{type:'text/calendar;charset=utf-8'}));a.download='cita-soma.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Ábrelo para añadirlo a tu calendario')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b)addToCalendar(Number(b.dataset.ics))});
+const plainEventModal=eventModal;
+eventModal=function(id=null,defaults={}){plainEventModal(id,defaults);const bar=id&&document.querySelector('#modalForm .dialog-buttons');if(bar)bar.insertAdjacentHTML('afterbegin',`<button type="button" class="btn" data-ics="${Number(id)}">Al calendario</button>`)};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <input type="file" id="somaRestore" accept="application/json,.json" hidden>
 <script>
