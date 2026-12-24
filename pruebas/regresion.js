@@ -2,8 +2,10 @@
 const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..'),K='vive-bienestar-v2';
 const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
+let slow=0,version='';
 const server=http.createServer((q,r)=>{let f=decodeURIComponent(new URL(q.url,'http://x').pathname);if(f==='/')f='/index.html';
- fs.readFile(path.join(ROOT,f),(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});r.end(d)})});
+ fs.readFile(path.join(ROOT,f),(e,d)=>{if(e){r.writeHead(404);return r.end()}if(version&&f==='/index.html')d=Buffer.from(d.toString().replace('<title>soma',`<title>${version} soma`));
+  setTimeout(()=>{r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});r.end(d)},slow)})});
 let passed=0;const failed=[];
 const check=(name,ok,detail='')=>{if(ok)passed++;else failed.push(name+(detail?' → '+JSON.stringify(detail):''));console.log((ok?'  ok  ':'FALLA ')+name)};
 (async()=>{await new Promise(r=>server.listen(0,r));const URL_=`http://localhost:${server.address().port}/`;const browser=await chromium.launch();const all=[];
@@ -167,6 +169,14 @@ p=await open();const orphan=[];for(const f of ['invest()','eventModal()','goalMo
 check('Formularios: cada campo tiene su nombre',!orphan.length,orphan);
 await p.evaluate(()=>{closeDialog();show('salud');switchHealthTab('mapa')});await p.waitForTimeout(400);
 check('Cuerpo: Frente y Espalda se pueden tocar bien',await p.evaluate(()=>['bodyFront','bodyBack'].every(i=>document.getElementById(i).offsetHeight>=44)));
+
+// Señal débil
+p=await open();await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForTimeout(800);
+slow=6000;version='NUEVA';let t0=Date.now();await p.reload();const took=Date.now()-t0;
+check('Señal débil: abre con la copia guardada sin esperar',took<5000&&!(await p.title()).startsWith('NUEVA')&&await p.locator('#intelTitle').textContent()!=='',took);
+await p.waitForTimeout(5000);slow=0;await p.context().setOffline(true);await p.reload();await p.waitForTimeout(500);
+check('Señal débil: la versión nueva queda guardada para la próxima',(await p.title()).startsWith('NUEVA'),await p.title());await p.context().setOffline(false);
+await p.reload();version='OTRA';await p.reload();await p.waitForTimeout(500);check('Con buena señal se ve la versión nueva de inmediato',(await p.title()).startsWith('OTRA'),await p.title());version='';
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
