@@ -117,11 +117,21 @@ p=await open();await p.evaluate(()=>show('hoy'));
 check('Metas ya no está en el menú',await p.locator('.soma-nav [data-view=metas]').count()===0);
 await p.locator('.hoy-goal').first().click();await p.waitForTimeout(400);
 check('Desde Hoy se abre la galería completa',await p.evaluate(()=>currentView==='metas'&&document.querySelectorAll('#visionGrid [data-vision-key]').length===visionThemes.length&&document.querySelectorAll('#visionGrid [data-own-goal]').length===state.goals.length&&!document.querySelector('.goal-inspector').offsetParent));
+check('Mis metas salen antes que la inspiración',await p.evaluate(()=>{const c=[...document.getElementById('visionGrid').children];return c[0].textContent==='Mis metas'&&c.findIndex(x=>x.dataset.ownGoal)<c.findIndex(x=>x.textContent==='Inspiración')}));
 await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(300);
 check('Al tocar una meta se ve su detalle',await p.locator('#goalInspector').isVisible()&&!await p.locator('#visionGrid').isVisible());
 const goals=await p.evaluate(()=>state.goals.length);await p.click('[data-goal-delete]');await p.waitForTimeout(300);
 check('Al eliminarla se vuelve a la galería',await p.evaluate(()=>state.goals.length)===goals-1&&await p.locator('#visionGrid').isVisible());
 await p.click('.gallery-back[data-view=hoy]');await p.waitForTimeout(300);check('La galería vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+
+p=await open();await p.evaluate(()=>show('metas'));await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(300);await p.goBack();await p.waitForTimeout(400);
+check('«Atrás» desde una meta vuelve a la galería',await p.evaluate(()=>currentView==='metas')&&await p.locator('#visionGrid').isVisible());
+await p.goBack();await p.waitForTimeout(400);check('Otro «atrás» vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+await p.evaluate(()=>show('metas'));await p.locator('[data-own-goal]').first().click();await p.click('[data-goal-edit]');await p.waitForTimeout(300);await p.click('#modalClose');await p.waitForTimeout(400);
+check('Cerrar el formulario conserva el detalle abierto',await p.locator('#goalInspector').isVisible());
+await p.click('[data-gallery]');await p.waitForTimeout(400);check('El botón Galería regresa',await p.locator('#visionGrid').isVisible()&&await p.evaluate(()=>!history.state?.detail));
+await p.evaluate(()=>goalModal(null,{title:visionThemes[1].title,visionKey:'health'}));await submit(p,{origin:'yes',why:'porque quiero cuidarme'});
+check('Una inspiración creada pasa a Mis metas',await p.evaluate(()=>{const c=[...document.getElementById('visionGrid').children];return c.findIndex(x=>x.dataset.visionKey==='health')<c.findIndex(x=>x.textContent==='Inspiración')}));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);

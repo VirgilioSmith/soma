@@ -1527,6 +1527,9 @@ body.own-data .demo-only{display:none}
 #view-metas:not(.detail) [data-gallery]{display:none}
 .vision-new{min-height:150px;align-items:center;justify-content:center;font-weight:700;color:var(--green)}
 #view-metas .vision-new{justify-content:center;align-items:center;border-style:dashed}
+.gallery-title{grid-column:1/-1;margin:8px 0 0;font-size:15px}
+@media(max-width:760px){#view-metas .vision-grid .vision-scene{height:92px}#view-metas .vision-grid .vision-scene svg{width:100%;height:100%}#view-metas .vision-grid .vision-copy{padding:9px 11px 11px}
+#view-metas [data-vision-key] small,#view-metas .vision-foot{display:none}#view-metas .vision-new{min-height:100px}}
 </style>
 </head>
 <body>
@@ -2260,8 +2263,14 @@ visionFilter='all';
 const themesBoard=renderVisionBoard;
 renderVisionBoard=function(){themesBoard();const grid=document.getElementById('visionGrid');if(!grid)return;
  const own=state.goals.filter(g=>!visionThemes.some(t=>t.key===g.visionKey));
- grid.insertAdjacentHTML('beforeend',own.map(g=>{const theme=visionThemes.find(t=>t.key===(goalArt[g.type]||'learning'));return `<button type="button" class="vision-card" data-own-goal="${g.id}"><span class="vision-scene">${visionIllustration(theme).replaceAll('vision-gradient-',`goal-${g.id}-`)}</span><span class="vision-copy"><strong>${esc(g.title)}</strong><small>${g.target?money(g.saved)+' de '+money(g.target):esc(g.horizon||'Sin fecha impuesta')}</small><span class="vision-foot">Ver mi meta <span aria-hidden="true">↗</span></span></span></button>`}).join('')+'<button type="button" class="vision-card vision-new" data-new-goal>＋ Nueva meta</button>')};
-function goalDetail(open){metasView.classList.toggle('detail',open);scrollTo({top:0,behavior:'instant'})}
+ const linked=[...grid.querySelectorAll('[data-vision-key]')].filter(c=>state.goals.some(g=>g.visionKey===c.dataset.visionKey));
+ grid.insertAdjacentHTML('afterbegin','<h4 class="gallery-title">Mis metas</h4>'+own.map(g=>{const theme=visionThemes.find(t=>t.key===(goalArt[g.type]||'learning'));return `<button type="button" class="vision-card" data-own-goal="${g.id}"><span class="vision-scene">${visionIllustration(theme).replaceAll('vision-gradient-',`goal-${g.id}-`)}</span><span class="vision-copy"><strong>${esc(g.title)}</strong><small>${g.target?money(g.saved)+' de '+money(g.target):esc(g.horizon||'Sin fecha impuesta')}</small><span class="vision-foot">Ver mi meta <span aria-hidden="true">↗</span></span></span></button>`}).join('')+'<button type="button" class="vision-card vision-new" data-new-goal>＋ Nueva meta</button><h4 class="gallery-title">Inspiración</h4>');
+ const add=grid.querySelector('[data-new-goal]');for(const card of linked)add.before(card)};
+let galleryY=0;
+function goalDetail(open){const was=metasView.classList.contains('detail');if(open===was)return;if(open)galleryY=scrollY;metasView.classList.toggle('detail',open);
+ if(open)history.pushState({view:'metas',detail:true},'');else if(history.state?.detail)history.back();
+ requestAnimationFrame(()=>scrollTo({top:open?0:galleryY,behavior:'instant'}))}
+addEventListener('popstate',()=>{if(metasView.classList.contains('detail')&&!history.state?.detail&&!history.state?.sheet){metasView.classList.remove('detail');requestAnimationFrame(()=>scrollTo({top:galleryY,behavior:'instant'}))}});
 document.addEventListener('click',e=>{if(!e.target.closest('#view-metas'))return;
  const own=e.target.closest('[data-own-goal]'),theme=e.target.closest('[data-vision-key]');
  if(own){selectedGoal=Number(own.dataset.ownGoal);renderGoals();goalDetail(true)}
