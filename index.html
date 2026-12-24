@@ -1490,6 +1490,22 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
  #modal .dialog{position:relative;padding-top:24px}#modal .dialog::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--line)}
 }
 #modalClose{width:44px!important;height:44px!important;min-width:44px;min-height:44px!important;padding:0!important;flex:none;align-self:flex-start;border-radius:50%!important}
+
+/* Teléfono: primero lo que viene; el calendario debajo */
+@media(max-width:760px){
+ #wellbeing-calendar{display:flex;flex-direction:column}#wellbeing-calendar .right-agenda{order:-1}
+ #wellbeing-calendar .filters{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#wellbeing-calendar .filters::-webkit-scrollbar{display:none}#wellbeing-calendar .filter{flex:none;white-space:nowrap}
+ #goalInspector{scroll-margin-top:12px}
+}
+/* Teléfono de lado: el menú va a un costado y no tapa el contenido */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ .soma-nav{position:fixed!important;top:50%!important;bottom:auto!important;right:auto!important;left:calc(8px + env(safe-area-inset-left))!important;transform:translateY(-50%)!important;width:74px;display:flex!important;flex-direction:column;gap:2px;margin:0!important;padding:5px!important}
+ .soma-nav button{min-height:52px!important;width:100%;padding:3px 0!important;flex:none;flex-direction:column;justify-content:center;gap:2px}
+ .soma-nav #quickAdd{display:flex!important;width:44px!important;height:44px!important;min-height:44px!important;margin:2px auto}
+ .app{padding-left:calc(96px + env(safe-area-inset-left))!important;padding-right:calc(14px + env(safe-area-inset-right))!important}
+ .app>header.top #topAdd{display:none}body{padding-bottom:0!important}
+}
+@media(max-width:760px){#wellbeing-calendar .right-agenda,#wellbeing-calendar .agenda-list-panel,#wellbeing-calendar .agenda-list-panel *{max-height:none!important}#wellbeing-calendar .agenda-list-panel,#wellbeing-calendar .agenda-list-panel>div{overflow:visible!important;height:auto!important}}
 </style>
 </head>
 <body>
@@ -2076,6 +2092,10 @@ panel.addEventListener('touchend',release);panel.addEventListener('touchcancel',
 const paintBar=()=>document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).backgroundColor;
 for(const el of [document.body,document.documentElement])new MutationObserver(()=>setTimeout(paintBar,450)).observe(el,{attributes:true,attributeFilter:['class']});
 paintBar();
+</script>
+<script>
+/* Teléfono: al elegir una meta, se muestra su detalle. */
+document.addEventListener('click',e=>{if(!matchMedia('(max-width:760px)').matches||!e.target.closest('#view-metas [data-goal-id]'))return;setTimeout(()=>document.getElementById('goalInspector').scrollIntoView({behavior:'smooth',block:'start'}),60)},true);
 </script>
 <input type="file" id="somaRestore" accept="application/json,.json" hidden>
 <script>
