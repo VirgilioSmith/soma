@@ -1481,6 +1481,15 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 
 .body-history-row{gap:10px;align-items:center}.body-history-row .grow{flex:1;min-width:0}.row-delete{width:40px;height:40px;flex:none;border:1px solid var(--line);border-radius:12px;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 #dataKind{display:inline!important}
+
+/* Sensación de app en el teléfono */
+@media(pointer:coarse){button,summary,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active,.hoy-goal:active{transform:scale(.97)}.soma-nav,.soma-nav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.soma-nav #quickAdd:active{transform:scale(.92)}}
+@media(max-width:760px){
+ .app{padding-top:calc(10px + env(safe-area-inset-top))!important}
+ .hoy-goals{scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none}.hoy-goals::-webkit-scrollbar{display:none}.hoy-goal{scroll-snap-align:start}
+ #modal .dialog{position:relative;padding-top:24px}#modal .dialog::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--line)}
+}
+#modalClose{width:44px!important;height:44px!important;min-width:44px;min-height:44px!important;padding:0!important;flex:none;align-self:flex-start;border-radius:50%!important}
 </style>
 </head>
 <body>
@@ -2032,6 +2041,41 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-check-dele
   state.checkups=state.checkups.filter(x=>x!==c);state.movements=state.movements.filter(m=>!linked.includes(m));persist();toast('Chequeo borrado')}
  else{const g=goalMeta(Number(b.dataset.goalDelete));if(!g||!confirm(`¿Eliminar la meta «${g.title}» y lo que escribiste sobre ella?`))return;
   state.goals=state.goals.filter(x=>x!==g);selectedGoal=state.goals[0]?.id??null;persist();toast('Meta eliminada')}});
+</script>
+<script>
+/* Teléfono: «atrás» cierra la ventana o vuelve a Hoy, sin salir de soma. */
+const sheet=document.getElementById('modal'),giveSheet=document.getElementById('v7Dialog'),touch=matchMedia('(pointer:coarse)');
+const sheetOpen=()=>!sheet.hidden||giveSheet.open,here=()=>history.state?.view||'hoy';
+let skipPop=false,popping=false;
+/* En pantallas táctiles el teclado solo sale cuando tocas un campo. */
+const calm=()=>{if(touch.matches)setTimeout(()=>{const a=document.activeElement;if(a&&a.matches('input,select,textarea'))a.blur()},90)};
+for(const el of [document.getElementById('modalForm'),giveSheet])new MutationObserver(calm).observe(el,{childList:true,subtree:true});
+function record(view){const old=here();if(view===old)return;if(view==='hoy'){skipPop=true;history.back()}else history[old==='hoy'?'pushState':'replaceState']({view},'')}
+history.replaceState({view:'hoy'},'');
+const historyShow=show;show=function(view){historyShow(view);if(!popping&&!skipPop&&!sheetOpen()&&!history.state?.sheet)record(currentView)};
+function syncSheet(){const open=sheetOpen();
+ if(open){sheet.querySelectorAll('input[type=number]').forEach(e=>e.inputMode='decimal');giveSheet.querySelectorAll('input[type=number]').forEach(e=>e.inputMode='decimal')}
+ if(open&&!history.state?.sheet)history.pushState({view:here(),sheet:true},'');
+ else if(!open&&history.state?.sheet){skipPop=true;history.back()}
+ }
+new MutationObserver(syncSheet).observe(sheet,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(syncSheet).observe(giveSheet,{attributes:true,attributeFilter:['open']});
+addEventListener('popstate',()=>{
+ if(skipPop){skipPop=false;if(sheetOpen())syncSheet();else record(currentView);return}
+ if(sheetOpen()){closeDialog();if(giveSheet.open)giveSheet.close();record(currentView);return}
+ if(here()!==currentView){popping=true;show(here());popping=false}});
+/* Tocar la pestaña en la que ya estás vuelve arriba. */
+document.querySelector('.soma-nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b&&b.dataset.view===currentView)scrollTo({top:0,behavior:'smooth'})},true);
+/* Deslizar hacia abajo desde el encabezado cierra la ventana. */
+const panel=sheet.querySelector('.dialog');let from=null,moved=0;
+panel.addEventListener('touchstart',e=>{const top=panel.getBoundingClientRect().top;from=panel.scrollTop<=0&&e.touches[0].clientY-top<90?e.touches[0].clientY:null;moved=0},{passive:true});
+panel.addEventListener('touchmove',e=>{if(from===null)return;moved=Math.max(0,e.touches[0].clientY-from);panel.style.transform=`translateY(${moved}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+const release=()=>{if(from===null)return;from=null;panel.style.transform='';if(moved>110)closeDialog()};
+panel.addEventListener('touchend',release);panel.addEventListener('touchcancel',release);
+/* La barra del sistema sigue el tema claro u oscuro. */
+const paintBar=()=>document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).backgroundColor;
+for(const el of [document.body,document.documentElement])new MutationObserver(()=>setTimeout(paintBar,450)).observe(el,{attributes:true,attributeFilter:['class']});
+paintBar();
 </script>
 <input type="file" id="somaRestore" accept="application/json,.json" hidden>
 <script>
