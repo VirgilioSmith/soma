@@ -67,7 +67,7 @@ await p.evaluate(()=>{invest(state.movements.find(m=>m.checkId).id)});await subm
 check('El chequeo y su inversión se mantienen iguales',await p.evaluate(()=>state.checkups.at(-1).amount===450));
 
 await p.evaluate(()=>v7Open());await submit(p,{title:'Comida',amount:'200'},'v7Form');await p.evaluate(()=>{v7Open(v7.give.at(-1).id);document.querySelector('#v7Form [name=recordFinancial]').checked=true});await submit(p,{},'v7Form');
-check('Ayuda enlazada cuenta una sola vez',await p.evaluate(()=>state.movements.filter(m=>m.name==='Comida').length===1&&[...document.querySelectorAll('#v7GiveList .v7-itemrow b')].filter(b=>b.textContent==='Comida').length===1));
+check('Ayuda enlazada cuenta una sola vez',await p.evaluate(()=>state.movements.filter(m=>m.name==='Comida').length===1));
 await p.reload();await p.waitForTimeout(600);
 check('Persistencia tras recargar',await p.evaluate(()=>state.movements.some(m=>m.name==='ZZZ'&&m.amount===900)&&state.checkups.some(c=>c.zone==='knees')&&v7.give.some(g=>g.title==='Comida')));
 check('Sin fallos al recargar datos propios',await p.evaluate(()=>!localStorage.getItem('soma-recuperacion')&&!localStorage.getItem('soma-errores')),await p.evaluate(()=>[localStorage.getItem('soma-errores'),(localStorage.getItem('soma-recuperacion')||'').slice(0,200)]));
@@ -132,6 +132,17 @@ check('Cerrar el formulario conserva el detalle abierto',await p.locator('#goalI
 await p.click('[data-gallery]');await p.waitForTimeout(400);check('El botón Galería regresa',await p.locator('#visionGrid').isVisible()&&await p.evaluate(()=>!history.state?.detail));
 await p.evaluate(()=>goalModal(null,{title:visionThemes[1].title,visionKey:'health'}));await submit(p,{origin:'yes',why:'porque quiero cuidarme'});
 check('Una inspiración creada pasa a Mis metas',await p.evaluate(()=>{const c=[...document.getElementById('visionGrid').children];return c.findIndex(x=>x.dataset.visionKey==='health')<c.findIndex(x=>x.textContent==='Inspiración')}));
+
+// Vida sin titular grande ni sección de generosidad
+p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
+check('Vida: sin pregunta grande, queda en pequeño',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Una pregunta importante')&&document.querySelector('.vida-question').offsetParent!==null));
+check('Generosidad ya no es una sección',await p.evaluate(()=>!document.getElementById('view-generosidad')&&!document.querySelector('[data-view=generosidad]')));
+check('Ayudar no muestra meta ni barra',await p.evaluate(()=>{const r=document.querySelector('[data-addcat=give]');return !r.querySelector('.bar')&&!r.textContent.includes('de RD$')&&!!document.querySelector('[data-addcat=live] .bar')}));
+const gave=await p.evaluate(()=>v7.give.length);await p.click('[data-addcat=give]');await submit(p,{name:'Comida a un vecino',amount:'500'});
+check('Dar se anota y ya',await p.locator('#toast').textContent()==='Listo, anotado.'&&await p.evaluate(()=>state.movements.some(m=>m.cat==='give'&&m.amount===500)));
+await p.click('#quickAdd');await p.click('[data-quick=give]');await p.waitForTimeout(200);
+check('El botón + anota la ayuda con el formulario sencillo',await p.evaluate(()=>document.querySelector('#modalForm [name=cat]').value==='give'));
+check('Las ayudas guardadas antes no se borran',await p.evaluate(()=>v7.give.length)===gave);
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
