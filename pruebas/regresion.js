@@ -102,7 +102,9 @@ p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amoun
 p=await open({examples:true});
 check('Una instalación nueva empieza sin ejemplos',await p.evaluate(()=>state.movements.length+state.events.length+state.goals.length+state.checkups.length+v7.give.length+state.tech+state.saving===0));
 check('Sin textos de ejemplo ni menú de datos',await p.evaluate(()=>!document.body.innerText.includes('Datos de ejemplo')&&!document.body.innerText.includes('Se guarda en este navegador')&&!document.getElementById('dataBtn')));
-check('Píldora sin nada pendiente',(await p.locator('#smartPill b').textContent())==='Todo al día');
+check('Píldora sin nada agendado',(await p.locator('#smartPill b').textContent())==='Nada agendado');
+check('Vacío: sin tarjeta de cita repetida ni filtros',await p.locator('.intel-card').count()===1&&!await p.locator('#agendaFilters').isVisible()&&(await p.locator('#agendaEvents').innerText()).includes('Sin actividades este mes.'));
+await p.click('#smartPill');await p.waitForTimeout(300);check('La píldora vacía abre una cita nueva',await p.locator('#modalTitle').isVisible());await p.click('#modalClose');await p.waitForTimeout(200);
 await p.reload();await p.waitForTimeout(600);check('Los ejemplos no vuelven',await p.evaluate(()=>state.events.length+state.goals.length===0));
 p=await open({examples:true,seed:{[K]:JSON.stringify({...empty,movements:[{id:101,cat:'health',name:'MIO',amount:5,date:'2026-12-01'},{id:7,cat:'live',name:'OTRO',amount:9,date:'2026-12-02'}],events:[{id:1,name:'Chequeo de la vista',cat:'health',date:'2026-11-20',time:'09:30',amount:1800,frequency:'Según indicación',status:'planned',remind:3,place:'Consulta oftalmológica',kind:'Vista',note:'Preguntar por revisión de la visión.'}],tech:500,saving:25000})}});
 check('Se conserva lo tuyo y lo que cambiaste',await p.evaluate(()=>state.movements.length===2&&state.tech===500&&state.saving===25000&&state.events.length===0));
@@ -157,7 +159,7 @@ check('Vida: sin el indicador grande de invertido',await p.evaluate(()=>!documen
 
 p=await open();await p.evaluate(()=>show('inicio'));
 check('Vida dice de qué mes son los montos',await p.evaluate(()=>document.getElementById('planMonth').textContent.toLowerCase()===monthName(state.referenceMonth).toLowerCase()));
-await p.click('.plan-links [data-vx-calendar-jump]');await p.waitForTimeout(1200);
+await p.click('.plan-links [data-vx-calendar-jump]');await p.waitForTimeout(2500);
 check('«Ver agenda» lleva al calendario',await p.evaluate(()=>{const r=document.getElementById('wellbeing-calendar').getBoundingClientRect();return r.top<innerHeight*0.5}));
 await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
 check('Los nombres de metas en Hoy se leen completos',await p.evaluate(()=>[...document.querySelectorAll('.hoy-goal span')].every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1)));
@@ -200,7 +202,7 @@ check('Calendario y actividades están en Hoy',await p.locator('#view-hoy #calen
 await p.click('.intel-card[data-view=inicio]');await p.waitForTimeout(400);
 check('Desde «Invertido este mes» se abren las prioridades',await p.locator('#planList').isVisible()&&await p.evaluate(()=>currentView==='inicio'));
 await p.click('#view-inicio .gallery-back');await p.waitForTimeout(400);check('Y se vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
-await p.click('.intel-card[data-vx-calendar-jump]');await p.waitForTimeout(1200);
+await p.evaluate(()=>{state.events.push({id:61,cat:'health',name:'Futura',date:'2030-05-01',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(200);await p.click('.intel-card[data-vx-calendar-jump]');await p.waitForTimeout(1200);
 check('«Próxima cita» baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
 
 p=await open();await p.waitForTimeout(500);
@@ -213,6 +215,12 @@ p=await open();await p.waitForTimeout(500);
 check('Teléfono: la barra es compacta',await p.evaluate(()=>{const r=[...document.querySelectorAll('.soma-nav button')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect());return r.length===3&&r.every(x=>x.height<=48)&&Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))<=320}));
 p=await open({device:'Desktop Chrome'});await p.waitForTimeout(500);
 check('Computadora: la barra sigue arriba, sin píldora',await p.evaluate(()=>{const n=document.querySelector('.soma-nav').getBoundingClientRect();return n.top<80&&!document.getElementById('smartPill').getClientRects().length&&!!document.getElementById('topAdd').getClientRects().length&&document.querySelectorAll('.soma-nav [data-view]').length===2}));
+
+p=await open();await p.waitForTimeout(400);await p.click('#quickAdd');
+check('El menú + trae un icono en cada opción',await p.locator('.quick-icons [data-quick] svg').count()===5);
+await p.click('[data-quick=check]');await p.waitForTimeout(400);await p.focus('#modalForm [name=amount]');
+check('El 0 del monto no hay que borrarlo',await p.evaluate(()=>{const i=document.querySelector('#modalForm [name=amount]');return i.value===''&&i.inputMode==='decimal'}));
+await p.focus('#modalForm [name=name]');check('Y vuelve si no escribes nada',await p.evaluate(()=>document.querySelector('#modalForm [name=amount]').value==='0'));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);

@@ -1584,6 +1584,12 @@ body{padding-bottom:86px!important}
 .me-box{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:2px}.me-box small,.me-box span{font-size:11px;color:var(--muted)}.me-box strong{font-size:20px}
 .me-title{margin:14px 0 6px}.me-year{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0 3px;font-size:12px}
 .me-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13px}.me-row small{display:block;color:var(--muted);font-size:11px}
+#wellbeing-calendar.mes-vacio #agendaFilters,#wellbeing-calendar.mes-vacio #calendarLegend,#wellbeing-calendar.mes-vacio #agendaListCount{display:none!important}
+#view-hoy .intel-card:only-child{grid-column:1/-1;width:100%;flex:1}
+.quick.quick-icons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quick.quick-icons button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:13px}
+.quick.quick-icons button:first-child{grid-column:1/-1}
+.quick.quick-icons svg{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1792,7 +1798,7 @@ function completeEvent(id){let e=state.events.find(x=>x.id===id);if(!e||e.status
  if(next&&!state.events.some(x=>x.originId===e.id))state.events.push({...e,id:uid(),date:next,status:'planned',originId:e.id});toast('Actividad completada');
  return true})}
 // Event delegation keeps controls working after each redraw.
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vxCalendarJump){agendaCat=b.dataset.vxCalendarJump;selectedDay=null;if(currentView!=='hoy')show('hoy');else renderAgenda();requestAnimationFrame(()=>$('wellbeing-calendar').scrollIntoView({behavior:'smooth',block:'start'}));return}if(b.dataset.view){show(b.dataset.view);return}if(b.dataset.addcat){invest(null,b.dataset.addcat);return}if(b.dataset.agcat){agendaCat=b.dataset.agcat;renderAgenda();return}if(b.dataset.calday){selectedDay=b.dataset.calday;calMonth=selectedDay.slice(0,7);renderAgenda();return}if(b.dataset.editevent){eventModal(Number(b.dataset.editevent));return}if(b.dataset.complete){completeEvent(Number(b.dataset.complete));return}if(b.dataset.editmove){invest(Number(b.dataset.editmove));return}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.vxCalendarJump){agendaCat=b.dataset.vxCalendarJump;selectedDay=null;const away=currentView!=='hoy';if(away)show('hoy');else renderAgenda();const jump=()=>$('wellbeing-calendar').scrollIntoView({behavior:away?'instant':'smooth',block:'start'});if(away)setTimeout(jump,120);else requestAnimationFrame(jump);return}if(b.dataset.view){show(b.dataset.view);return}if(b.dataset.addcat){invest(null,b.dataset.addcat);return}if(b.dataset.agcat){agendaCat=b.dataset.agcat;renderAgenda();return}if(b.dataset.calday){selectedDay=b.dataset.calday;calMonth=selectedDay.slice(0,7);renderAgenda();return}if(b.dataset.editevent){eventModal(Number(b.dataset.editevent));return}if(b.dataset.complete){completeEvent(Number(b.dataset.complete));return}if(b.dataset.editmove){invest(Number(b.dataset.editmove));return}});
 $('topAdd').onclick=()=>invest();$('agendaAdd').onclick=()=>eventModal(null,{date:selectedDay||undefined,cat:agendaCat==='all'?'health':agendaCat});$('editPlanBtn').onclick=editPlan;$('calPrev').onclick=()=>{calMonth=shiftMonth(calMonth,-1);selectedDay=null;renderAgenda()};$('calNext').onclick=()=>{calMonth=shiftMonth(calMonth,1);selectedDay=null;renderAgenda()};$('clearDay').onclick=()=>{selectedDay=null;renderAgenda()};$('agendaToday').onclick=()=>{const now=new Date();calMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');selectedDay=null;renderAgenda()};$('modalClose').onclick=closeDialog;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeDialog()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeDialog()});
 let isDark=false;try{isDark=localStorage.getItem('vive-bienestar-dark')==='1'}catch{};function setTheme(d){document.body.classList.toggle('dark',d);$('themeBtn').textContent=d?'☀':'☾';$('themeBtn').title=d?'Modo claro':'Modo oscuro';try{localStorage.setItem('vive-bienestar-dark',d?'1':'0')}catch{}}setTheme(isDark);$('themeBtn').onclick=()=>{isDark=!isDark;setTheme(isDark)};
 // Extensión autónoma: datos de demostración de metas y salud.
@@ -2076,7 +2082,7 @@ function renderHoy(){const el=document.getElementById('healthIntel');if(!el)retu
  const C=2*Math.PI*34;document.getElementById('hoyRing').innerHTML=`<svg viewBox="0 0 80 80" role="img" aria-label="${done} de ${ZONES.length} áreas con registro"><circle cx="40" cy="40" r="34" class="ring-bg"/><circle cx="40" cy="40" r="34" class="ring-fg" stroke-dasharray="${C*done/ZONES.length} ${C}" transform="rotate(-90 40 40)"/></svg><span><b>${done}</b><small>de ${ZONES.length}<br><i>áreas</i></small></span>`;
  const month=today.slice(0,7);
  const card=(label,value,foot,view)=>`<button type="button" class="intel-card" ${view==='agenda'?'data-vx-calendar-jump="all"':`data-view="${view}"`}><small>${label}</small><strong>${esc(value)}</strong><span>${esc(foot)}</span></button>`;
- el.innerHTML=card('Próxima cita',next?shortDate(next.date).replace(/ de \d{4}$/,''):'Sin fecha',next?next.name:'Nada en agenda','agenda')
+ el.innerHTML=(next?card('Próxima cita',shortDate(next.date).replace(/ de \d{4}$/,''),next.name,'agenda'):'')
   +card('Invertido este mes',money(spent(null,month)),`Plan ${money(planGoal())} · ver ›`,'inicio');
  document.getElementById('hoyGoals').innerHTML=visionThemes.filter(t=>visionImportant.has(t.key)).map(t=>`<button type="button" class="hoy-goal" data-view="metas">${visionIllustration(t).replaceAll('vision-gradient-','hoy-gradient-')}<span>${esc(t.label)}</span></button>`).join('');
 
@@ -2284,16 +2290,30 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
  function paintPill(){const el=document.getElementById('smartPill');if(!el)return;const today=localToday(),open=planned().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const late=open.filter(e=>e.date<today&&e.cat==='health'),now=open.filter(e=>e.date===today),next=open.find(e=>e.date>today);
   let tone='ok',title='Todo al día',note='Tu agenda de salud';pillGo='';
+  if(!open.length){title='Nada agendado';note='Toca para agendar';pillGo='new'}
   if(now.length){tone='now';title=now[0].name;note=`Hoy${now[0].time?' · '+now[0].time:''}${now.length>1?` · y ${now.length-1} más`:''}`;pillGo='agenda'}
   else if(late.length){tone='late';title=`${late.length} ${late.length===1?'vencido':'vencidos'}`;note='Tu agenda de salud';pillGo='agenda'}
   else if(next){const d=Math.round((toDate(next.date)-toDate(today))/864e5);tone='next';title=next.name;note=d===1?'Mañana':`En ${d} días`;pillGo='agenda'}
   el.dataset.tone=tone;el.querySelector('svg').innerHTML=PILL[tone];el.querySelector('b').textContent=title;el.querySelector('small').textContent=note}
  document.getElementById('smartPill').onclick=()=>{if(currentView!=='hoy')show('hoy');
-  setTimeout(()=>{if(pillGo)document.querySelector('[data-vx-calendar-jump]')?.click();else scrollTo({top:0,behavior:'smooth'})},currentView==='hoy'?0:80)};
+  setTimeout(()=>{if(pillGo==='new')eventModal(null,{cat:'health'});else if(pillGo)document.querySelector('[data-vx-calendar-jump]')?.click();else scrollTo({top:0,behavior:'smooth'})},currentView==='hoy'?0:80)};
  const rows=()=>{if(!birth())return;document.querySelectorAll('#view-salud .body-history-row').forEach(r=>{const id=Number(r.querySelector('[data-check-delete]')?.dataset.checkDelete),c=state.checkups.find(x=>x.id===id),t=r.querySelector('small');if(c&&t&&ageAt(c.date)!==null&&!t.dataset.age){t.dataset.age='1';t.append(` · a los ${ageAt(c.date)}`)}})};
  new MutationObserver(rows).observe(document.getElementById('view-salud'),{childList:true,subtree:true});
+ const emptyMonth=()=>{const none=!state.events.some(e=>e.date.startsWith(calMonth)),box=document.getElementById('wellbeing-calendar');box.classList.toggle('mes-vacio',none);const msg=document.querySelector('#agendaEvents .empty, #agendaEvents [class*=empty]');if(none&&msg){const t=[...msg.childNodes].filter(n=>n.nodeType===3||n.tagName==='BR'||n.tagName==='P');t.forEach(n=>n.remove());msg.append('Sin actividades este mes.')}};
+ const agenda=renderAgenda;renderAgenda=function(){agenda();emptyMonth()};
  const base=render;render=function(){base();paintPill();rows()};
  dropExamples();document.body.dataset.activeView=currentView;render();
+})();
+</script>
+<script>
+/* Montos con teclado numérico y sin borrar el 0; el menú «+» con iconos. */
+(function(){
+ document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.('input[type=number]')){i.inputMode='decimal';if(i.value==='0')i.value=''}});
+ document.addEventListener('focusout',e=>{const i=e.target;if(i.matches?.('input[type=number]')&&i.value===''&&i.defaultValue==='0')i.value='0'});
+ const ICON={check:'<path d="M4 12.5 9 17 20 6.5"/>',event:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',invest:'<path d="M4 17 10 11l4 4 6-7M15 8h5v5"/>',give:'<path d="M12 20s-8-4.6-8-10.4C4 6.8 6 5 8.3 5c1.6 0 3 .9 3.7 2.2C12.7 5.900 14.1 5 15.700 5 18 5 20 6.8 20 9.600 20 15.400 12 20 12 20Z"/>',goal:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'};
+ const sheet=quickSheet;quickSheet=function(){sheet();const box=document.querySelector('#modalForm .quick');if(!box)return;box.classList.add('quick-icons');
+  box.querySelectorAll('[data-quick]').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.dataset.quick]}</svg>`))};
+ document.getElementById('topAdd').onclick=()=>quickSheet();
 })();
 </script>
 </body>
