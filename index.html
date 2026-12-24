@@ -1514,6 +1514,7 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 .install-note{margin:12px 0 0;padding:13px 15px;border-radius:15px;background:var(--mint);font-size:13px;line-height:1.5}
 /* iPhone: los campos de fecha y hora no se salen del formulario */
 @supports(-webkit-touch-callout:none){input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;min-height:48px;text-align:left}}
+.quick a{display:block;text-align:left;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:15px;padding:13px 15px}.quick a b,.quick a small{display:block}.quick a small{color:var(--muted);font-size:12px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -2150,6 +2151,17 @@ document.getElementById('dataBtn').onclick=()=>{copySheet();const help=document.
 /* Pide al navegador que no borre los registros para liberar espacio. */
 let own=false;try{own=localStorage.getItem(MINE)==='1'}catch{}
 if(own)navigator.storage?.persist?.().catch(()=>{});
+</script>
+<script>
+/* Dos caminos para el aviso: el calendario del teléfono o Google Calendar. */
+function googleLink(ev){const day=d=>d.toLocaleDateString('en-CA').replace(/-/g,''),stamp=d=>`${day(d)}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
+ const start=new Date(`${ev.date}T${ev.time||'00:00'}:00`),end=new Date(start);ev.time?end.setHours(end.getHours()+1):end.setDate(end.getDate()+1);
+ const q=new URLSearchParams({action:'TEMPLATE',text:ev.name,dates:ev.time?`${stamp(start)}/${stamp(end)}`:`${day(start)}/${day(end)}`});if(ev.place)q.set('location',ev.place);
+ return 'https://calendar.google.com/calendar/render?'+q}
+const phoneCalendar=addToCalendar;
+addToCalendar=function(id){const ev=state.events.find(x=>x.id===id);if(!ev)return;
+ openDialog('Poner aviso',`<p class="form-help">Elige dónde quieres la cita.</p><div class="quick"><button type="button" id="icsGo"><b>Calendario del teléfono</b><small>Incluye el aviso que elegiste</small></button><a id="gcalGo" href="${esc(googleLink(ev))}" target="_blank" rel="noopener"><b>Google Calendar</b><small>Si la otra opción no abre. Envía el nombre, fecha y lugar a Google; revisa el aviso allí</small></a></div>`,()=>false);
+ document.getElementById('icsGo').onclick=()=>{closeDialog();phoneCalendar(id)};document.getElementById('gcalGo').onclick=()=>setTimeout(closeDialog,100)};
 </script>
 </body>
 </html>
