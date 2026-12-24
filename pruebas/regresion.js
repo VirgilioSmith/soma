@@ -178,6 +178,10 @@ await p.waitForTimeout(5000);slow=0;await p.context().setOffline(true);await p.r
 check('Señal débil: la versión nueva queda guardada para la próxima',(await p.title()).startsWith('NUEVA'),await p.title());await p.context().setOffline(false);
 await p.reload();version='OTRA';await p.reload();await p.waitForTimeout(500);check('Con buena señal se ve la versión nueva de inmediato',(await p.title()).startsWith('OTRA'),await p.title());version='';
 
+p=await open();await p.waitForTimeout(300);
+check('Barra: el + va al final a la derecha',await p.evaluate(()=>{const b=[...document.querySelectorAll('.soma-nav button')].sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left);return b.at(-1).id==='quickAdd'&&b.length===4}));
+check('Barra: queda pegada abajo',await p.evaluate(()=>innerHeight-document.querySelector('.soma-nav').getBoundingClientRect().bottom<=10));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
