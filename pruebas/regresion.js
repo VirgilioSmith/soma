@@ -84,8 +84,7 @@ p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:1,cat:'health',n
 check('Registro sin fecha: se repara guardando el original',p.errors.length===0&&await p.evaluate(()=>(localStorage.getItem('soma-recuperacion')||'').includes('sinfecha')));
 
 // Indicadores, textos, accesibilidad
-p=await open();await p.evaluate(()=>{state.events=[{id:1,cat:'health',name:'p',date:new Date().toLocaleDateString('en-CA').slice(0,8)+'01',status:'planned',time:'',amount:0}];render()});
-check('H14 próximos momentos no cuenta el pasado',await p.evaluate(()=>document.getElementById('sumUpcoming').textContent===(new Date().getDate()===1?'1':'0')));
+p=await open();
 check('H12 sin aviso visual ficticio',await p.evaluate(()=>{show('inicio');state.events=[{id:3,cat:'health',name:'a',date:'2030-05-10',status:'planned',time:'',amount:0,remind:3}];calMonth='2030-05';selectedDay=null;renderAgenda();const t=document.getElementById('agendaEvents').textContent;return t.includes('Aviso en tu calendario')&&!t.includes('Aviso visual')}));
 check('H15 pregunta sin responder para la IA',await p.evaluate(async()=>{let t='';navigator.clipboard.writeText=async s=>{t=s};state.goals=[{id:5,title:'t',why:'porque sí quiero',origin:'yes',audience:''}];copyGoalForAI(5);return t.includes('la viera?: Sin responder')}));
 await p.evaluate(()=>show('hoy'));await p.click('#dataBtn');check('H17 el fondo queda inerte',await p.evaluate(()=>document.querySelector('.app').inert));await p.click('#modalClose');await p.waitForTimeout(200);
@@ -145,7 +144,7 @@ check('El botón + anota la ayuda con el formulario sencillo',await p.evaluate((
 check('Las ayudas guardadas antes no se borran',await p.evaluate(()=>v7.give.length)===gave);
 
 p=await open();await p.evaluate(()=>show('inicio'));
-check('Vida: sin el indicador grande de invertido',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Invertido en tu bienestar')&&!document.querySelector('#view-inicio .hero')&&document.getElementById('sumActs').offsetParent!==null));
+check('Vida: sin el indicador grande de invertido',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Invertido en tu bienestar')&&!document.querySelector('#view-inicio .hero')&&!document.querySelector('#view-inicio .summary-row')&&!!document.getElementById('planList').offsetParent));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
