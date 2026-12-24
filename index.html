@@ -1512,6 +1512,8 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
  @media(prefers-reduced-motion:no-preference){.view.active{animation:somaIn .18s ease-out}}}
 @keyframes somaIn{from{opacity:.35}to{opacity:1}}
 .install-note{margin:12px 0 0;padding:13px 15px;border-radius:15px;background:var(--mint);font-size:13px;line-height:1.5}
+/* iPhone: los campos de fecha y hora no se salen del formulario */
+@supports(-webkit-touch-callout:none){input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;min-height:48px;text-align:left}}
 </style>
 </head>
 <body>
@@ -2132,6 +2134,22 @@ document.getElementById('dataBtn').onclick=()=>{plainDataSheet();const list=docu
  if(installPrompt)list.insertAdjacentHTML('afterbegin','<button type="button" id="installBtn"><b>Instalar en este teléfono</b><small>Ábrela desde tu pantalla de inicio</small></button>');
  else if(ios)list.insertAdjacentHTML('afterend','<p class="install-note"><b>Instálala en tu iPhone:</b> en Safari toca Compartir y luego «Añadir a pantalla de inicio».</p>')};
 document.addEventListener('click',async e=>{if(!e.target.closest('#installBtn')||!installPrompt)return;const ask=installPrompt;installPrompt=null;closeDialog();ask.prompt()});
+</script>
+<script>
+/* La copia: se comparte desde el teléfono cuando se puede, y se recuerda cuándo fue la última. */
+const LAST='soma-ultima-copia';
+const noteCopy=()=>{try{localStorage.setItem(LAST,new Date().toLocaleDateString('en-CA'))}catch{}};
+const downloadCopy=backupData;
+backupData=async function(){const name=`soma-copia-${new Date().toLocaleDateString('en-CA')}.json`,file=new File([JSON.stringify({app:'soma',saved:new Date().toISOString(),state,give:v7.give},null,2)],name,{type:'application/json'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Copia de soma'});noteCopy();toast('Copia guardada');return}catch(e){if(e.name==='AbortError')return}}
+ downloadCopy();noteCopy()};
+const copySheet=document.getElementById('dataBtn').onclick;
+document.getElementById('dataBtn').onclick=()=>{copySheet();const help=document.querySelector('#modalForm .form-help');if(!help)return;let last=null;try{last=localStorage.getItem(LAST)}catch{}
+ const days=last?Math.round((new Date(new Date().toLocaleDateString('en-CA'))-new Date(last))/864e5):null;
+ help.insertAdjacentHTML('beforeend',`<br><b>${days===null?'Todavía no has guardado una copia.':days===0?'Última copia: hoy.':`Última copia: hace ${days} ${days===1?'día':'días'}.`}</b>`)};
+/* Pide al navegador que no borre los registros para liberar espacio. */
+let own=false;try{own=localStorage.getItem(MINE)==='1'}catch{}
+if(own)navigator.storage?.persist?.().catch(()=>{});
 </script>
 </body>
 </html>
