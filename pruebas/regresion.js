@@ -1,0 +1,125 @@
+/* Pruebas de regresión de soma.  Uso:  node pruebas/regresion.js   (requiere Playwright) */
+const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
+const ROOT=path.join(__dirname,'..'),K='vive-bienestar-v2';
+const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
+const server=http.createServer((q,r)=>{let f=decodeURIComponent(new URL(q.url,'http://x').pathname);if(f==='/')f='/index.html';
+ fs.readFile(path.join(ROOT,f),(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});r.end(d)})});
+let passed=0;const failed=[];
+const check=(name,ok,detail='')=>{if(ok)passed++;else failed.push(name+(detail?' → '+JSON.stringify(detail):''));console.log((ok?'  ok  ':'FALLA ')+name)};
+(async()=>{await new Promise(r=>server.listen(0,r));const URL_=`http://localhost:${server.address().port}/`;const browser=await chromium.launch();const all=[];
+async function open({seed,device='iPhone 13'}={}){const c=await browser.newContext({...devices[device],acceptDownloads:true});
+ if(seed)await c.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
+ const p=await c.newPage();p.errors=[];all.push(p);p.on('pageerror',e=>p.errors.push(e.message));p.on('console',m=>{if(/Content Security Policy/.test(m.text()))p.errors.push(m.text())});p.on('dialog',d=>d.accept());
+ await p.goto(URL_);await p.waitForTimeout(600);return p}
+const submit=async(p,values={},form='modalForm')=>{await p.evaluate(([values,form])=>{const f=document.getElementById(form);for(const k in values)f.elements[k].value=values[k];f.requestSubmit()},[values,form]);await p.waitForTimeout(250)};
+const today=p=>p.evaluate(()=>new Date().toLocaleDateString('en-CA'));
+const empty={categories:[],movements:[],events:[],goals:[],checkups:[],tech:0,saving:0};
+let p;
+
+// Datos y seguridad
+p=await open({seed:{[K]:'{"movements":[{"id":1,"name":"MIO"'}});await p.evaluate(()=>persist());
+check('H02 datos dañados: el original se conserva',await p.evaluate(()=>(localStorage.getItem('soma-recuperacion')||'').includes('MIO')));
+check('H02 datos dañados: no se mezclan ejemplos',await p.evaluate(()=>state.movements.length+state.events.length+state.goals.length+state.checkups.length)===0);
+await p.click('#dataBtn');check('H02 se puede descargar lo recuperado',await p.locator('#rescueBtn').count()===1);
+
+p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:1,cat:'health',name:'x',amount:5},null,{id:'abc',name:'y',date:'2026-01-02',amount:'7',extra:'se conserva'}],events:[null,{}]})}});
+check('H03 registros mal formados no rompen la app',p.errors.length===0&&await p.locator('#intelTitle').textContent()!=='',p.errors);
+check('H03 se reparan sin perder registros ni campos',await p.evaluate(()=>state.movements.length===2&&state.movements[1].amount===7&&state.movements[1].extra==='se conserva'&&!!localStorage.getItem('soma-recuperacion')));
+
+const bad=n=>`1"><img src=x onerror="window.pwned='${n}'">`;
+p=await open({seed:{[K]:JSON.stringify({...empty,categories:[{id:'health',color:bad('color'),name:bad('cat'),goal:10}],events:[{id:bad('ev'),cat:'health',name:bad('name'),kind:bad('kind'),date:new Date().toLocaleDateString('en-CA'),time:bad('time'),remind:bad('r')}],
+ goals:[{id:bad('goal'),title:bad('title'),why:bad('why'),icon:bad('i'),origin:bad('o'),target:bad('t'),visionKey:bad('v')}],checkups:[{id:bad('ck'),zone:bad('zone'),name:bad('ckn'),date:bad('d'),amount:bad('a')}],movements:[{id:bad('mov'),cat:bad('c'),name:bad('mn'),date:bad('md'),fromGenerosity:bad('fg')}]}),
+ 'vive-el-hoy-integral-v7':JSON.stringify({give:[{id:bad('gid'),title:bad('gt'),type:bad('gty'),date:bad('gd'),hours:bad('gh'),sourceMovementId:bad('gs'),recurrence:bad('gr')}]})}});
+for(const v of ['hoy','salud','metas','inicio','generosidad'])await p.evaluate(x=>show(x),v);await p.evaluate(()=>{switchHealthTab('mapa')});await p.waitForTimeout(500);
+check('H01 datos maliciosos no ejecutan código',await p.evaluate(()=>window.pwned===undefined),await p.evaluate(()=>window.pwned));
+check('H07 el color guardado no sustituye al de la marca',await p.evaluate(()=>state.categories[0].color==='#39806a'&&state.categories[0].goal===10));
+
+p=await open();const p2=await p.context().newPage();p2.on('pageerror',e=>p.errors.push(e.message));await p2.goto(URL_);await p2.waitForTimeout(600);
+await p.evaluate(()=>{state.movements.push({id:7001,cat:'live',name:'TAB1',amount:1,date:'2026-12-01'});persist()});await p2.waitForTimeout(400);
+await p2.evaluate(()=>{state.movements.push({id:7002,cat:'live',name:'TAB2',amount:1,date:'2026-12-01'});persist()});await p.waitForTimeout(300);
+check('H04 dos ventanas conservan ambos registros',await p.evaluate(()=>['TAB1','TAB2'].every(n=>state.movements.some(m=>m.name===n))));
+
+// Flujos y cálculos
+p=await open();await p.evaluate(()=>eventModal(3));await submit(p,{status:'done'});
+check('H05 «Realizado» pide confirmación',await p.locator('#modalTitle').textContent()==='Registrar actividad realizada');await submit(p);
+check('H05 anota inversión y siguiente repetición',await p.evaluate(()=>state.movements.filter(m=>m.eventId===3).length===1&&state.events.filter(e=>e.originId===3).length===1));
+await p.evaluate(()=>eventModal(3));await submit(p,{status:'planned'});await p.evaluate(()=>completeEvent(3));await submit(p);
+check('H05 completar otra vez no duplica',await p.evaluate(()=>state.movements.filter(m=>m.eventId===3).length===1&&state.events.filter(e=>e.originId===3).length===1));
+await p.evaluate(()=>{invest(state.movements.find(m=>m.eventId===3).id);document.getElementById('deleteMovement').click()});await p.waitForTimeout(250);
+check('H10 deshacer retira la repetición generada',await p.evaluate(()=>state.events.filter(e=>e.originId===3).length===0&&state.events.find(e=>e.id===3).status==='planned'));
+
+p=await open();const eyes=()=>p.evaluate(()=>state.checkups.filter(c=>c.zone==='eyes').length);const before=await eyes();await p.evaluate(()=>completeEvent(1));await submit(p);
+check('H09 la cita de vista cuenta como chequeo de ojos',await eyes()===before+1);
+await p.evaluate(()=>{state.events.find(e=>e.id===5).date='2030-03-01';completeEvent(5)});
+check('H11 no propone fecha futura',await p.evaluate(()=>{const i=document.querySelector('#modalForm [name=date]');return i.value===i.max&&i.max===new Date().toLocaleDateString('en-CA')}));
+const n=await p.evaluate(()=>state.movements.length);await p.evaluate(()=>{closeDialog();invest()});await p.evaluate(()=>{const f=document.getElementById('modalForm');f.elements.date.removeAttribute('max')});await submit(p,{name:'futuro',amount:'5',date:'2031-01-01'});
+check('H11 rechaza «hecho» con fecha futura',await p.evaluate(()=>state.movements.length)===n);
+
+p=await open();await p.click('#quickAdd');await p.click('[data-quick=check]');await p.waitForTimeout(200);await p.evaluate(()=>{const a=document.querySelector('#modalForm [name=zone]');a.value='knees';a.onchange()});await submit(p,{amount:'300'});
+check('H08 el chequeo rápido permite elegir la zona',await p.evaluate(()=>{const c=state.checkups.at(-1);return c.zone==='knees'&&c.name==='Chequeo de rodillas'}));
+
+await p.evaluate(()=>invest(null,'live'));await submit(p,{name:'ZZZ',amount:'1250'});await p.evaluate(()=>show('inicio'));await p.waitForTimeout(400);await p.click('#monthMoves summary');
+check('H06 la inversión aparece en la lista del mes',await p.locator('.move-row',{hasText:'ZZZ'}).count()===1);
+await p.locator('.move-row',{hasText:'ZZZ'}).locator('button').click();await submit(p,{amount:'900'});
+check('H06 se puede corregir el monto',await p.evaluate(()=>state.movements.find(m=>m.name==='ZZZ').amount===900));
+check('Totales: el mes suma lo anotado',await p.evaluate(()=>{const m=thisMonth(),sum=state.movements.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0);return spent(null,m)===sum&&document.getElementById('heroTotal').textContent===money(sum)}));
+await p.evaluate(()=>{invest(state.movements.find(m=>m.checkId).id)});await submit(p,{amount:'450'});
+check('El chequeo y su inversión se mantienen iguales',await p.evaluate(()=>state.checkups.at(-1).amount===450));
+
+await p.evaluate(()=>v7Open());await submit(p,{title:'Comida',amount:'200'},'v7Form');await p.evaluate(()=>{v7Open(v7.give.at(-1).id);document.querySelector('#v7Form [name=recordFinancial]').checked=true});await submit(p,{},'v7Form');
+check('Ayuda enlazada cuenta una sola vez',await p.evaluate(()=>state.movements.filter(m=>m.name==='Comida').length===1&&[...document.querySelectorAll('#v7GiveList .v7-itemrow b')].filter(b=>b.textContent==='Comida').length===1));
+await p.reload();await p.waitForTimeout(600);
+check('Persistencia tras recargar',await p.evaluate(()=>state.movements.some(m=>m.name==='ZZZ'&&m.amount===900)&&state.checkups.some(c=>c.zone==='knees')&&v7.give.some(g=>g.title==='Comida')));
+check('Sin fallos al recargar datos propios',await p.evaluate(()=>!localStorage.getItem('soma-recuperacion')&&!localStorage.getItem('soma-errores')),await p.evaluate(()=>[localStorage.getItem('soma-errores'),(localStorage.getItem('soma-recuperacion')||'').slice(0,200)]));
+
+// Historial y casos límite
+p=await open();await p.evaluate(()=>completeEvent(1));await submit(p,{date:'2026-11-20'});
+await p.evaluate(()=>eventModal(1));await submit(p,{status:'planned'});await p.evaluate(()=>completeEvent(1));await submit(p,{date:'2026-12-01'});
+check('Historial: repetir una cita reprogramada no borra la anterior',await p.evaluate(()=>state.movements.filter(m=>m.eventId===1).length===2&&state.checkups.filter(c=>c.eventId===1).length===2));
+await p.evaluate(()=>{invest(state.movements.find(m=>m.eventId===1&&m.date==='2026-12-01').id);document.getElementById('deleteMovement').click()});await p.waitForTimeout(250);
+check('Historial: borrar una anotación conserva la otra',await p.evaluate(()=>state.movements.filter(m=>m.eventId===1).length===1&&state.checkups.filter(c=>c.eventId===1).length===1&&state.events.find(e=>e.id===1).status==='done'));
+await p.evaluate(()=>eventModal(2));await submit(p,{status:'cancelled'});await p.evaluate(()=>eventModal(2));await submit(p,{status:'done'});
+check('Cancelada marcada como realizada pide confirmación',await p.locator('#modalTitle').textContent()==='Registrar actividad realizada'&&await p.locator('#modal').isVisible());
+p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:1,cat:'health',name:'sinfecha',amount:5}]})}});
+check('Registro sin fecha: se repara guardando el original',p.errors.length===0&&await p.evaluate(()=>(localStorage.getItem('soma-recuperacion')||'').includes('sinfecha')));
+
+// Indicadores, textos, accesibilidad
+p=await open();await p.evaluate(()=>{state.events=[{id:1,cat:'health',name:'p',date:new Date().toLocaleDateString('en-CA').slice(0,8)+'01',status:'planned',time:'',amount:0}];render()});
+check('H14 próximos momentos no cuenta el pasado',await p.evaluate(()=>document.getElementById('sumUpcoming').textContent===(new Date().getDate()===1?'1':'0')));
+check('H12 sin aviso visual ficticio',await p.evaluate(()=>{show('inicio');state.events=[{id:3,cat:'health',name:'a',date:'2030-05-10',status:'planned',time:'',amount:0,remind:3}];calMonth='2030-05';selectedDay=null;renderAgenda();const t=document.getElementById('agendaEvents').textContent;return t.includes('Aviso en tu calendario')&&!t.includes('Aviso visual')}));
+check('H15 pregunta sin responder para la IA',await p.evaluate(async()=>{let t='';navigator.clipboard.writeText=async s=>{t=s};state.goals=[{id:5,title:'t',why:'porque sí quiero',origin:'yes',audience:''}];copyGoalForAI(5);return t.includes('la viera?: Sin responder')}));
+await p.evaluate(()=>show('hoy'));await p.click('#dataBtn');check('H17 el fondo queda inerte',await p.evaluate(()=>document.querySelector('.app').inert));await p.click('#modalClose');await p.waitForTimeout(200);
+check('H17 el foco vuelve al botón',await p.evaluate(()=>!document.querySelector('.app').inert&&document.activeElement.id==='dataBtn'));
+check('H20 mapa accesible',await p.evaluate(()=>{show('salud');switchHealthTab('mapa');return document.querySelector('.body-svg').getAttribute('role')==='group'}));
+check('H21 zona ovalada marca lo agendado',await p.evaluate(()=>{state.events=[{id:2,cat:'health',name:'o',zone:'head',date:'2030-01-01',status:'planned',time:'',amount:0}];renderBody();return document.querySelector('ellipse[data-body-zone=head]').classList.contains('is-planned')}));
+p=await open();await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('quota')};v7Open()});await submit(p,{title:'x'},'v7Form');
+check('H13 un guardado fallido se ve',(await p.locator('#toast').textContent()).startsWith('No se pudo guardar'));
+p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amount:'1'});check('H24 nombre vacío avisa',await p.locator('#toast').textContent()==='Escribe qué hiciste');
+
+// Copia, en blanco, recuperación
+p=await open();await p.click('#dataBtn');const [d]=await Promise.all([p.waitForEvent('download'),p.click('[data-soma=backup]')]);const copy=path.join(os.tmpdir(),'soma-prueba.json');await d.saveAs(copy);
+const shape=()=>p.evaluate(()=>[state.movements.length,state.events.length,state.goals.length,state.checkups.length,v7.give.length]);const original=await shape();
+await p.click('#modalClose');await p.click('#dataBtn');await Promise.all([p.waitForEvent('load'),p.click('[data-soma=fresh]')]);await p.waitForTimeout(600);
+check('Empezar en blanco deja todo en cero',(await shape()).every(x=>x===0));
+check('H22 sin textos de ejemplo con datos propios',await p.evaluate(()=>[...document.querySelectorAll('.demo-only')].every(e=>getComputedStyle(e).display==='none')));
+await p.click('#dataBtn');const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('[data-soma=restore]')]);await Promise.all([p.waitForEvent('load'),fc.setFiles(copy)]);await p.waitForTimeout(600);
+check('La copia se recupera completa',JSON.stringify(await shape())===JSON.stringify(original),[await shape(),original]);
+
+// Sin conexión y teléfono
+p=await open();await p.evaluate(()=>navigator.serviceWorker.ready);await p.goto(URL_+'?a=1');await p.goto(URL_+'?a=2');await p.waitForTimeout(600);
+check('H23 la caché no acumula parámetros',await p.evaluate(async()=>(await (await caches.open('soma-v2')).keys()).every(r=>!r.url.includes('?'))));
+await p.context().setOffline(true);await p.goto(URL_);await p.waitForTimeout(600);check('Abre sin internet',await p.locator('#intelTitle').textContent()!=='');await p.context().setOffline(false);
+for(const device of ['iPhone SE','Pixel 7','iPhone 13 landscape','Desktop Chrome']){p=await open({device});const wide=[];for(const v of ['hoy','salud','metas','inicio','generosidad']){await p.evaluate(x=>show(x),v);await p.waitForTimeout(300);if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))wide.push(v)}
+ check(`Sin desbordes en ${device}`,!wide.length,wide)}
+
+// Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
+const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
+await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+check('H16 al volver otro día se actualiza el mes',await q.evaluate(()=>state.referenceMonth==='2030-02'&&calMonth==='2030-02'));
+await q.evaluate(()=>{document.body.addEventListener('fallo',()=>{throw new Error('prueba')},{once:true});document.body.dispatchEvent(new Event('fallo'))});
+check('H25 un fallo queda registrado y avisado',await q.evaluate(()=>localStorage.getItem('soma-errores').includes('prueba')&&document.getElementById('toast').textContent.startsWith('Algo falló')));
+await q.click('#dataBtn');const [log]=await Promise.all([q.waitForEvent('download'),q.click('#rescueBtn')]);
+check('H25 el registro de fallos se puede descargar',fs.readFileSync(await log.path(),'utf8').includes('prueba'));await ctx.close();
+
+const errors=[...new Set(all.flatMap(p=>p.errors))];check('Sin errores de ejecución ni bloqueos de la política de contenido',!errors.length,errors);
+console.log(`\n${passed} pasan, ${failed.length} fallan`);failed.forEach(f=>console.log(' - '+f));await browser.close();server.close();process.exit(failed.length?1:0)})().catch(e=>{console.error(e);process.exit(2)});
