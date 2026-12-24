@@ -1545,6 +1545,8 @@ body.own-data .demo-only{display:none}
 .agenda-grid{grid-template-columns:minmax(0,1fr)!important}.agenda-grid>*,.agenda-list-panel,#agendaFilters{min-width:0;max-width:100%}
 .back-map{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px}.body-inspector{scroll-margin-top:10px}}
 .body-toggle button{min-height:44px;min-width:66px}
+.copy-reminder{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.copy-reminder[hidden]{display:none}.copy-reminder p{margin:0;font-size:13px;flex:1 1 200px}.copy-reminder div{display:flex;gap:8px}.copy-reminder .btn{min-height:44px}
 </style>
 </head>
 <body>
@@ -1560,6 +1562,7 @@ body.own-data .demo-only{display:none}
  </div>
  <div class="hoy-title"><h3>La vida que quiero</h3><button type="button" class="btn textbtn" data-view="metas">Ver todas ↗</button></div>
  <div class="hoy-goals" id="hoyGoals"></div>
+ <div class="copy-reminder" id="copyReminder" hidden><p id="copyText"></p><div><button type="button" class="btn primary sm" id="copyNow">Guardar copia</button><button type="button" class="btn sm" id="copyLater">Ahora no</button></div></div>
 </section>
 <section class="view" id="view-inicio" aria-label="Mi bienestar">
 <div class="wellbeing-dashboard"><div class="main-grid"><div class="wellbeing-primary"><article class="panel pad wellbeing-priorities"><div class="panel-heading"><div><h3>Las cuatro prioridades</h3><p id="planMonth"></p></div><div class="plan-links"><button type="button" class="btn textbtn sm" data-vx-calendar-jump="all">Ver agenda ↓</button><button class="btn textbtn sm" id="editPlanBtn">Editar ↗</button></div></div><div class="plan-list" id="planList"></div></article></div><div class="sidebar"><article class="panel pad"><div class="panel-heading"><div><span class="eyebrow">Tu espejo financiero</span><h3>¿Qué estás priorizando?</h3><p>Compara tu ahorro y consumo con tu bienestar.</p></div></div><div class="insight" id="mirrorInsight"></div><div id="mirrorBars"></div><div class="fine" style="margin-top:14px">El ahorro se compara por separado: no es un gasto. Las cifras de tecnología y ahorro se configuran manualmente.</div></article></div></div>
@@ -2244,6 +2247,19 @@ document.addEventListener('click',e=>{if(!matchMedia('(max-width:760px)').matche
 /* Cada campo queda unido a su nombre: el lector de pantalla lo anuncia y tocar el nombre lo selecciona. */
 function linkLabels(){document.querySelectorAll('#modalForm .field').forEach((f,i)=>{const label=f.querySelector('label'),field=f.querySelector('input,select,textarea');if(!label||!field)return;field.id=field.id||`campo-${field.name||'fijo'}-${i}`;label.htmlFor=field.id})}
 new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{childList:true,subtree:true});
+</script>
+<script>
+/* Recordatorio de copia: solo si ya guardaste algo tuyo y la última copia tiene más de 30 días (o no hay). */
+const SNOOZE='soma-copia-despues';
+function copyReminder(){const box=document.getElementById('copyReminder');let saved=false,last=null,later=null;
+ try{saved=localStorage.getItem('vive-bienestar-v2')!==null;last=localStorage.getItem(LAST);later=localStorage.getItem(SNOOZE)}catch{}
+ const days=d=>Math.round((new Date(localToday())-new Date(d))/864e5);
+ box.hidden=!saved||(last!==null&&days(last)<=30)||(later!==null&&days(later)<7);
+ if(!box.hidden)document.getElementById('copyText').textContent=(last?`Tu última copia es de hace ${days(last)} días.`:'Todavía no tienes una copia de tus registros.')+' Si el teléfono los borra, con ella los recuperas.'}
+const copyBaseRender=render;render=function(){copyBaseRender();copyReminder()};
+document.getElementById('copyNow').onclick=async()=>{await backupData();copyReminder()};
+document.getElementById('copyLater').onclick=()=>{try{localStorage.setItem(SNOOZE,localToday())}catch{}copyReminder()};
+copyReminder();
 </script>
 </body>
 </html>

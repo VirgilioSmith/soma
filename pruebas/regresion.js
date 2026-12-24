@@ -178,6 +178,16 @@ await p.waitForTimeout(5000);slow=0;await p.context().setOffline(true);await p.r
 check('Señal débil: la versión nueva queda guardada para la próxima',(await p.title()).startsWith('NUEVA'),await p.title());await p.context().setOffline(false);
 await p.reload();version='OTRA';await p.reload();await p.waitForTimeout(500);check('Con buena señal se ve la versión nueva de inmediato',(await p.title()).startsWith('OTRA'),await p.title());version='';
 
+// Recordatorio de copia
+p=await open();const box=p.locator('#copyReminder');
+check('Sin nada propio guardado no se pide copia',!await box.isVisible());
+await p.evaluate(()=>persist());check('Con registros guardados y sin copia, lo recuerda',await box.isVisible());
+await p.click('#copyLater');check('«Ahora no» lo oculta',!await box.isVisible());
+await p.evaluate(()=>{localStorage.removeItem('soma-copia-despues');localStorage.setItem('soma-ultima-copia','2020-01-01');render()});
+check('Con una copia vieja vuelve a avisar',(await p.locator('#copyText').textContent()).startsWith('Tu última copia es de hace'));
+await p.evaluate(()=>{matchMedia=()=>({matches:false,addEventListener(){}})});const [got]=await Promise.all([p.waitForEvent('download'),p.click('#copyNow')]);await p.waitForTimeout(400);
+check('Al guardar la copia desaparece',!!got&&!await box.isVisible());
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
