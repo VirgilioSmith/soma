@@ -1440,6 +1440,33 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 }
 @media(max-width:760px) and (min-height:760px){.hoy-head{margin-bottom:16px}.hoy-head h1{font-size:38px!important}.focus{padding:17px}#healthIntel{margin-top:11px}#view-hoy .intel-card{padding:13px 15px}.hoy-title{margin:18px 0 9px}.hoy-goals .hoy-goal{flex-basis:128px}.hoy-goal svg{height:78px}}
 @media(max-width:760px) and (max-height:700px){.soma-nav{bottom:calc(16px + env(safe-area-inset-bottom));padding:4px}.soma-nav button{min-height:46px;padding:3px 0}.soma-nav #quickAdd{width:44px;height:44px;min-height:44px}.hoy-thanks{display:none}}
+
+/* Misma regla que Hoy en las demás pantallas: lo importante primero */
+.vx-body-group-title[role=button]{cursor:pointer}
+@media(max-width:760px){
+ .view-intro,.v7-viewhead{margin:0 0 10px!important;gap:8px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ .view-intro .eyebrow,.view-intro p,.v7-viewhead .eyebrow,.v7-viewhead p{display:none}
+ .view-intro h2,.v7-viewhead h2{font-size:23px!important;margin:0!important}
+ .view-intro .btn,.v7-viewhead .btn{min-height:36px;padding:6px 13px;font-size:12px}
+ .seg{margin-bottom:10px}.seg button{min-height:36px;padding:6px 16px}
+ .health-tabs{margin:0 0 10px!important}
+ #view-metas .goal-top{padding:16px!important;gap:8px}#view-metas .goal-top h2{font-size:22px!important}#view-metas .goal-top p,#view-metas .goal-top .quote-box{display:none}
+ #view-inicio .wellbeing-forest .hero{padding:16px!important;gap:10px;min-height:0}#view-inicio .hero h2{font-size:21px!important}#view-inicio .hero>div>p{display:none}#view-inicio .hero aside{padding:12px 14px}#view-inicio .hero aside strong{font-size:28px}#view-inicio .hero aside p{margin-top:6px!important}
+ #view-inicio .summary-row .metric{padding:8px 14px}#view-inicio .summary-row .metric strong{font-size:20px}#view-inicio .summary-row .metric span:not(.upcoming-arrow){display:none}
+ #view-generosidad .give-scene .v7-soft-hero{padding:15px!important;min-height:0!important}#view-generosidad .v7-soft-hero h3{font-size:20px!important}#view-generosidad .v7-soft-hero p{display:none}
+ #view-generosidad .v7-metric{padding:9px 13px}#view-generosidad .v7-metric span{display:none}#view-generosidad .v7-metric strong{font-size:20px}
+ #health-panel-resumen .vx-body-tracker{padding:14px!important}#health-panel-resumen .vx-body-tracker-head p,#health-panel-resumen .vx-body-tracker-head .eyebrow{display:none}
+ #health-panel-resumen #vxBodyAreaList{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group{padding-bottom:0!important}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group-title{display:grid!important;grid-template-columns:64px minmax(0,1fr) 34px;align-items:center;min-height:0!important;padding:7px 10px!important;border:0!important;text-align:left}
+ #health-panel-resumen #vxBodyAreaList .vx-body-art{height:56px!important;min-height:0!important;width:64px}#health-panel-resumen #vxBodyAreaList .vx-body-art svg{height:56px!important;width:64px!important}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group-num{display:none}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group-label{padding:0 8px!important;text-align:left}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group-title::after{content:"＋";font-size:18px;color:var(--green);text-align:center}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group.open .vx-body-group-title::after{content:"−"}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group:not(.open) .vx-zone-summary-row{display:none!important}
+ #health-panel-resumen #vxBodyAreaList .vx-body-group.open{padding-bottom:8px!important}
+}
 </style>
 </head>
 <body>
@@ -1945,6 +1972,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.getElementById('topAdd').onclick=quickSheet;
 const hoyBaseRender=render;render=function(){hoyBaseRender();renderHoy()};
 show('hoy');
+</script>
+<script>
+/* En teléfono, las zonas del cuerpo se abren por grupo. */
+const openGroups=new Set(),groupsMedia=matchMedia('(max-width:760px)');
+function setupGroups(){document.querySelectorAll('#vxBodyAreaList .vx-body-group').forEach((g,i)=>{const t=g.querySelector('.vx-body-group-title');g.classList.toggle('open',openGroups.has(i));
+ if(groupsMedia.matches){t.setAttribute('role','button');t.tabIndex=0;t.setAttribute('aria-expanded',String(openGroups.has(i)))}else{t.removeAttribute('role');t.removeAttribute('tabindex');t.removeAttribute('aria-expanded')}
+ const flip=()=>{if(!groupsMedia.matches)return;openGroups.has(i)?openGroups.delete(i):openGroups.add(i);setupGroups()};
+ t.onclick=flip;t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}}})}
+const groupsBaseRender=vxRenderHealthSummary;vxRenderHealthSummary=function(){groupsBaseRender();setupGroups()};
+groupsMedia.addEventListener('change',setupGroups);setupGroups();
 </script>
 </body>
 </html>
