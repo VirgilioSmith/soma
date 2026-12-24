@@ -1385,7 +1385,7 @@ body.dark{--bg:#0B1412;--surface:#13201C;--surface-2:#1B2A25;--ink:#F3EEE6;--mut
 h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif;letter-spacing:-.018em!important;font-weight:560}
 .app{max-width:1080px}.brand{gap:9px;font-size:27px;color:var(--ink)!important}.mark{width:30px;height:30px}
 .panel{border-radius:22px;border-color:var(--line);box-shadow:var(--shadow)}
-.eyebrow{color:var(--coral);letter-spacing:1.4px}
+.eyebrow{color:#B2451D;letter-spacing:1.4px}:where(body.dark,html.dark) .eyebrow{color:var(--coral)}
 .btn{min-height:42px}.btn.primary{background:var(--green);border-color:var(--green);color:var(--bg)}
 .app>header.top{margin-bottom:12px}#vxHealthStats{display:none}
 .soma-nav{display:flex;gap:4px;margin:0 0 24px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:100px;width:max-content;max-width:100%;overflow:visible}
@@ -1475,6 +1475,9 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 #modal .dialog-buttons{position:sticky;bottom:-22px;background:var(--surface);margin:14px -4px -6px;padding:12px 4px 14px;border-top:1px solid var(--line);z-index:2}
 .more-fields{grid-column:1/-1}.more-fields summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--green);padding:12px 0;min-height:44px}
 .more-fields>.formgrid{margin-top:2px}
+
+/* Botones pequeños: área de toque cómoda con el dedo */
+@media(pointer:coarse){#view-hoy .hoy-title .btn,#view-inicio .filter,#view-inicio .tiny,#calPrev,#calNext,.v7-mini-btn{min-height:40px!important;min-width:40px}}
 </style>
 </head>
 <body>
