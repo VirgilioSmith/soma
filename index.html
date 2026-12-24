@@ -1414,6 +1414,32 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 @media(max-width:760px){.app{padding-left:20px!important;padding-right:20px!important}.soma-nav{left:18px;right:18px;bottom:calc(24px + env(safe-area-inset-bottom))}body{padding-bottom:110px}}
 @media(max-width:360px){.app{padding-left:14px!important;padding-right:14px!important}.soma-nav{left:10px;right:10px}}
 @media(min-width:761px){.app{padding-top:16px}.app>header.top{margin-bottom:6px}.soma-nav{margin-bottom:18px}}
+
+/* Hoy de un vistazo: todo lo esencial cabe en la primera pantalla */
+#view-hoy .intel-card{padding:13px 15px;border-radius:18px}#view-hoy .intel-card strong{font-size:23px;line-height:1.2}
+.hoy-goal svg{display:block}.hoy-give{margin:0}
+@media(min-width:761px){
+ .app{max-width:1280px;position:relative}
+ .hoy-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"focus stats" "focus give";align-items:stretch}
+ .focus{grid-area:focus}#healthIntel{grid-area:stats;grid-template-columns:1fr 1fr}.hoy-give{grid-area:give}
+ .hoy-head{margin-bottom:12px}.hoy-head h1{font-size:clamp(34px,3.4vw,46px)!important}
+ .focus{padding:18px}.focus-top{margin-bottom:12px}.vital{width:70px;height:70px}.vital b{font-size:20px}.intel-action{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:13px 15px}.more{padding-top:8px;min-height:34px}
+ .hoy-title{margin:14px 0 8px}.hoy-title h3{font-size:20px}
+ .hoy-goals{display:grid;grid-template-columns:repeat(8,minmax(108px,1fr))}.hoy-goal svg{height:78px}.hoy-goal span{font-size:12px;padding:8px 10px 10px}
+}
+@media(min-width:960px){.soma-nav{position:absolute;top:13px;left:50%;transform:translateX(-50%);margin:0;padding:4px}.soma-nav button{min-height:40px;padding:8px 15px}.app>header.top{margin-bottom:18px}}
+@media(max-width:760px){
+ .app{padding-top:10px!important}.app>header.top{margin-bottom:8px}.brand{font-size:23px}.mark{width:26px;height:26px}.app>header.top .btn.icon{width:38px;min-height:38px;height:38px}
+ #view-hoy.active{display:flex;flex-direction:column}#view-hoy .hoy-grid{display:contents}#view-hoy .hoy-give{order:9;margin-top:12px;padding:13px 16px}
+ .hoy-head{margin-bottom:10px}.hoy-date{font-size:12px}.hoy-head h1{font-size:31px!important;margin:0;line-height:1.15}.hoy-thanks{font-size:12.5px}
+ .focus{padding:13px;border-radius:22px}.focus-top{gap:12px;margin-bottom:10px}.focus h2{font-size:20px!important;margin-top:2px;line-height:1.15}.focus .eyebrow{font-size:9.5px}.vital{width:58px;height:58px}.vital b{font-size:18px}.vital small{display:none}
+ .intel-action{gap:8px;padding:11px 13px;border-radius:15px}.intel-action b{font-size:13.5px}.intel-action span{font-size:12px;line-height:1.35}.intel-buttons .btn{min-height:36px}.more{padding:7px 4px 0;min-height:32px;font-size:12.5px}
+ #healthIntel{margin-top:8px;gap:8px}#view-hoy .intel-card{padding:8px 13px;gap:0;border-radius:16px}#view-hoy .intel-card strong{font-size:19px}#view-hoy .intel-card span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hoy-title{margin:11px 0 6px}.hoy-title h3{font-size:18px}.hoy-title .btn{min-height:28px;padding-block:2px}
+ .hoy-goals{gap:8px;flex:none}.hoy-goal{flex-basis:112px;border-radius:15px}.hoy-goal svg{height:60px}.hoy-goal span{font-size:11.5px;padding:6px 9px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:760px) and (min-height:760px){.hoy-head{margin-bottom:16px}.hoy-head h1{font-size:38px!important}.focus{padding:17px}#healthIntel{margin-top:11px}#view-hoy .intel-card{padding:13px 15px}.hoy-title{margin:18px 0 9px}.hoy-goals .hoy-goal{flex-basis:128px}.hoy-goal svg{height:78px}}
+@media(max-width:760px) and (max-height:700px){.soma-nav{bottom:calc(16px + env(safe-area-inset-bottom));padding:4px}.soma-nav button{min-height:46px;padding:3px 0}.soma-nav #quickAdd{width:44px;height:44px;min-height:44px}.hoy-thanks{display:none}}
 </style>
 </head>
 <body>
@@ -1425,11 +1451,10 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
  <header class="hoy-head"><p class="hoy-date" id="hoyDate"></p><h1 id="hoyHello"></h1><p class="hoy-thanks">Gracias a Dios por la vida. Vamos a cuidarla.</p></header>
  <div class="hoy-grid">
   <article class="focus"><div class="focus-top"><div class="vital" id="hoyRing"></div><div><span class="eyebrow">Tu siguiente paso</span><h2 id="intelTitle"></h2></div></div><div class="intel-actions" id="intelActions" aria-live="polite"></div><button type="button" class="more" id="hoyMore" aria-expanded="false" hidden></button></article>
-  <div class="intel-grid" id="healthIntel"></div>
+  <div class="intel-grid" id="healthIntel"></div><button type="button" class="hoy-give" data-view="generosidad"><span><b>Lo que comparto</b><small id="hoyGive"></small></span><span aria-hidden="true">↗</span></button>
  </div>
  <div class="hoy-title"><h3>La vida que quiero</h3><button type="button" class="btn textbtn" data-view="metas">Ver metas ↗</button></div>
  <div class="hoy-goals" id="hoyGoals"></div>
- <button type="button" class="hoy-give" data-view="generosidad"><span><b>Lo que comparto</b><small id="hoyGive"></small></span><span aria-hidden="true">↗</span></button>
 </section>
 <section class="view" id="view-inicio" aria-label="Mi bienestar"><div class="seg" role="group" aria-label="Vida"><button type="button" data-view="inicio" aria-pressed="true">Mi plan</button><button type="button" data-view="generosidad" aria-pressed="false">Generosidad</button></div>
 <div class="wellbeing-forest">
