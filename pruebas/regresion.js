@@ -161,6 +161,7 @@ await p.click('#backMap');await p.waitForTimeout(1200);check('Cuerpo: se vuelve 
 
 p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
 check('Agenda: filtros en una sola fila',await p.evaluate(()=>new Set([...document.querySelectorAll('#agendaFilters .filter')].map(f=>Math.round(f.offsetTop))).size===1));
+check('Agenda: la página no se ensancha',await p.evaluate(()=>document.documentElement.scrollWidth<=390&&innerWidth<=390),await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
