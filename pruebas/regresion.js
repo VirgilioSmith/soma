@@ -62,7 +62,7 @@ await p.evaluate(()=>invest(null,'live'));await submit(p,{name:'ZZZ',amount:'125
 check('H06 la inversión aparece en la lista del mes',await p.locator('.move-row',{hasText:'ZZZ'}).count()===1);
 await p.locator('.move-row',{hasText:'ZZZ'}).locator('button').click();await submit(p,{amount:'900'});
 check('H06 se puede corregir el monto',await p.evaluate(()=>state.movements.find(m=>m.name==='ZZZ').amount===900));
-check('Totales: el mes suma lo anotado',await p.evaluate(()=>{const m=thisMonth(),sum=state.movements.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0);return spent(null,m)===sum&&document.getElementById('heroTotal').textContent===money(sum)}));
+check('Totales: el mes suma lo anotado',await p.evaluate(()=>{const m=thisMonth(),sum=state.movements.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0);return spent(null,m)===sum&&document.getElementById('healthIntel').textContent.includes(money(sum))}));
 await p.evaluate(()=>{invest(state.movements.find(m=>m.checkId).id)});await submit(p,{amount:'450'});
 check('El chequeo y su inversión se mantienen iguales',await p.evaluate(()=>state.checkups.at(-1).amount===450));
 
@@ -143,6 +143,9 @@ check('Dar se anota y ya',await p.locator('#toast').textContent()==='Listo, anot
 await p.click('#quickAdd');await p.click('[data-quick=give]');await p.waitForTimeout(200);
 check('El botón + anota la ayuda con el formulario sencillo',await p.evaluate(()=>document.querySelector('#modalForm [name=cat]').value==='give'));
 check('Las ayudas guardadas antes no se borran',await p.evaluate(()=>v7.give.length)===gave);
+
+p=await open();await p.evaluate(()=>show('inicio'));
+check('Vida: sin el indicador grande de invertido',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Invertido en tu bienestar')&&!document.querySelector('#view-inicio .hero')&&document.getElementById('sumActs').offsetParent!==null));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
