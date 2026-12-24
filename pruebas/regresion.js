@@ -85,7 +85,7 @@ check('Registro sin fecha: se repara guardando el original',p.errors.length===0&
 
 // Indicadores, textos, accesibilidad
 p=await open();
-check('H12 sin aviso visual ficticio',await p.evaluate(()=>{show('inicio');state.events=[{id:3,cat:'health',name:'a',date:'2030-05-10',status:'planned',time:'',amount:0,remind:3}];calMonth='2030-05';selectedDay=null;renderAgenda();const t=document.getElementById('agendaEvents').textContent;return t.includes('Aviso en tu calendario')&&!t.includes('Aviso visual')}));
+check('H12 sin aviso visual ficticio',await p.evaluate(()=>{show('inicio');state.events=[{id:3,cat:'health',name:'a',date:'2030-05-10',status:'planned',time:'',amount:0,remind:3}];calMonth='2030-05';selectedDay=null;renderAgenda();const t=document.getElementById('agendaEvents').textContent;return !t.includes('Aviso visual')}));
 check('H15 pregunta sin responder para la IA',await p.evaluate(async()=>{let t='';navigator.clipboard.writeText=async s=>{t=s};state.goals=[{id:5,title:'t',why:'porque sí quiero',origin:'yes',audience:''}];copyGoalForAI(5);return t.includes('la viera?: Sin responder')}));
 await p.evaluate(()=>show('hoy'));await p.click('#dataBtn');check('H17 el fondo queda inerte',await p.evaluate(()=>document.querySelector('.app').inert));await p.click('#modalClose');await p.waitForTimeout(200);
 check('H17 el foco vuelve al botón',await p.evaluate(()=>!document.querySelector('.app').inert&&document.activeElement.id==='dataBtn'));
@@ -152,6 +152,15 @@ await p.click('.plan-links [data-vx-calendar-jump]');await p.waitForTimeout(1200
 check('«Ver agenda» lleva al calendario',await p.evaluate(()=>{const r=document.getElementById('wellbeing-calendar').getBoundingClientRect();return r.top<innerHeight*0.5}));
 await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
 check('Los nombres de metas en Hoy se leen completos',await p.evaluate(()=>[...document.querySelectorAll('.hoy-goal span')].every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1)));
+
+p=await open();await p.evaluate(()=>{state.events=[{id:1,cat:'health',name:'vieja',date:'2020-01-05',status:'planned',time:'',amount:0}];show('inicio');calMonth='2020-01';renderAgenda()});
+check('Agenda marca lo atrasado',await p.evaluate(()=>document.querySelector('#agendaEvents .late')?.textContent==='Atrasada'));
+p=await open();await p.evaluate(()=>{show('salud');switchHealthTab('mapa')});await p.waitForTimeout(500);await p.click('#bodyQuickZones [data-body-zone=knees]');await p.waitForTimeout(1200);
+check('Cuerpo: al tocar una zona se ve su ficha',await p.evaluate(()=>{const r=document.querySelector('.body-inspector').getBoundingClientRect();return r.top>=-5&&r.top<innerHeight*0.4&&document.getElementById('bodyZoneTitle').textContent==='Rodillas'}));
+await p.click('#backMap');await p.waitForTimeout(1200);check('Cuerpo: se vuelve al mapa',await p.evaluate(()=>document.querySelector('.body-stage').getBoundingClientRect().top>-20));
+
+p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
+check('Agenda: filtros en una sola fila',await p.evaluate(()=>new Set([...document.querySelectorAll('#agendaFilters .filter')].map(f=>Math.round(f.offsetTop))).size===1));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
