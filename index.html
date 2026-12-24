@@ -1506,6 +1506,12 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
  .app>header.top #topAdd{display:none}body{padding-bottom:0!important}
 }
 @media(max-width:760px){#wellbeing-calendar .right-agenda,#wellbeing-calendar .agenda-list-panel,#wellbeing-calendar .agenda-list-panel *{max-height:none!important}#wellbeing-calendar .agenda-list-panel,#wellbeing-calendar .agenda-list-panel>div{overflow:visible!important;height:auto!important}}
+
+/* Avisos arriba, para no tapar botones; cambio de pestaña suave */
+@media(max-width:760px){.toast,#toast{top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important}
+ @media(prefers-reduced-motion:no-preference){.view.active{animation:somaIn .18s ease-out}}}
+@keyframes somaIn{from{opacity:.35}to{opacity:1}}
+.install-note{margin:12px 0 0;padding:13px 15px;border-radius:15px;background:var(--mint);font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -2112,6 +2118,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-soma]');if
  else if(confirm('¿Empezar en blanco? Se quitan las citas, chequeos, inversiones, ayudas y metas que hay ahora. Si quieres conservarlos, cancela y guarda una copia primero.'))writeData({...state,movements:[],events:[],goals:[],checkups:[],tech:0,saving:0},[])});
 document.getElementById('somaRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='soma'||!['movements','events','goals','checkups'].every(k=>Array.isArray(d.state?.[k]))||!Array.isArray(d.give))throw 0;if(confirm('¿Reemplazar lo que ves ahora por esta copia?'))writeData(d.state,d.give)}catch{toast('Ese archivo no es una copia de soma')}};
 markData();
+</script>
+<script>
+/* Cada pestaña recuerda por dónde ibas. */
+const places={};const placedShow=show;show=function(view){const from=currentView;if(from!==view)places[from]=scrollY;placedShow(view);if(from!==view)requestAnimationFrame(()=>scrollTo({top:places[view]||0,behavior:'instant'}))};
+/* Instalar: botón directo donde el navegador lo permite; en iPhone, los pasos. */
+let installPrompt=null;const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+addEventListener('appinstalled',()=>{installPrompt=null;toast('soma quedó instalada')});
+const plainDataSheet=dataSheet;
+document.getElementById('dataBtn').onclick=()=>{plainDataSheet();const list=document.querySelector('#modalForm .quick');if(!list||installed())return;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ if(installPrompt)list.insertAdjacentHTML('afterbegin','<button type="button" id="installBtn"><b>Instalar en este teléfono</b><small>Ábrela desde tu pantalla de inicio</small></button>');
+ else if(ios)list.insertAdjacentHTML('afterend','<p class="install-note"><b>Instálala en tu iPhone:</b> en Safari toca Compartir y luego «Añadir a pantalla de inicio».</p>')};
+document.addEventListener('click',async e=>{if(!e.target.closest('#installBtn')||!installPrompt)return;const ask=installPrompt;installPrompt=null;closeDialog();ask.prompt()});
 </script>
 </body>
 </html>
