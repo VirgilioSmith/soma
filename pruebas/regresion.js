@@ -123,7 +123,7 @@ await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(300);
 check('Al tocar una meta se ve su detalle',await p.locator('#goalInspector').isVisible()&&!await p.locator('#visionGrid').isVisible());
 const goals=await p.evaluate(()=>state.goals.length);await p.click('[data-goal-delete]');await p.waitForTimeout(300);
 check('Al eliminarla se vuelve a la galería',await p.evaluate(()=>state.goals.length)===goals-1&&await p.locator('#visionGrid').isVisible());
-await p.click('.gallery-back[data-view=hoy]');await p.waitForTimeout(300);check('La galería vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+await p.click('#view-metas .gallery-back[data-view=hoy]');await p.waitForTimeout(300);check('La galería vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
 
 p=await open();await p.evaluate(()=>show('metas'));await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(300);await p.goBack();await p.waitForTimeout(400);
 check('«Atrás» desde una meta vuelve a la galería',await p.evaluate(()=>currentView==='metas')&&await p.locator('#visionGrid').isVisible());
@@ -136,7 +136,7 @@ check('Una inspiración creada pasa a Mis metas',await p.evaluate(()=>{const c=[
 
 // Vida sin titular grande ni sección de generosidad
 p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
-check('Vida: sin pregunta grande, queda en pequeño',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Una pregunta importante')&&document.querySelector('.vida-question').offsetParent!==null));
+check('Vida: sin pregunta grande, queda en pequeño',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Una pregunta importante')&&!!document.querySelector('#view-hoy .vida-question')));
 check('Generosidad ya no es una sección',await p.evaluate(()=>!document.getElementById('view-generosidad')&&!document.querySelector('[data-view=generosidad]')));
 check('Ayudar no muestra meta ni barra',await p.evaluate(()=>{const r=document.querySelector('[data-addcat=give]');return !r.querySelector('.bar')&&!r.textContent.includes('de RD$')&&!!document.querySelector('[data-addcat=live] .bar')}));
 const gave=await p.evaluate(()=>v7.give.length);await p.click('[data-addcat=give]');await submit(p,{name:'Comida a un vecino',amount:'500'});
@@ -161,7 +161,7 @@ p=await open();await p.evaluate(()=>{show('salud');switchHealthTab('mapa')});awa
 check('Cuerpo: al tocar una zona se ve su ficha',await p.evaluate(()=>{const r=document.querySelector('.body-inspector').getBoundingClientRect();return r.top>=-5&&r.top<innerHeight*0.4&&document.getElementById('bodyZoneTitle').textContent==='Rodillas'}));
 await p.click('#backMap');await p.waitForTimeout(1200);check('Cuerpo: se vuelve al mapa',await p.evaluate(()=>document.querySelector('.body-stage').getBoundingClientRect().top>-20));
 
-p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
+p=await open();await p.waitForTimeout(300);
 check('Agenda: filtros en una sola fila',await p.evaluate(()=>new Set([...document.querySelectorAll('#agendaFilters .filter')].map(f=>Math.round(f.offsetTop))).size===1));
 check('Agenda: la página no se ensancha',await p.evaluate(()=>document.documentElement.scrollWidth<=390&&innerWidth<=390),await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));
 
@@ -179,13 +179,22 @@ check('Señal débil: la versión nueva queda guardada para la próxima',(await 
 await p.reload();version='OTRA';await p.reload();await p.waitForTimeout(500);check('Con buena señal se ve la versión nueva de inmediato',(await p.title()).startsWith('OTRA'),await p.title());version='';
 
 p=await open();await p.waitForTimeout(300);
-check('Barra: el + va al final a la derecha',await p.evaluate(()=>{const b=[...document.querySelectorAll('.soma-nav button')].sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left);return b.at(-1).id==='quickAdd'&&b.length===4}));
+check('Barra: el + va al final a la derecha',await p.evaluate(()=>{const b=[...document.querySelectorAll('.soma-nav button')].sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left);return b.at(-1).id==='quickAdd'&&b.length===3}));
 check('Barra: queda pegada abajo',await p.evaluate(()=>innerHeight-document.querySelector('.soma-nav').getBoundingClientRect().bottom<=10));
 
 p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
 check('Vida: sin espejo financiero',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('espejo')&&!document.getElementById('mirrorBars')&&!!document.getElementById('planList').offsetParent));
 const kept=await p.evaluate(()=>[state.tech,state.saving]);await p.evaluate(()=>editPlan());await submit(p);
 check('Editar el plan conserva las cifras guardadas',await p.evaluate(k=>state.tech===k[0]&&state.saving===k[1]&&k[0]>0,kept));
+
+p=await open();await p.waitForTimeout(300);
+check('Vida ya no está en el menú',await p.locator('.soma-nav [data-view=inicio]').count()===0);
+check('Calendario y actividades están en Hoy',await p.locator('#view-hoy #calendarDays').isVisible()&&await p.locator('#view-hoy #agendaEvents').isVisible());
+await p.click('.intel-card[data-view=inicio]');await p.waitForTimeout(400);
+check('Desde «Invertido este mes» se abren las prioridades',await p.locator('#planList').isVisible()&&await p.evaluate(()=>currentView==='inicio'));
+await p.click('#view-inicio .gallery-back');await p.waitForTimeout(400);check('Y se vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+await p.click('.intel-card[data-vx-calendar-jump]');await p.waitForTimeout(1200);
+check('«Próxima cita» baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
