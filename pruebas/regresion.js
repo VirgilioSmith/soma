@@ -146,6 +146,13 @@ check('Las ayudas guardadas antes no se borran',await p.evaluate(()=>v7.give.len
 p=await open();await p.evaluate(()=>show('inicio'));
 check('Vida: sin el indicador grande de invertido',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Invertido en tu bienestar')&&!document.querySelector('#view-inicio .hero')&&!document.querySelector('#view-inicio .summary-row')&&!!document.getElementById('planList').offsetParent));
 
+p=await open();await p.evaluate(()=>show('inicio'));
+check('Vida dice de qué mes son los montos',await p.evaluate(()=>document.getElementById('planMonth').textContent.toLowerCase()===monthName(state.referenceMonth).toLowerCase()));
+await p.click('.plan-links [data-vx-calendar-jump]');await p.waitForTimeout(1200);
+check('«Ver agenda» lleva al calendario',await p.evaluate(()=>{const r=document.getElementById('wellbeing-calendar').getBoundingClientRect();return r.top<innerHeight*0.5}));
+await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
+check('Los nombres de metas en Hoy se leen completos',await p.evaluate(()=>[...document.querySelectorAll('.hoy-goal span')].every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1)));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
