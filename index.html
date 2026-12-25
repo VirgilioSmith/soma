@@ -1654,6 +1654,22 @@ body{padding-bottom:86px!important}
 #health-panel-mapa .body-inspector .btn{min-height:48px;border-radius:100px}
 @media(max-width:760px){#health-panel-mapa .body-inspector .btn:not(#backMap):not(.row-delete){flex:1;justify-content:center}}
 #view-salud:has(#health-panel-mapa.active) .view-intro{display:none!important}
+/* Computadora: tarjeta principal en dos columnas, actividades completas y ficha centrada */
+@media(min-width:961px){
+#view-hoy .focus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:36px;align-content:center;align-items:center;padding:28px 32px!important}
+#view-hoy .focus-top{grid-column:1;grid-row:1/span 2;flex-direction:row;justify-content:flex-start;align-items:center;gap:22px;margin:0}
+#view-hoy .focus-top .vital{flex:none}
+#view-hoy .intel-actions{grid-column:2;grid-row:1}
+#view-hoy #hoyMore{grid-column:2;grid-row:2;justify-self:start}
+#view-hoy .intel-action{border-top:0;border-left:1px solid rgba(255,255,255,.14);padding:6px 0 6px 32px!important}
+#view-hoy .intel-action+.intel-action{margin-top:4px}
+#view-hoy #hoyMore{margin-left:33px}
+#view-hoy #wellbeing-calendar #agendaEvents{flex:0 0 auto!important}
+#view-hoy #wellbeing-calendar .right-agenda{contain:none!important}
+#view-hoy #wellbeing-calendar .agenda-grid{align-items:start}
+#view-hoy #wellbeing-calendar .right-agenda,#view-hoy #wellbeing-calendar .agenda-list-panel{height:auto!important;max-height:none!important}
+#health-panel-mapa .body-inspector{max-width:760px;margin-inline:auto}
+}
 </style>
 </head>
 <body>

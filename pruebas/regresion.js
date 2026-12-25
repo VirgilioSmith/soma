@@ -269,6 +269,13 @@ check('Ficha: desde ella se vuelve a Hoy de un toque',await p.evaluate(()=>curre
 await p.click('.soma-nav [data-view=salud]');await p.waitForTimeout(500);await zn.scrollIntoViewIfNeeded();await zn.click();await p.waitForTimeout(500);await p.locator('#health-panel-mapa .body-inspector button',{hasText:'Registrar chequeo'}).click();await p.waitForTimeout(400);await p.click('#modalClose');await p.waitForTimeout(600);
 check('Ficha: cerrar un formulario te deja en la ficha',await p.evaluate(()=>currentView==='salud'&&healthTab==='mapa'));
 
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(700);
+check('PC: la tarjeta principal es compacta y en dos columnas',await p.evaluate(()=>{const f=document.querySelector('.focus').getBoundingClientRect(),t=document.querySelector('.focus-top').getBoundingClientRect(),a=document.getElementById('intelActions').getBoundingClientRect();return a.left>=t.right&&f.height<230}));
+check('PC: se ven todas las actividades del mes',await p.evaluate(()=>{const e=document.getElementById('agendaEvents'),n=e.querySelectorAll('.agenda-entry').length;return n===3&&e.scrollHeight<=e.clientHeight+2}));
+
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(700);
+check('PC: la lista no monta lo que sigue',await p.evaluate(()=>[...document.querySelectorAll('.agenda-entry')].at(-1).getBoundingClientRect().bottom<=document.querySelector('.vida-question').getBoundingClientRect().top));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
