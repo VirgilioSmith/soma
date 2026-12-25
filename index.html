@@ -1683,6 +1683,16 @@ body{padding-bottom:86px!important}
 .ficha-hero .body-kpi.is-late{border-color:#ffb499}.ficha-hero .body-kpi.is-late small{color:#ffb499!important}
 .field.visit-date{grid-column:1/-1}.field[hidden]{display:none!important}
 .more-done summary{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--green);cursor:pointer}.more-done summary::before{content:'▸'}.more-done[open] summary::before{content:'▾'}.more-done .field{margin-top:10px}
+/* Teléfono: cada zona en dos líneas; la etiqueta repetía lo que ya dice la línea de abajo */
+@media(max-width:760px){
+#view-salud #vxBodyAreaList .vx-zone-summary-row{display:flex!important;align-items:center;gap:12px;min-height:60px!important;height:auto!important;padding:9px 34px 9px 12px!important;position:relative;text-align:left}
+#view-salud #vxBodyAreaList .vx-zone-badge{display:none!important}
+#view-salud #vxBodyAreaList .vx-zone-icon{flex:none;margin:0!important}
+#view-salud #vxBodyAreaList .vx-zone-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;margin:0!important}
+#view-salud #vxBodyAreaList .vx-zone-sub{margin:0!important}
+#view-salud #vxBodyAreaList .vx-zone-sub b{color:var(--vencido,#b4472c)}
+body.dark #view-salud #vxBodyAreaList .vx-zone-sub b{color:#ff9d80}
+}
 </style>
 </head>
 <body>
