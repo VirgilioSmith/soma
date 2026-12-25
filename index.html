@@ -1638,6 +1638,22 @@ body{padding-bottom:86px!important}
 .late-row b{display:block;font-size:15px}.late-row small{color:var(--muted);font-size:12px}
 .late-actions{display:flex;gap:8px}.late-actions .btn{flex:1;min-height:44px;justify-content:center;border-radius:100px}
 #visionGrid .vision-card.pick{outline:3px solid var(--coral);outline-offset:3px}
+/* Ficha de una zona */
+#health-panel-mapa .body-inspector{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+#health-panel-mapa #backMap{align-self:flex-start;min-height:44px;margin-bottom:10px;padding:0 18px;border-radius:100px;background:var(--surface);border:1px solid var(--line);text-decoration:none}
+.ficha-hero{border-radius:30px;padding:22px;color:#f7f2ea;background:radial-gradient(120% 90% at 100% 0%,rgba(255,150,110,.20),transparent 52%),radial-gradient(90% 80% at 0% 100%,rgba(127,208,173,.15),transparent 60%),linear-gradient(155deg,#14503f 0%,#0c3329 48%,#071f19 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -18px rgba(7,40,30,.55);margin-bottom:6px}
+.ficha-hero .body-inspector-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.ficha-hero .eyebrow{color:#ffb499!important;letter-spacing:.18em}
+.ficha-hero h3{color:#f7f2ea!important;font-size:clamp(28px,7.6vw,36px)!important;line-height:1.08;margin-top:8px}
+.ficha-hero .body-icon{flex:none;background:rgba(255,255,255,.12)!important}
+.ficha-hero .body-lead{color:rgba(247,242,234,.75)!important}
+.ficha-hero .body-kpis{margin:16px 0 0}
+.ficha-hero .body-kpi{background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.12);border-radius:18px;color:#f7f2ea}
+.ficha-hero .body-kpi small{color:rgba(247,242,234,.7)!important}.ficha-hero .body-kpi strong,.ficha-hero .body-kpi b{color:#f7f2ea!important}
+#health-panel-mapa .body-task{background:var(--surface);border-radius:18px;min-height:52px}
+#health-panel-mapa .body-inspector .btn{min-height:48px;border-radius:100px}
+@media(max-width:760px){#health-panel-mapa .body-inspector .btn:not(#backMap):not(.row-delete){flex:1;justify-content:center}}
+#view-salud:has(#health-panel-mapa.active) .view-intro{display:none!important}
 </style>
 </head>
 <body>
@@ -1678,7 +1694,7 @@ body{padding-bottom:86px!important}
 <div class="health-panel" id="health-panel-mapa" role="tabpanel">
 <div class="body-workspace"><article class="panel body-stage"><div class="body-head"><div><h3>Explora tu cuerpo</h3><p>Toca una zona.</p></div><div class="body-toggle"><button id="bodyFront" aria-pressed="true">Frente</button><button id="bodyBack" aria-pressed="false">Espalda</button></div></div>
 <div class="body-stage-inner"><div class="body-svg-wrap" id="bodySvgContainer" aria-label="Mapa corporal interactivo"></div><div class="body-legend"><span><i></i> Sin registro</span><span class="checked"><i></i> Registrado</span><span class="active"><i></i> Seleccionado</span></div></div><div class="body-quick" id="bodyQuickZones"></div><p class="fine" style="margin-top:13px">Este esquema es para organizarte, no es una evaluación médica.</p></article>
-<div class="sidebar" style="display:block"><article class="panel body-inspector"><button type="button" class="btn textbtn sm back-map" id="backMap">‹ Resumen</button><div class="body-inspector-header"><div><span class="eyebrow">Ficha de cuidado</span><h3 id="bodyZoneTitle">Ojos y visión</h3></div><span class="body-icon" id="bodyZoneIcon">👁️</span></div><p class="body-lead" id="bodyZoneDescription"></p><div class="body-kpis"><div class="body-kpi"><small>Último chequeo registrado</small><b id="bodyLastCheck">Sin registro</b></div><div class="body-kpi"><small>Próxima actividad agendada</small><b id="bodyNextCheck">Por definir</b></div></div><div class="eyebrow">Para conversar con tu profesional</div><div class="body-tasks" id="bodyZoneSuggestions"></div><div class="body-action-row"><button class="btn primary" id="bodyRegister">＋ Registrar chequeo</button><button class="btn soft" id="bodySchedule">＋ Agendar visita</button></div><div class="body-history-list" id="bodyCheckHistory"></div><p class="fine" style="margin-top:11px">Se guarda sin cifrar: evita datos médicos sensibles.</p></article></div></div></div>
+<div class="sidebar" style="display:block"><article class="panel body-inspector"><button type="button" class="btn textbtn sm back-map" id="backMap">‹ Resumen</button><div class="ficha-hero"><div class="body-inspector-header"><div><span class="eyebrow">Ficha de cuidado</span><h3 id="bodyZoneTitle">Ojos y visión</h3></div><span class="body-icon" id="bodyZoneIcon">👁️</span></div><p class="body-lead" id="bodyZoneDescription"></p><div class="body-kpis"><div class="body-kpi"><small>Último chequeo registrado</small><b id="bodyLastCheck">Sin registro</b></div><div class="body-kpi"><small>Próxima actividad agendada</small><b id="bodyNextCheck">Por definir</b></div></div></div><div class="eyebrow">Para conversar con tu profesional</div><div class="body-tasks" id="bodyZoneSuggestions"></div><div class="body-action-row"><button class="btn primary" id="bodyRegister">＋ Registrar chequeo</button><button class="btn soft" id="bodySchedule">＋ Agendar visita</button></div><div class="body-history-list" id="bodyCheckHistory"></div><p class="fine" style="margin-top:11px">Se guarda sin cifrar: evita datos médicos sensibles.</p></article></div></div></div>
 </section>
 <!-- NUEVA VISTA: METAS -->
 <section class="view" id="view-metas" aria-label="La vida que quiero">
