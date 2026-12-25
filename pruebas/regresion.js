@@ -342,6 +342,11 @@ u=await abre('invest');check('Uniforme: inversión pregunta cuánto gastaste',u.
 u=await abre('give');check('Uniforme: «Una ayuda» abre como ayuda',u.t==='Registrar una ayuda'&&u.boton==='Registrar ayuda'&&u.dinero.startsWith('¿Cuánto gastaste?'),u);
 u=await abre('goal');check('Uniforme: la meta enseña todo',!u.plegado&&await p.evaluate(()=>['impact','tradeoff','target','saved','horizon'].every(n=>document.getElementById('modalForm').elements[n]?.offsetParent)),u);
 
+p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:5,cat:'grow',name:'Curso',amount:900,date:'2026-12-02'}],events:[{id:6,cat:'grow',name:'Lectura',date:'2026-12-28',status:'planned'}]})}});await p.waitForTimeout(500);
+check('Sin «Invertir en mí»: no aparece en ninguna parte visible',await p.evaluate(()=>{eventModal();const t=document.body.innerText+document.getElementById('modalForm').textContent;closeDialog();return !t.includes('Invertir en mí')&&state.categories.length===3}));
+check('Lo que estaba allí pasa a experiencias, sin perder datos',await p.evaluate(()=>{const m=state.movements[0],e=state.events[0];return state.movements.length===1&&state.events.length===1&&m.cat==='live'&&m.amount===900&&m.catAntes==='grow'&&e.cat==='live'&&e.name==='Lectura'&&(localStorage.getItem('soma-antes-sin-invertir')||'').includes('"cat":"grow"')}));
+check('Arriba solo dice soma, sin dibujo',await p.evaluate(()=>{const b=document.querySelector('.top .brand');return b.textContent.trim()==='soma'&&!b.querySelector('svg,img')}));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

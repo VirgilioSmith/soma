@@ -1732,7 +1732,7 @@ body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),bod
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="86 21" transform="rotate(-58 20 20)"/><circle cx="20" cy="20" r="7" fill="var(--coral)"/></svg><span>soma</span></div><div class="actions"><button class="btn icon" id="profileBtn" aria-label="Mi perfil" title="Mis datos"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg></button><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
+<header class="top"><div class="brand"><span>soma</span></div><div class="actions"><button class="btn icon" id="profileBtn" aria-label="Mi perfil" title="Mis datos"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg></button><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
 <nav aria-label="Secciones" class="nav soma-nav"><button aria-label="Hoy" type="button" data-view="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button aria-label="Cuerpo" type="button" data-view="salud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="smartPill"><i aria-hidden="true"><svg viewBox="0 0 24 24"></svg></i><span><b></b><small></small></span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button></nav>
 <main>
 <section class="view active" id="view-hoy" aria-label="Hoy">
@@ -1808,7 +1808,7 @@ addEventListener('error',e=>{try{const log=JSON.parse(localStorage.getItem('soma
 <script>
 'use strict';
 const ICONS={health:'<path d="M3 12h4l3-7 4 14 3-7h4"/><path d="M3 8C0 2 8 0 12 5c4-5 12-3 9 3M3 16l9 6 9-6"/>',give:'<path d="M12 20 3 11C-1 5 7 1 12 7c5-6 13-2 9 4z"/><path d="M9 12h6m-3-3v6"/>',live:'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',grow:'<path d="M12 22V9M12 16C4 16 2 10 2 5c8 0 10 5 10 11Zm0-4c0-7 5-10 10-10 0 7-4 10-10 10Z"/>'};
-const CATS=[{id:'health',name:'Mi salud',desc:'Chequeos, atención médica y prevención.',goal:6500,color:'#39806a',tint:'#f2ede5',hint:'Cuidar de mi cuerpo y mi mente'},{id:'give',name:'Ayudar al prójimo',desc:'Compartir con quienes necesitan de ti.',goal:3000,color:'#a9754d',tint:'#fbf0e4',hint:'Tender la mano a los demás'},{id:'live',name:'Vivir experiencias',desc:'Viajes, momentos y tiempo para disfrutar.',goal:1500,color:'#ab8270',tint:'#f9f0ec',hint:'Construir momentos que recordar'},{id:'grow',name:'Invertir en mí',desc:'Aprender, descansar y cultivar mi bienestar.',goal:1000,color:'#5aa59e',tint:'#f7f2e9',hint:'Crecer, aprender y descansar'}];
+const CATS=[{id:'health',name:'Mi salud',desc:'Chequeos, atención médica y prevención.',goal:6500,color:'#39806a',tint:'#f2ede5',hint:'Cuidar de mi cuerpo y mi mente'},{id:'give',name:'Ayudar al prójimo',desc:'Compartir con quienes necesitan de ti.',goal:3000,color:'#a9754d',tint:'#fbf0e4',hint:'Tender la mano a los demás'},{id:'live',name:'Vivir experiencias',desc:'Viajes, momentos y tiempo para disfrutar.',goal:1500,color:'#ab8270',tint:'#f9f0ec',hint:'Construir momentos que recordar'}];
 const exampleMovements=[
 {id:101,cat:'health',name:'Consulta médica',amount:2500,date:'2026-11-06',note:'Una revisión para cuidarme mejor.',mood:'Tranquilidad'},
 {id:102,cat:'give',name:'Ayuda a una familia',amount:1500,date:'2026-11-08',note:'Compartir también me hace bien.',mood:'Gratitud'},
@@ -1844,7 +1844,7 @@ const $=id=>document.getElementById(id);
 const money=n=>'RD$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
 const compact=n=>Math.abs(n)>=1000000?(n/1000000).toFixed(1)+'M':Math.abs(n)>=1000?(n/1000).toFixed(n%1000===0?0:1)+'k':Math.round(n).toString();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const icon=id=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]||ICONS.grow}</svg>`;
+const icon=id=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]||ICONS.live}</svg>`;
 const toDate=iso=>new Date(String(iso)+'T12:00:00');
 const monthName=m=>toDate(m+'-01').toLocaleDateString('es-DO',{month:'long',year:'numeric'});
 const shortDate=iso=>toDate(iso).toLocaleDateString('es-DO',{day:'numeric',month:'short',year:'numeric'});
@@ -1871,8 +1871,8 @@ function records(list,fix){if(!Array.isArray(list)){if(list!==undefined)repaired
 function fixed(original,changes){const out={...original};for(const k in changes){if(changes[k]===undefined){delete out[k];continue}if(!(k in original)&&['date','name','title'].includes(k))repaired=true;if(k in original&&String(original[k])!==String(changes[k]))repaired=true;out[k]=changes[k]}return out}
 const dateOf=v=>validDate(v)?v:localToday();
 const link=v=>v===undefined?undefined:v===null?null:Number.isSafeInteger(Number(v))?Number(v):null;
-const fixMovement=(x,i)=>fixed(x,{id:numericId(x.id,i),cat:oneOf(x.cat,CATS.map(c=>c.id),'grow'),name:text(x.name,200)||'Sin nombre',date:dateOf(x.date),amount:amountOf(x.amount),note:text(x.note),mood:text(x.mood,40),zone:x.zone===undefined?undefined:safeKey(x.zone),kind:x.kind===undefined?undefined:text(x.kind,40),eventId:link(x.eventId),checkId:link(x.checkId),fromGenerosity:x.fromGenerosity===undefined?undefined:safeKey(x.fromGenerosity)});
-const fixEvent=(x,i)=>fixed(x,{id:numericId(x.id,i),cat:oneOf(x.cat,CATS.map(c=>c.id),'grow'),name:text(x.name,200)||'Sin nombre',date:dateOf(x.date),status:oneOf(x.status||(x.done?'done':'planned'),['planned','confirmed','done','cancelled'],'planned'),time:/^\d{2}:\d{2}/.test(x.time)?String(x.time).slice(0,5):'',remind:Math.min(60,amountOf(x.remind??3)),kind:text(x.kind,40),place:text(x.place,200),note:text(x.note),frequency:text(x.frequency,40)||'Una vez',amount:amountOf(x.amount),zone:x.zone===undefined?undefined:safeKey(x.zone),originId:link(x.originId)});
+const fixMovement=(x,i)=>fixed(x,{id:numericId(x.id,i),cat:oneOf(x.cat,CATS.map(c=>c.id),'live'),name:text(x.name,200)||'Sin nombre',date:dateOf(x.date),amount:amountOf(x.amount),note:text(x.note),mood:text(x.mood,40),zone:x.zone===undefined?undefined:safeKey(x.zone),kind:x.kind===undefined?undefined:text(x.kind,40),eventId:link(x.eventId),checkId:link(x.checkId),fromGenerosity:x.fromGenerosity===undefined?undefined:safeKey(x.fromGenerosity)});
+const fixEvent=(x,i)=>fixed(x,{id:numericId(x.id,i),cat:oneOf(x.cat,CATS.map(c=>c.id),'live'),name:text(x.name,200)||'Sin nombre',date:dateOf(x.date),status:oneOf(x.status||(x.done?'done':'planned'),['planned','confirmed','done','cancelled'],'planned'),time:/^\d{2}:\d{2}/.test(x.time)?String(x.time).slice(0,5):'',remind:Math.min(60,amountOf(x.remind??3)),kind:text(x.kind,40),place:text(x.place,200),note:text(x.note),frequency:text(x.frequency,40)||'Una vez',amount:amountOf(x.amount),zone:x.zone===undefined?undefined:safeKey(x.zone),originId:link(x.originId)});
 const fixGoal=(x,i)=>fixed(x,{id:numericId(x.id,i),title:text(x.title,200)||'Meta sin título',why:text(x.why),impact:text(x.impact),tradeoff:text(x.tradeoff),horizon:text(x.horizon,120),icon:text(x.icon,4),type:text(x.type,20),status:oneOf(x.status,['explorando','pausada'],'explorando'),origin:oneOf(x.origin,['yes','no','unsure'],''),audience:oneOf(x.audience,['yes','no','unsure'],''),target:amountOf(x.target),saved:amountOf(x.saved),visionKey:x.visionKey===undefined?undefined:safeKey(x.visionKey)});
 const fixCheckup=(x,i)=>fixed(x,{id:numericId(x.id,i),zone:safeKey(x.zone)||'head',name:text(x.name,200)||'Chequeo',date:dateOf(x.date),amount:amountOf(x.amount),eventId:link(x.eventId)});
 function load(){let found=readStore('vive-bienestar-v2');if(found.raw===null)found=readStore('vive-bienestar-v1');
@@ -1881,6 +1881,10 @@ function load(){let found=readStore('vive-bienestar-v2');if(found.raw===null)fou
  repaired=false;const saved=Array.isArray(s.categories)?s.categories:[];
  /* De lo guardado solo se toma la meta mensual; nombre y color son de la marca. */
  s.categories=CATS.map(c=>{const mine=saved.find(x=>x&&x.id===c.id);return {...c,goal:mine&&mine.goal!==undefined?amountOf(mine.goal):c.goal}});
+ /* «Invertir en mí» se retiró: lo que había allí cuenta como experiencia. */
+ {const moved=x=>x&&x.cat==='grow'?{...x,cat:'live',catAntes:'grow'}:x,had=[s.movements,s.events].some(l=>Array.isArray(l)&&l.some(x=>x&&x.cat==='grow'));
+  if(had){if(found.raw!==null)try{if(!localStorage.getItem('soma-antes-sin-invertir'))localStorage.setItem('soma-antes-sin-invertir',found.raw)}catch(e){}
+   if(Array.isArray(s.movements))s.movements=s.movements.map(moved);if(Array.isArray(s.events))s.events=s.events.map(moved)}}
  s.movements=records(s.movements,fixMovement);s.events=records(s.events,fixEvent);
  if(s.goals!==undefined)s.goals=records(s.goals,fixGoal);if(s.checkups!==undefined)s.checkups=records(s.checkups,fixCheckup);
  s.tech=amountOf(s.tech);s.saving=amountOf(s.saving);s.referenceMonth=thisMonth();if(repaired&&found.raw!==null)rescue(found.raw);return s}
@@ -1888,7 +1892,7 @@ const thisMonth=()=>new Date().toLocaleDateString('en-CA').slice(0,7);
 let state=load(),currentView='inicio',calMonth=thisMonth(),selectedDay=null,agendaCat='all';
 const saveFailed=()=>setTimeout(()=>toast('No se pudo guardar. Libera espacio en el teléfono.'),0);
 function persist(){try{localStorage.setItem('vive-bienestar-v2',JSON.stringify(state))}catch(e){saveFailed()};render()}
-const category=id=>state.categories.find(c=>c.id===id)||CATS[3];
+const category=id=>state.categories.find(c=>c.id===id)||CATS[2];
 const spent=(id,month)=>state.movements.filter(m=>(!id||m.cat===id)&&(!month||m.date.startsWith(month))).reduce((a,m)=>a+Number(m.amount||0),0);
 const planned=()=>state.events.filter(e=>e.status!=='done'&&e.status!=='cancelled');
 const planGoal=()=>state.categories.reduce((s,c)=>s+Number(c.goal||0),0);
