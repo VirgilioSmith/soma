@@ -1590,6 +1590,8 @@ body{padding-bottom:86px!important}
 .quick.quick-icons button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:13px}
 .quick.quick-icons button:first-child{grid-column:1/-1}
 .quick.quick-icons svg{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){.soma-nav{transition:transform .25s ease,opacity .25s ease}.soma-nav.away{transform:translate(-50%,calc(100% + 40px))!important;opacity:0;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.soma-nav{transition:none!important}}
 </style>
 </head>
 <body>
@@ -2094,7 +2096,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.hasAttribute('data-intel-new')){eventModal(null,{cat:'health'});return}
  if(b.dataset.hoyZone){show('salud');switchHealthTab('mapa');zoneSelect(b.dataset.hoyZone);return}
  const k=b.dataset.quick;if(!k)return;closeDialog();
- if(k==='check'){show('salud');switchHealthTab('mapa');registerCheck()}else if(k==='event')eventModal(null,{cat:'health'});else if(k==='invest')invest();else if(k==='give')invest(null,'give');else goalModal(null)});
+ if(k==='check'){show('salud');switchHealthTab('mapa');registerCheck()}else if(k==='event')eventModal(null,{cat:'health',date:currentView==='hoy'&&selectedDay||undefined});else if(k==='invest')invest();else if(k==='give')invest(null,'give');else goalModal(null)});
 document.getElementById('topAdd').onclick=quickSheet;
 const hoyBaseRender=render;render=function(){hoyBaseRender();renderHoy()};
 show('hoy');
@@ -2314,6 +2316,18 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
  const sheet=quickSheet;quickSheet=function(){sheet();const box=document.querySelector('#modalForm .quick');if(!box)return;box.classList.add('quick-icons');
   box.querySelectorAll('[data-quick]').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.dataset.quick]}</svg>`))};
  document.getElementById('topAdd').onclick=()=>quickSheet();
+})();
+</script>
+<script>
+/* Teléfono: la barra se aparta al bajar y vuelve al subir, al llegar al final o al cambiar de vista. */
+(function(){
+ const bar=document.querySelector('.soma-nav');let last=scrollY;
+ const away=v=>bar.classList.toggle('away',v&&matchMedia('(max-width:760px)').matches);
+ addEventListener('scroll',()=>{const y=scrollY,end=y+innerHeight>=document.documentElement.scrollHeight-40;
+  if(y<80||end)away(false);else if(y-last>8)away(true);else if(last-y>8)away(false);
+  if(Math.abs(y-last)>8)last=y},{passive:true});
+ const shown=show;show=function(view){shown(view);away(false)};
+ bar.addEventListener('focusin',()=>away(false));
 })();
 </script>
 </body>

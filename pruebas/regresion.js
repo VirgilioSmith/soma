@@ -222,6 +222,17 @@ await p.click('[data-quick=check]');await p.waitForTimeout(400);await p.focus('#
 check('El 0 del monto no hay que borrarlo',await p.evaluate(()=>{const i=document.querySelector('#modalForm [name=amount]');return i.value===''&&i.inputMode==='decimal'}));
 await p.focus('#modalForm [name=name]');check('Y vuelve si no escribes nada',await p.evaluate(()=>document.querySelector('#modalForm [name=amount]').value==='0'));
 
+p=await open();await p.waitForTimeout(600);
+const roll=async y=>{await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await p.waitForTimeout(450)};
+const gone=()=>p.evaluate(()=>document.querySelector('.soma-nav').classList.contains('away'));
+await roll(150);await roll(420);check('La barra se aparta al bajar',await gone());
+await roll(340);check('Y vuelve al subir',!(await gone()));
+await roll(100000);check('Al final de la página está a la vista',!(await gone()));
+await roll(150);await roll(420);await p.evaluate(()=>show('salud'));await p.waitForTimeout(500);check('Al cambiar de vista vuelve',!(await gone()));
+await p.evaluate(()=>show('hoy'));await p.waitForTimeout(400);await p.locator('#calendarDays [data-calday$="-28"]').click();await p.waitForTimeout(200);
+await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(400);await p.click('#quickAdd');await p.click('[data-quick=event]');await p.waitForTimeout(300);
+check('El + usa el día elegido en el calendario',(await p.locator('#modalForm [name=date]').inputValue()).endsWith('-28'));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
