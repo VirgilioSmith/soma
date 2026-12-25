@@ -276,6 +276,13 @@ check('PC: se ven todas las actividades del mes',await p.evaluate(()=>{const e=d
 p=await open({device:'Desktop Chrome'});await p.waitForTimeout(700);
 check('PC: la lista no monta lo que sigue',await p.evaluate(()=>[...document.querySelectorAll('.agenda-entry')].at(-1).getBoundingClientRect().bottom<=document.querySelector('.vida-question').getBoundingClientRect().top));
 
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(700);
+const hs=()=>p.evaluate(()=>['.calendar-panel','.agenda-list-panel'].map(q=>Math.round(document.querySelector('#wellbeing-calendar '+q).getBoundingClientRect().height)));
+let h=await hs();check('PC: el calendario mide lo mismo que las actividades',Math.abs(h[0]-h[1])<=2,h);
+await p.evaluate(()=>{for(let i=0;i<12;i++)state.events.push({id:900+i,cat:'live',name:'Muchas '+i,date:thisMonth()+'-10',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(500);h=await hs();
+check('PC: con muchas actividades no crece sin fin',Math.abs(h[0]-h[1])<=2&&h[0]<900&&await p.evaluate(()=>{const e=document.getElementById('agendaEvents');return e.scrollHeight>e.clientHeight&&getComputedStyle(e).overflowY==='auto'}),h);
+await p.evaluate(()=>{state.events=[];persist()});await p.waitForTimeout(500);h=await hs();check('PC: sin actividades quedan parejos',Math.abs(h[0]-h[1])<=2&&h[0]>300,h);
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

@@ -1666,8 +1666,13 @@ body{padding-bottom:86px!important}
 #view-hoy #hoyMore{margin-left:33px}
 #view-hoy #wellbeing-calendar #agendaEvents{flex:0 0 auto!important}
 #view-hoy #wellbeing-calendar .right-agenda{contain:none!important}
-#view-hoy #wellbeing-calendar .agenda-grid{align-items:start}
-#view-hoy #wellbeing-calendar .right-agenda,#view-hoy #wellbeing-calendar .agenda-list-panel{height:auto!important;max-height:none!important}
+#view-hoy #wellbeing-calendar .agenda-grid{align-items:stretch}
+#view-hoy #wellbeing-calendar .calendar-panel{display:flex;flex-direction:column;align-self:stretch;height:auto!important}
+#view-hoy #wellbeing-calendar #calendarDays{flex:1;grid-auto-rows:minmax(42px,1fr)}
+#view-hoy #wellbeing-calendar #calendarDays .day{height:auto;max-height:none}
+#view-hoy #wellbeing-calendar .agenda-list-panel #agendaEvents{max-height:640px!important;overflow-y:auto!important}
+#view-hoy #wellbeing-calendar .right-agenda{max-height:none!important}
+#view-hoy #wellbeing-calendar .agenda-list-panel{flex:1 0 auto!important;max-height:none!important}
 #health-panel-mapa .body-inspector{max-width:760px;margin-inline:auto}
 }
 </style>
