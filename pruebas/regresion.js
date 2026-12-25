@@ -283,6 +283,15 @@ await p.evaluate(()=>{for(let i=0;i<12;i++)state.events.push({id:900+i,cat:'live
 check('PC: con muchas actividades no crece sin fin',Math.abs(h[0]-h[1])<=2&&h[0]<900&&await p.evaluate(()=>{const e=document.getElementById('agendaEvents');return e.scrollHeight>e.clientHeight&&getComputedStyle(e).overflowY==='auto'}),h);
 await p.evaluate(()=>{state.events=[];persist()});await p.waitForTimeout(500);h=await hs();check('PC: sin actividades quedan parejos',Math.abs(h[0]-h[1])<=2&&h[0]>300,h);
 
+p=await open();await p.waitForTimeout(500);await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.waitForTimeout(500);
+check('Chequeos: la cita vencida se dice atrasada',await p.evaluate(()=>document.querySelector('#bodyNextCheck').parentElement.textContent.includes('Cita atrasada')));
+await p.locator('#bodyRegister').click();await p.waitForTimeout(300);await p.locator('[data-when="6"]').click();
+check('Chequeos: «En 6 meses» pone la fecha',await p.evaluate(()=>{const f=document.getElementById('modalForm');return f.elements.next.value===addMonths(f.elements.date.value,6)&&document.getElementById('modalTitle').textContent==='Registrar chequeo'}));
+await submit(p,{amount:'700'});await p.waitForTimeout(500);
+const made=await p.evaluate(()=>state.checkups.at(-1).id);await p.locator(`[data-check-edit="${made}"]`).click();await p.waitForTimeout(300);await submit(p,{name:'Revisión corregida',amount:'950'});await p.waitForTimeout(400);
+check('Chequeos: corregir uno cambia también su monto en el mes',await p.evaluate(id=>{const c=state.checkups.find(x=>x.id===id),m=state.movements.filter(x=>x.checkId===id);return c.name==='Revisión corregida'&&c.amount===950&&m.length===1&&m[0].amount===950&&m[0].name===c.name},made));
+check('Chequeos: la lista por áreas marca lo atrasado',await p.evaluate(()=>{switchHealthTab('resumen');return document.querySelector('#vxBodyAreaList').textContent.includes('Atrasado')}));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
