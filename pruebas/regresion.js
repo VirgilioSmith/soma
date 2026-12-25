@@ -333,6 +333,15 @@ for(const device of ['iPhone 13','iPhone SE','Desktop Chrome']){p=await open({de
 check('Actividad: todos los campos a la vista en '+device,await p.evaluate(()=>{const f=document.getElementById('modalForm'),d=document.querySelector('#modal .dialog');return !f.querySelector('details')&&['name','date','time','amount','kind','cat','status','frequency','remind','place','note'].every(n=>f.elements[n].offsetParent)&&d.scrollWidth<=d.clientWidth+1&&f.textContent.includes('¿Cuánto vas a gastar?')}));
 await p.selectOption('#modalForm [name=status]','done');check('Actividad: si ya pasó pregunta cuánto gastaste, en '+device,await p.evaluate(()=>document.getElementById('modalForm').textContent.includes('¿Cuánto gastaste?')))}
 
+p=await open({device:'iPhone 13'});await p.waitForTimeout(600);
+const abre=async k=>{await p.evaluate(()=>closeDialog());await p.waitForTimeout(400);await p.evaluate(()=>quickSheet());await p.waitForTimeout(300);await p.locator(`[data-quick=${k}]`).click();await p.waitForTimeout(600);
+ return p.evaluate(()=>{const f=document.getElementById('modalForm');return {t:document.getElementById('modalTitle').textContent,plegado:!!f.querySelector('details'),dinero:f.elements.amount?.closest('.field').querySelector('label').textContent||'',boton:f.querySelector('[type=submit]').textContent}})};
+let u=await abre('check');check('Uniforme: chequeo pregunta cuánto gastaste',u.dinero.startsWith('¿Cuánto gastaste?'),u);
+u=await abre('event');check('Uniforme: «Una cita» abre como cita',u.t==='Agendar una cita'&&u.boton==='Agendar cita'&&!u.plegado&&u.dinero.startsWith('¿Cuánto vas a gastar?'),u);
+u=await abre('invest');check('Uniforme: inversión pregunta cuánto gastaste',u.t==='Registrar una inversión'&&u.dinero.startsWith('¿Cuánto gastaste?'),u);
+u=await abre('give');check('Uniforme: «Una ayuda» abre como ayuda',u.t==='Registrar una ayuda'&&u.boton==='Registrar ayuda'&&u.dinero.startsWith('¿Cuánto gastaste?'),u);
+u=await abre('goal');check('Uniforme: la meta enseña todo',!u.plegado&&await p.evaluate(()=>['impact','tradeoff','target','saved','horizon'].every(n=>document.getElementById('modalForm').elements[n]?.offsetParent)),u);
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

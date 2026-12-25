@@ -1912,7 +1912,7 @@ function openDialog(title,content,onSave){if($('modal').hidden)opener=document.a
 function closeDialog(){const wasOpen=!$('modal').hidden;$('modal').hidden=true;document.body.style.overflow='';document.querySelector('.app').inert=false;if(wasOpen&&opener?.isConnected)opener.focus({preventScroll:true})}
 const catOptions=value=>state.categories.map(c=>`<option value="${c.id}" ${value===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
 const dateInput=iso=>esc(iso||state.referenceMonth+'-15');
-function invest(id,cat='health'){let m=id?state.movements.find(x=>x.id===id):null,c=m?.cat||cat,today=new Date(),todayIso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;openDialog(m?'Editar inversión':'Registrar una inversión',`<p class="form-help">Algo que ya hiciste. Si no costó nada, pon 0.</p><div class="formgrid"><div class="field full"><label>¿Qué hiciste? *</label><input name="name" maxlength="90" required value="${esc(m?.name||'')}" placeholder="Ej. Consulta, ayuda, viaje, descanso"></div><div class="field"><label>Prioridad *</label><select name="cat">${catOptions(c)}</select></div><div class="field"><label>Fecha *</label><input type="date" name="date" required max="${m?.date>todayIso?m.date:todayIso}" value="${dateInput(m?.date||todayIso)}"></div><div class="field"><label>Inversión RD$ *</label><input type="number" min="0" step="0.01" name="amount" required value="${m?.amount??''}" placeholder="0.00"></div><div class="field"><label>¿Cómo te hizo sentir?</label><select name="mood"><option value="">Sin elegir</option>${['Tranquilidad','Gratitud','Alegría','Orgullo','Paz','Motivación'].map(x=>`<option ${m?.mood===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field full"><label>Lo que significó para ti (opcional)</label><textarea maxlength="240" name="note" placeholder="¿Qué te dejó este momento?">${esc(m?.note||'')}</textarea></div></div><div class="dialog-buttons">${m?'<button type="button" class="btn" id="deleteMovement">Eliminar</button>':''}<button type="submit" class="btn primary">${m?'Guardar cambios':'Registrar inversión'}</button></div>`,f=>{let record={id:m?.id||uid(),cat:f.get('cat'),name:String(f.get('name')).trim(),date:f.get('date'),amount:Number(f.get('amount')),mood:f.get('mood'),note:String(f.get('note')).trim(),eventId:m?.eventId};if(!record.name){toast('Escribe qué hiciste');return false}if(!Number.isFinite(record.amount)||record.amount<0)return false;if(record.date>localToday()&&record.date!==m?.date){toast('Lo ya hecho no puede tener fecha futura');return false}const was=m?.date;if(m)Object.assign(m,record);else state.movements.push(record);if(m)syncCheckup(m,was);toast(m?'Inversión actualizada':record.cat==='give'?'Listo, anotado.':'Tu momento se ha registrado');return true});if(m){$('deleteMovement').onclick=()=>{if(!confirm('¿Eliminar este movimiento de tu historial?'))return;removeMovement(m);closeDialog();persist();toast('Registro eliminado')}}}
+function invest(id,cat='health'){let m=id?state.movements.find(x=>x.id===id):null,c=m?.cat||cat,today=new Date(),todayIso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;openDialog(m?'Editar inversión':'Registrar una inversión',`<p class="form-help">Algo que ya hiciste. Si no costó nada, pon 0.</p><div class="formgrid"><div class="field full"><label>¿Qué hiciste? *</label><input name="name" maxlength="90" required value="${esc(m?.name||'')}" placeholder="Ej. Consulta, ayuda, viaje, descanso"></div><div class="field"><label>Prioridad *</label><select name="cat">${catOptions(c)}</select></div><div class="field"><label>Fecha *</label><input type="date" name="date" required max="${m?.date>todayIso?m.date:todayIso}" value="${dateInput(m?.date||todayIso)}"></div><div class="field"><label>¿Cuánto gastaste? RD$ *</label><input type="number" min="0" step="0.01" name="amount" required value="${m?.amount??''}" placeholder="0.00"></div><div class="field"><label>¿Cómo te hizo sentir?</label><select name="mood"><option value="">Sin elegir</option>${['Tranquilidad','Gratitud','Alegría','Orgullo','Paz','Motivación'].map(x=>`<option ${m?.mood===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field full"><label>Lo que significó para ti (opcional)</label><textarea maxlength="240" name="note" placeholder="¿Qué te dejó este momento?">${esc(m?.note||'')}</textarea></div></div><div class="dialog-buttons">${m?'<button type="button" class="btn" id="deleteMovement">Eliminar</button>':''}<button type="submit" class="btn primary">${m?'Guardar cambios':'Registrar inversión'}</button></div>`,f=>{let record={id:m?.id||uid(),cat:f.get('cat'),name:String(f.get('name')).trim(),date:f.get('date'),amount:Number(f.get('amount')),mood:f.get('mood'),note:String(f.get('note')).trim(),eventId:m?.eventId};if(!record.name){toast('Escribe qué hiciste');return false}if(!Number.isFinite(record.amount)||record.amount<0)return false;if(record.date>localToday()&&record.date!==m?.date){toast('Lo ya hecho no puede tener fecha futura');return false}const was=m?.date;if(m)Object.assign(m,record);else state.movements.push(record);if(m)syncCheckup(m,was);toast(m?'Inversión actualizada':record.cat==='give'?'Listo, anotado.':'Tu momento se ha registrado');return true});if(m){$('deleteMovement').onclick=()=>{if(!confirm('¿Eliminar este movimiento de tu historial?'))return;removeMovement(m);closeDialog();persist();toast('Registro eliminado')}}}
 /* Quitar lo anotado al completar una actividad deshace también lo que ese paso generó. */
 function removeMovement(m){state.movements=state.movements.filter(x=>x!==m);
  if(m.eventId){const e=state.events.find(x=>x.id===m.eventId);state.checkups=state.checkups.filter(c=>!(c.eventId===m.eventId&&c.date===m.date));
@@ -2230,7 +2230,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.hasAttribute('data-intel-new')){eventModal(null,{cat:'health'});return}
  if(b.dataset.hoyZone){show('salud');switchHealthTab('mapa');zoneSelect(b.dataset.hoyZone);return}
  const k=b.dataset.quick;if(!k)return;closeDialog();
- if(k==='check'){show('salud');switchHealthTab('mapa');registerCheck()}else if(k==='event')eventModal(null,{cat:'health',date:currentView==='hoy'&&selectedDay||undefined});else if(k==='invest')invest();else if(k==='give')invest(null,'give');else goalModal(null)});
+ if(k==='check'){show('salud');switchHealthTab('mapa');registerCheck()}else if(k==='event'){eventModal(null,{cat:'health',date:currentView==='hoy'&&selectedDay||undefined});document.getElementById('modalTitle').textContent='Agendar una cita';const go=document.querySelector('#modalForm .dialog-buttons [type=submit]');if(go)go.textContent='Agendar cita'}else if(k==='invest')invest();else if(k==='give')invest(null,'give');else goalModal(null)});
 document.getElementById('topAdd').onclick=quickSheet;
 const hoyBaseRender=render;render=function(){hoyBaseRender();renderHoy()};
 show('hoy');
@@ -2246,13 +2246,6 @@ const groupsBaseRender=vxRenderHealthSummary;vxRenderHealthSummary=function(){gr
 groupsMedia.addEventListener('change',setupGroups);setupGroups();
 </script>
 <script>
-/* Al crear algo nuevo se piden primero los datos esenciales. */
-const OPTIONAL={'Crear meta con intención':['impact','tradeoff','target','saved','horizon']};
-const fullDialog=openDialog;
-openDialog=function(title,content,onSave){fullDialog(title,content,onSave);const names=OPTIONAL[title],grid=document.querySelector('#modalForm .formgrid');if(!names||!grid)return;
- const box=document.createElement('details');box.className='more-fields';box.innerHTML='<summary>Más detalles (opcional)</summary><div class="formgrid"></div>';
- for(const n of names){const f=grid.querySelector(`[name="${n}"]`)?.closest('.field');if(f)box.lastElementChild.append(f)}
- if(box.lastElementChild.children.length)grid.append(box)};
 document.getElementById('modalForm').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
 </script>
 <script>
@@ -2497,14 +2490,14 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
 /* Chequeos: corregir uno anotado y un formulario más corto. */
 (function(){
  function editCheck(id){const c=state.checkups.find(x=>x.id===id);if(!c)return;const today=localToday();
-  openDialog('Corregir chequeo',`<div class="formgrid chk"><div class="field full"><label>Tipo de chequeo</label><input name="name" required maxlength="90" value="${esc(c.name)}"></div><div class="field"><label>Fecha</label><input type="date" name="date" required max="${today}" value="${c.date}"></div><div class="field"><label>Costo RD$</label><input type="number" name="amount" min="0" step="0.01" value="${Number(c.amount)||0}" required></div></div><div class="dialog-buttons"><button class="btn primary" type="submit">Guardar cambios</button></div>`,f=>{
-   const name=String(f.get('name')||'').trim(),date=f.get('date'),amount=Number(f.get('amount'));if(!name||!date||date>today||!Number.isFinite(amount)||amount<0){toast('Revisa el nombre, la fecha y el costo');return false}
+  openDialog('Corregir chequeo',`<div class="formgrid chk"><div class="field full"><label>Tipo de chequeo</label><input name="name" required maxlength="90" value="${esc(c.name)}"></div><div class="field"><label>Fecha</label><input type="date" name="date" required max="${today}" value="${c.date}"></div><div class="field"><label>¿Cuánto gastaste? RD$</label><input type="number" name="amount" min="0" step="0.01" value="${Number(c.amount)||0}" required></div></div><div class="dialog-buttons"><button class="btn primary" type="submit">Guardar cambios</button></div>`,f=>{
+   const name=String(f.get('name')||'').trim(),date=f.get('date'),amount=Number(f.get('amount'));if(!name||!date||date>today||!Number.isFinite(amount)||amount<0){toast('Revisa el nombre, la fecha y el monto');return false}
    for(const m of state.movements)if(m.checkId===c.id)Object.assign(m,{name,date,amount});
    Object.assign(c,{name,date,amount});toast('Chequeo corregido')})}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-check-edit]');if(b)editCheck(Number(b.dataset.checkEdit))});
  const base=registerCheck;registerCheck=function(zone){base(zone);const f=document.getElementById('modalForm'),next=f.elements.next;if(!next)return;
   document.getElementById('modalTitle').textContent='Registrar chequeo';f.querySelector('.formgrid').classList.add('chk');
-  f.elements.amount.closest('.field').querySelector('label').textContent='Costo RD$';
+  f.elements.amount.closest('.field').querySelector('label').textContent='¿Cuánto gastaste? RD$';
   next.closest('.field').querySelector('label').textContent='¿Cuándo vuelves? (opcional)';
   next.insertAdjacentHTML('beforebegin','<div class="when">'+[[3,'En 3 meses'],[6,'En 6 meses'],[12,'En 1 año']].map(([m,t])=>`<button type="button" data-when="${m}" aria-pressed="false">${t}</button>`).join('')+'</div>')};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-when]');if(!b)return;const f=b.closest('form'),on=b.getAttribute('aria-pressed')!=='true';
@@ -2556,6 +2549,11 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
  form().addEventListener('change',e=>{if(e.target.name==='status')money()});
  const done=completeEvent;completeEvent=function(id){done(id);const a=form().elements.amount;if(a&&form().elements.date&&form().elements.mood)a.closest('.field').querySelector('label').textContent='¿Cuánto gastaste? RD$'};
 })();
+</script>
+<script>
+/* «Una ayuda» se llama ayuda, no inversión. */
+(function(){const base=invest;invest=function(id=null,cat){base(id,cat);const m=id?state.movements.find(x=>x.id===id):null;if(m||cat!=='give')return;
+ document.getElementById('modalTitle').textContent='Registrar una ayuda';const go=document.querySelector('#modalForm .dialog-buttons [type=submit]');if(go)go.textContent='Registrar ayuda'}})();
 </script>
 </body>
 </html>
