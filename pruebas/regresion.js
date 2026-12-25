@@ -1,0 +1,314 @@
+/* Pruebas de regresión de soma.  Uso:  node pruebas/regresion.js   (requiere Playwright) */
+const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
+const ROOT=path.join(__dirname,'..'),K='vive-bienestar-v2';
+const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
+let slow=0,version='';
+const server=http.createServer((q,r)=>{let f=decodeURIComponent(new URL(q.url,'http://x').pathname);if(f==='/')f='/index.html';
+ fs.readFile(path.join(ROOT,f),(e,d)=>{if(e){r.writeHead(404);return r.end()}if(version&&f==='/index.html')d=Buffer.from(d.toString().replace('<title>soma',`<title>${version} soma`));
+  setTimeout(()=>{r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});r.end(d)},slow)})});
+let passed=0;const failed=[];
+const check=(name,ok,detail='')=>{if(ok)passed++;else failed.push(name+(detail?' → '+JSON.stringify(detail):''));console.log((ok?'  ok  ':'FALLA ')+name)};
+(async()=>{await new Promise(r=>server.listen(0,r));const URL_=`http://localhost:${server.address().port}/`;const browser=await chromium.launch();const all=[];
+async function open({seed,device='iPhone 13',examples=false}={}){const c=await browser.newContext({...devices[device],acceptDownloads:true});
+ if(seed)await c.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
+ if(!examples)await c.addInitScript(()=>localStorage.setItem('soma-sin-ejemplos','1'));
+ const p=await c.newPage();p.errors=[];all.push(p);p.on('pageerror',e=>p.errors.push(e.message));p.on('console',m=>{if(/Content Security Policy/.test(m.text()))p.errors.push(m.text())});p.on('dialog',d=>d.accept());
+ await p.goto(URL_);await p.waitForTimeout(600);return p}
+const submit=async(p,values={},form='modalForm')=>{await p.evaluate(([values,form])=>{const f=document.getElementById(form);for(const k in values)f.elements[k].value=values[k];f.requestSubmit()},[values,form]);await p.waitForTimeout(250)};
+const today=p=>p.evaluate(()=>new Date().toLocaleDateString('en-CA'));
+const empty={categories:[],movements:[],events:[],goals:[],checkups:[],tech:0,saving:0};
+let p;
+
+// Datos y seguridad
+p=await open({seed:{[K]:'{"movements":[{"id":1,"name":"MIO"'}});await p.evaluate(()=>persist());
+check('H02 datos dañados: el original se conserva',await p.evaluate(()=>(localStorage.getItem('soma-recuperacion')||'').includes('MIO')));
+check('H02 datos dañados: no se mezclan ejemplos',await p.evaluate(()=>state.movements.length+state.events.length+state.goals.length+state.checkups.length)===0);
+
+
+p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:1,cat:'health',name:'x',amount:5},null,{id:'abc',name:'y',date:'2026-01-02',amount:'7',extra:'se conserva'}],events:[null,{}]})}});
+check('H03 registros mal formados no rompen la app',p.errors.length===0&&await p.locator('#intelTitle').textContent()!=='',p.errors);
+check('H03 se reparan sin perder registros ni campos',await p.evaluate(()=>state.movements.length===2&&state.movements[1].amount===7&&state.movements[1].extra==='se conserva'&&!!localStorage.getItem('soma-recuperacion')));
+
+const bad=n=>`1"><img src=x onerror="window.pwned='${n}'">`;
+p=await open({seed:{[K]:JSON.stringify({...empty,categories:[{id:'health',color:bad('color'),name:bad('cat'),goal:10}],events:[{id:bad('ev'),cat:'health',name:bad('name'),kind:bad('kind'),date:new Date().toLocaleDateString('en-CA'),time:bad('time'),remind:bad('r')}],
+ goals:[{id:bad('goal'),title:bad('title'),why:bad('why'),icon:bad('i'),origin:bad('o'),target:bad('t'),visionKey:bad('v')}],checkups:[{id:bad('ck'),zone:bad('zone'),name:bad('ckn'),date:bad('d'),amount:bad('a')}],movements:[{id:bad('mov'),cat:bad('c'),name:bad('mn'),date:bad('md'),fromGenerosity:bad('fg')}]}),
+ 'vive-el-hoy-integral-v7':JSON.stringify({give:[{id:bad('gid'),title:bad('gt'),type:bad('gty'),date:bad('gd'),hours:bad('gh'),sourceMovementId:bad('gs'),recurrence:bad('gr')}]})}});
+for(const v of ['hoy','salud','metas','inicio','generosidad'])await p.evaluate(x=>show(x),v);await p.evaluate(()=>{switchHealthTab('mapa')});await p.waitForTimeout(500);
+check('H01 datos maliciosos no ejecutan código',await p.evaluate(()=>window.pwned===undefined),await p.evaluate(()=>window.pwned));
+check('H07 el color guardado no sustituye al de la marca',await p.evaluate(()=>state.categories[0].color==='#39806a'&&state.categories[0].goal===10));
+
+p=await open();const p2=await p.context().newPage();p2.on('pageerror',e=>p.errors.push(e.message));await p2.goto(URL_);await p2.waitForTimeout(600);
+await p.evaluate(()=>{state.movements.push({id:7001,cat:'live',name:'TAB1',amount:1,date:'2026-12-01'});persist()});await p2.waitForTimeout(400);
+await p2.evaluate(()=>{state.movements.push({id:7002,cat:'live',name:'TAB2',amount:1,date:'2026-12-01'});persist()});await p.waitForTimeout(300);
+check('H04 dos ventanas conservan ambos registros',await p.evaluate(()=>['TAB1','TAB2'].every(n=>state.movements.some(m=>m.name===n))));
+
+// Flujos y cálculos
+p=await open();await p.evaluate(()=>eventModal(3));await submit(p,{status:'done'});
+check('H05 «Realizado» pide confirmación',await p.locator('#modalTitle').textContent()==='Registrar actividad realizada');await submit(p);
+check('H05 anota inversión y siguiente repetición',await p.evaluate(()=>state.movements.filter(m=>m.eventId===3).length===1&&state.events.filter(e=>e.originId===3).length===1));
+await p.evaluate(()=>eventModal(3));await submit(p,{status:'planned'});await p.evaluate(()=>completeEvent(3));await submit(p);
+check('H05 completar otra vez no duplica',await p.evaluate(()=>state.movements.filter(m=>m.eventId===3).length===1&&state.events.filter(e=>e.originId===3).length===1));
+await p.evaluate(()=>{invest(state.movements.find(m=>m.eventId===3).id);document.getElementById('deleteMovement').click()});await p.waitForTimeout(250);
+check('H10 deshacer retira la repetición generada',await p.evaluate(()=>state.events.filter(e=>e.originId===3).length===0&&state.events.find(e=>e.id===3).status==='planned'));
+
+p=await open();const eyes=()=>p.evaluate(()=>state.checkups.filter(c=>c.zone==='eyes').length);const before=await eyes();await p.evaluate(()=>completeEvent(1));await submit(p);
+check('H09 la cita de vista cuenta como chequeo de ojos',await eyes()===before+1);
+await p.evaluate(()=>{state.events.find(e=>e.id===5).date='2030-03-01';completeEvent(5)});
+check('H11 no propone fecha futura',await p.evaluate(()=>{const i=document.querySelector('#modalForm [name=date]');return i.value===i.max&&i.max===new Date().toLocaleDateString('en-CA')}));
+const n=await p.evaluate(()=>state.movements.length);await p.evaluate(()=>{closeDialog();invest()});await p.evaluate(()=>{const f=document.getElementById('modalForm');f.elements.date.removeAttribute('max')});await submit(p,{name:'futuro',amount:'5',date:'2031-01-01'});
+check('H11 rechaza «hecho» con fecha futura',await p.evaluate(()=>state.movements.length)===n);
+
+p=await open();await p.click('#quickAdd');await p.click('[data-quick=check]');await p.waitForTimeout(200);await p.evaluate(()=>{const a=document.querySelector('#modalForm [name=zone]');a.value='knees';a.onchange()});await submit(p,{amount:'300'});
+check('H08 el chequeo rápido permite elegir la zona',await p.evaluate(()=>{const c=state.checkups.at(-1);return c.zone==='knees'&&c.name==='Chequeo de rodillas'}));
+
+await p.evaluate(()=>invest(null,'live'));await submit(p,{name:'ZZZ',amount:'1250'});await p.evaluate(()=>show('inicio'));await p.waitForTimeout(400);await p.click('#monthMoves summary');
+check('H06 la inversión aparece en la lista del mes',await p.locator('.move-row',{hasText:'ZZZ'}).count()===1);
+await p.locator('.move-row',{hasText:'ZZZ'}).locator('button').click();await submit(p,{amount:'900'});
+check('H06 se puede corregir el monto',await p.evaluate(()=>state.movements.find(m=>m.name==='ZZZ').amount===900));
+check('Totales: el mes suma lo anotado',await p.evaluate(()=>{const m=thisMonth(),sum=state.movements.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0);return spent(null,m)===sum}));
+await p.evaluate(()=>{invest(state.movements.find(m=>m.checkId).id)});await submit(p,{amount:'450'});
+check('El chequeo y su inversión se mantienen iguales',await p.evaluate(()=>state.checkups.at(-1).amount===450));
+
+await p.evaluate(()=>v7Open());await submit(p,{title:'Comida',amount:'200'},'v7Form');await p.evaluate(()=>{v7Open(v7.give.at(-1).id);document.querySelector('#v7Form [name=recordFinancial]').checked=true});await submit(p,{},'v7Form');
+check('Ayuda enlazada cuenta una sola vez',await p.evaluate(()=>state.movements.filter(m=>m.name==='Comida').length===1));
+await p.reload();await p.waitForTimeout(600);
+check('Persistencia tras recargar',await p.evaluate(()=>state.movements.some(m=>m.name==='ZZZ'&&m.amount===900)&&state.checkups.some(c=>c.zone==='knees')&&v7.give.some(g=>g.title==='Comida')));
+check('Sin fallos al recargar datos propios',await p.evaluate(()=>!localStorage.getItem('soma-recuperacion')&&!localStorage.getItem('soma-errores')),await p.evaluate(()=>[localStorage.getItem('soma-errores'),(localStorage.getItem('soma-recuperacion')||'').slice(0,200)]));
+
+// Historial y casos límite
+p=await open();await p.evaluate(()=>completeEvent(1));await submit(p,{date:'2026-11-20'});
+await p.evaluate(()=>eventModal(1));await submit(p,{status:'planned'});await p.evaluate(()=>completeEvent(1));await submit(p,{date:'2026-12-01'});
+check('Historial: repetir una cita reprogramada no borra la anterior',await p.evaluate(()=>state.movements.filter(m=>m.eventId===1).length===2&&state.checkups.filter(c=>c.eventId===1).length===2));
+await p.evaluate(()=>{invest(state.movements.find(m=>m.eventId===1&&m.date==='2026-12-01').id);document.getElementById('deleteMovement').click()});await p.waitForTimeout(250);
+check('Historial: borrar una anotación conserva la otra',await p.evaluate(()=>state.movements.filter(m=>m.eventId===1).length===1&&state.checkups.filter(c=>c.eventId===1).length===1&&state.events.find(e=>e.id===1).status==='done'));
+await p.evaluate(()=>eventModal(2));await submit(p,{status:'cancelled'});await p.evaluate(()=>eventModal(2));await submit(p,{status:'done'});
+check('Cancelada marcada como realizada pide confirmación',await p.locator('#modalTitle').textContent()==='Confirmar chequeo'&&await p.locator('#modal').isVisible());
+p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:1,cat:'health',name:'sinfecha',amount:5}]})}});
+check('Registro sin fecha: se repara guardando el original',p.errors.length===0&&await p.evaluate(()=>(localStorage.getItem('soma-recuperacion')||'').includes('sinfecha')));
+
+// Indicadores, textos, accesibilidad
+p=await open();
+check('H12 sin aviso visual ficticio',await p.evaluate(()=>{show('inicio');state.events=[{id:3,cat:'health',name:'a',date:'2030-05-10',status:'planned',time:'',amount:0,remind:3}];calMonth='2030-05';selectedDay=null;renderAgenda();const t=document.getElementById('agendaEvents').textContent;return !t.includes('Aviso visual')}));
+check('H15 pregunta sin responder para la IA',await p.evaluate(async()=>{let t='';navigator.clipboard.writeText=async s=>{t=s};state.goals=[{id:5,title:'t',why:'porque sí quiero',origin:'yes',audience:''}];copyGoalForAI(5);return t.includes('la viera?: Sin responder')}));
+await p.evaluate(()=>show('hoy'));await p.click('#profileBtn');check('H17 el fondo queda inerte',await p.evaluate(()=>document.querySelector('.app').inert));await p.click('#modalClose');await p.waitForTimeout(200);
+check('H17 el foco vuelve al botón',await p.evaluate(()=>!document.querySelector('.app').inert&&document.activeElement.id==='profileBtn'));
+check('H20 mapa accesible',await p.evaluate(()=>{show('salud');switchHealthTab('mapa');return document.querySelector('.body-svg').getAttribute('role')==='group'}));
+check('H21 zona ovalada marca lo agendado',await p.evaluate(()=>{state.events=[{id:2,cat:'health',name:'o',zone:'head',date:'2030-01-01',status:'planned',time:'',amount:0}];renderBody();return document.querySelector('ellipse[data-body-zone=head]').classList.contains('is-planned')}));
+p=await open();await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('quota')};v7Open()});await submit(p,{title:'x'},'v7Form');
+check('H13 un guardado fallido se ve',(await p.locator('#toast').textContent()).startsWith('No se pudo guardar'));
+p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amount:'1'});check('H24 nombre vacío avisa',await p.locator('#toast').textContent()==='Escribe qué hiciste');
+
+// Plantilla, perfil y píldora
+p=await open({examples:true});
+check('Una instalación nueva trae la plantilla',await p.evaluate(()=>state.events.length===7&&state.movements.length>20&&state.goals.length===5));
+check('Sin textos de ejemplo ni menú de datos',await p.evaluate(()=>!document.body.innerText.includes('Datos de ejemplo')&&!document.getElementById('dataBtn')));
+const tpl={id:1,name:'Chequeo de la vista',cat:'health',date:'2026-11-20',time:'09:30',amount:1800,frequency:'Según indicación',status:'planned',remind:3,place:'Consulta oftalmológica',kind:'Vista',note:'Nota'};
+p=await open({examples:true,seed:{[K]:JSON.stringify({...empty,events:[{id:60,cat:'live',name:'MIA',date:'2026-12-28',status:'planned'}]}),'soma-sin-ejemplos':'1','soma-ejemplos-retirados':JSON.stringify({events:[tpl],goals:[{id:8201,title:'Meta vieja'}],cifras:{tech:18900,saving:25000}})}});
+check('La plantilla retirada vuelve sin perder lo tuyo',await p.evaluate(()=>state.events.length===2&&state.events.some(e=>e.name==='MIA')&&state.events.some(e=>e.id===1)&&state.goals.length===1&&state.tech===18900));
+await p.evaluate(()=>{state.events=state.events.filter(e=>e.id!==1);persist()});await p.reload();await p.waitForTimeout(600);
+check('Si borras algo repuesto, no vuelve',await p.evaluate(()=>!state.events.some(e=>e.id===1)));
+p=await open({seed:{[K]:JSON.stringify(empty)}});
+check('Sin nada: un solo aviso y la píldora lleva al cuerpo',(await p.locator('#smartPill b').textContent())==='Nada agendado'&&!await p.locator('#agendaFilters').isVisible()&&(await p.locator('#agendaEvents').innerText()).includes('Sin actividades este mes.'));
+await p.click('#smartPill');await p.waitForTimeout(400);check('La píldora vacía lleva al cuerpo',await p.evaluate(()=>currentView==='salud'));await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
+await p.evaluate(()=>{state.events.push({id:50,cat:'health',name:'Cita de prueba',date:localToday(),time:'10:00',status:'planned',amount:0});state.checkups.push({id:51,zone:'eyes',name:'Vista',date:'2020-03-01',amount:0});persist()});
+check('La píldora muestra lo de hoy',(await p.locator('#smartPill b').textContent())==='Cita de prueba');
+await p.click('#profileBtn');await submit(p,{birth:'1996-05-10'});await p.click('#profileBtn');
+check('El perfil calcula la edad y la de cada chequeo',await p.evaluate(()=>{const t=document.getElementById('modalForm').innerText,n=new Date(),a=n.getFullYear()-1996-((n.getMonth()+1)*100+n.getDate()<510?1:0);return t.includes(a+' años')&&t.includes('a los 23')}));
+await p.click('#modalClose');
+
+// Sin conexión y teléfono
+p=await open();await p.evaluate(()=>navigator.serviceWorker.ready);await p.goto(URL_+'?a=1');await p.goto(URL_+'?a=2');await p.waitForTimeout(600);
+check('H23 la caché no acumula parámetros',await p.evaluate(async()=>(await (await caches.open('soma-v2')).keys()).every(r=>!r.url.includes('?'))));
+await p.context().setOffline(true);await p.goto(URL_);await p.waitForTimeout(600);check('Abre sin internet',await p.locator('#intelTitle').textContent()!=='');await p.context().setOffline(false);
+for(const device of ['iPhone SE','Pixel 7','iPhone 13 landscape','Desktop Chrome']){p=await open({device});const wide=[];for(const v of ['hoy','salud','metas','inicio','generosidad']){await p.evaluate(x=>show(x),v);await p.waitForTimeout(300);if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))wide.push(v)}
+ check(`Sin desbordes en ${device}`,!wide.length,wide)}
+
+// Galería de metas
+p=await open();await p.evaluate(()=>show('hoy'));
+check('Metas ya no está en el menú',await p.locator('.soma-nav [data-view=metas]').count()===0);
+await p.locator('.hoy-goal').first().click();await p.waitForTimeout(400);
+check('Desde Hoy se abre la galería completa',await p.evaluate(()=>currentView==='metas'&&document.querySelectorAll('#visionGrid [data-vision-key]').length===visionThemes.length&&document.querySelectorAll('#visionGrid [data-own-goal]').length===state.goals.length&&!document.querySelector('.goal-inspector').offsetParent));
+check('Mis metas salen antes que la inspiración',await p.evaluate(()=>{const c=[...document.getElementById('visionGrid').children];return c[0].textContent==='Mis metas'&&c.findIndex(x=>x.dataset.ownGoal)<c.findIndex(x=>x.textContent==='Inspiración')}));
+await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(300);
+check('Al tocar una meta se ve su detalle',await p.locator('#goalInspector').isVisible()&&!await p.locator('#visionGrid').isVisible());
+const goals=await p.evaluate(()=>state.goals.length);await p.click('[data-goal-delete]');await p.waitForTimeout(300);
+check('Al eliminarla se vuelve a la galería',await p.evaluate(()=>state.goals.length)===goals-1&&await p.locator('#visionGrid').isVisible());
+await p.click('#view-metas .gallery-back[data-view=hoy]');await p.waitForTimeout(300);check('La galería vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+
+p=await open();await p.evaluate(()=>show('metas'));await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(300);await p.goBack();await p.waitForTimeout(400);
+check('«Atrás» desde una meta vuelve a la galería',await p.evaluate(()=>currentView==='metas')&&await p.locator('#visionGrid').isVisible());
+await p.goBack();await p.waitForTimeout(400);check('Otro «atrás» vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+await p.evaluate(()=>show('metas'));await p.locator('[data-own-goal]').first().click();await p.click('[data-goal-edit]');await p.waitForTimeout(300);await p.click('#modalClose');await p.waitForTimeout(400);
+check('Cerrar el formulario conserva el detalle abierto',await p.locator('#goalInspector').isVisible());
+await p.click('[data-gallery]');await p.waitForTimeout(400);check('El botón Galería regresa',await p.locator('#visionGrid').isVisible()&&await p.evaluate(()=>!history.state?.detail));
+await p.evaluate(()=>goalModal(null,{title:visionThemes[1].title,visionKey:'health'}));await submit(p,{origin:'yes',why:'porque quiero cuidarme'});
+check('Una inspiración creada pasa a Mis metas',await p.evaluate(()=>{const c=[...document.getElementById('visionGrid').children];return c.findIndex(x=>x.dataset.visionKey==='health')<c.findIndex(x=>x.textContent==='Inspiración')}));
+
+// Vida sin titular grande ni sección de generosidad
+p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
+check('Vida: sin pregunta grande, queda en pequeño',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Una pregunta importante')&&!!document.querySelector('#view-hoy .vida-question')));
+check('Generosidad ya no es una sección',await p.evaluate(()=>!document.getElementById('view-generosidad')&&!document.querySelector('[data-view=generosidad]')));
+check('Ayudar no muestra meta ni barra',await p.evaluate(()=>{const r=document.querySelector('[data-addcat=give]');return !r.querySelector('.bar')&&!r.textContent.includes('de RD$')&&!!document.querySelector('[data-addcat=live] .bar')}));
+const gave=await p.evaluate(()=>v7.give.length);await p.click('[data-addcat=give]');await submit(p,{name:'Comida a un vecino',amount:'500'});
+check('Dar se anota y ya',await p.locator('#toast').textContent()==='Listo, anotado.'&&await p.evaluate(()=>state.movements.some(m=>m.cat==='give'&&m.amount===500)));
+await p.click('#quickAdd');await p.click('[data-quick=give]');await p.waitForTimeout(200);
+check('El botón + anota la ayuda con el formulario sencillo',await p.evaluate(()=>document.querySelector('#modalForm [name=cat]').value==='give'));
+check('Las ayudas guardadas antes no se borran',await p.evaluate(()=>v7.give.length)===gave);
+
+p=await open();await p.evaluate(()=>show('inicio'));
+check('Vida: sin el indicador grande de invertido',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('Invertido en tu bienestar')&&!document.querySelector('#view-inicio .hero')&&!document.querySelector('#view-inicio .summary-row')&&!!document.getElementById('planList').offsetParent));
+
+p=await open();await p.evaluate(()=>show('inicio'));
+check('Vida dice de qué mes son los montos',await p.evaluate(()=>document.getElementById('planMonth').textContent.toLowerCase()===monthName(state.referenceMonth).toLowerCase()));
+await p.click('.plan-links [data-vx-calendar-jump]');await p.waitForTimeout(2500);
+check('«Ver agenda» lleva al calendario',await p.evaluate(()=>{const r=document.getElementById('wellbeing-calendar').getBoundingClientRect();return r.top<innerHeight*0.5}));
+await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
+check('Los nombres de metas en Hoy se leen completos',await p.evaluate(()=>[...document.querySelectorAll('.hoy-goal span')].every(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1)));
+
+p=await open();await p.evaluate(()=>{state.events=[{id:1,cat:'health',name:'vieja',date:'2020-01-05',status:'planned',time:'',amount:0}];show('inicio');calMonth='2020-01';renderAgenda()});
+check('Agenda marca lo atrasado',await p.evaluate(()=>document.querySelector('#agendaEvents .late')?.textContent==='Atrasada'));
+p=await open();await p.evaluate(()=>show('salud'));await p.waitForTimeout(500);
+check('Cuerpo: solo el resumen, sin figura ni pestañas',!await p.locator('.health-tabs').isVisible()&&!await p.locator('#health-panel-mapa .body-stage').isVisible()&&await p.locator('#vxBodyAreaList').isVisible());
+await p.locator('#vxBodyAreaList .vx-body-group-title').first().click();await p.locator('#vxBodyAreaList [data-vx-open-zone]').first().click();await p.waitForTimeout(600);
+check('Cuerpo: al tocar una zona se ve su ficha',await p.locator('#bodyZoneTitle').isVisible()&&!await p.locator('#vxBodyAreaList').isVisible());
+await p.click('#backMap');await p.waitForTimeout(500);check('Cuerpo: se vuelve al resumen',await p.locator('#vxBodyAreaList').isVisible());
+
+p=await open();await p.waitForTimeout(300);
+check('Agenda: filtros en una sola fila',await p.evaluate(()=>new Set([...document.querySelectorAll('#agendaFilters .filter')].map(f=>Math.round(f.offsetTop))).size===1));
+check('Agenda: la página no se ensancha',await p.evaluate(()=>document.documentElement.scrollWidth<=390&&innerWidth<=390),await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));
+
+p=await open();const orphan=[];for(const f of ['invest()','eventModal()','goalModal()','registerCheck()','editPlan()','completeEvent(1)']){await p.evaluate(x=>{closeDialog();eval(x)},f);await p.waitForTimeout(150);orphan.push(...await p.evaluate(x=>[...document.querySelectorAll('#modalForm input,#modalForm select,#modalForm textarea')].filter(e=>!e.labels.length).map(e=>x+' '+e.name),f))}
+check('Formularios: cada campo tiene su nombre',!orphan.length,orphan);
+
+// Señal débil
+p=await open();await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForTimeout(800);
+slow=6000;version='NUEVA';let t0=Date.now();await p.reload();const took=Date.now()-t0;
+check('Señal débil: abre con la copia guardada sin esperar',took<5000&&!(await p.title()).startsWith('NUEVA')&&await p.locator('#intelTitle').textContent()!=='',took);
+await p.waitForTimeout(5000);slow=0;await p.context().setOffline(true);await p.reload();await p.waitForTimeout(500);
+check('Señal débil: la versión nueva queda guardada para la próxima',(await p.title()).startsWith('NUEVA'),await p.title());await p.context().setOffline(false);
+await p.reload();version='OTRA';await p.reload();await p.waitForTimeout(500);check('Con buena señal se ve la versión nueva de inmediato',(await p.title()).startsWith('OTRA'),await p.title());version='';
+
+p=await open();await p.waitForTimeout(300);
+check('Barra: el + va al final a la derecha',await p.evaluate(()=>{const b=[...document.querySelectorAll('.soma-nav button')].filter(x=>x.getClientRects().length).sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left);return b.at(-1).id==='quickAdd'&&b.length===3}));
+check('Barra: queda pegada abajo',await p.evaluate(()=>innerHeight-document.querySelector('.soma-nav').getBoundingClientRect().bottom<=10));
+
+p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
+check('Vida: sin espejo financiero',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('espejo')&&!document.getElementById('mirrorBars')&&!!document.getElementById('planList').offsetParent));
+const kept=await p.evaluate(()=>[state.tech,state.saving]);await p.evaluate(()=>editPlan());await submit(p);
+check('Editar el plan conserva las cifras guardadas',await p.evaluate(k=>state.tech===k[0]&&state.saving===k[1]&&k[0]>0,kept));
+
+p=await open();await p.waitForTimeout(300);
+check('Vida ya no está en el menú',await p.locator('.soma-nav [data-view=inicio]').count()===0);
+check('Calendario y actividades están en Hoy',await p.locator('#view-hoy #calendarDays').isVisible()&&await p.locator('#view-hoy #agendaEvents').isVisible());
+await p.click('#profileBtn');await p.click('#mePlan');await p.waitForTimeout(400);
+check('Desde el perfil se abren las prioridades',await p.locator('#planList').isVisible()&&await p.evaluate(()=>currentView==='inicio'));
+await p.click('#view-inicio .gallery-back');await p.waitForTimeout(400);check('Y se vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+await p.evaluate(()=>{state.events.push({id:61,cat:'health',name:'Futura',date:'2030-05-01',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(200);await p.evaluate(()=>{state.events=state.events.filter(e=>e.id===61);persist()});await p.waitForTimeout(200);await p.click('#smartPill');await p.waitForTimeout(1500);
+check('La píldora baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
+
+p=await open();await p.waitForTimeout(500);
+check('Teléfono: el calendario va antes que las actividades',await p.evaluate(()=>document.querySelector('#wellbeing-calendar .calendar-panel').getBoundingClientRect().top<document.querySelector('#wellbeing-calendar .agenda-list-panel').getBoundingClientRect().top));
+check('«Ver mes completo» solo sale con un día elegido',!(await p.locator('#clearDay').isVisible()));
+await p.locator('#calendarDays .day:not(.muted):not(.other)').nth(4).click();await p.waitForTimeout(300);
+check('Y al elegir un día aparece y regresa al mes',await p.locator('#clearDay').isVisible()&&(await p.click('#clearDay'),await p.waitForTimeout(300),!(await p.locator('#clearDay').isVisible())));
+
+p=await open();await p.waitForTimeout(500);
+check('Teléfono: la barra es compacta',await p.evaluate(()=>{const r=[...document.querySelectorAll('.soma-nav button')].filter(x=>x.getClientRects().length).map(x=>x.getBoundingClientRect());return r.length===3&&r.every(x=>x.height<=48)&&Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))<=320}));
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(500);
+check('Computadora: la barra sigue arriba, sin píldora',await p.evaluate(()=>{const n=document.querySelector('.soma-nav').getBoundingClientRect();return n.top<80&&!document.getElementById('smartPill').getClientRects().length&&!!document.getElementById('topAdd').getClientRects().length&&document.querySelectorAll('.soma-nav [data-view]').length===2}));
+
+p=await open();await p.waitForTimeout(400);await p.click('#quickAdd');
+check('El menú + trae un icono en cada opción',await p.locator('.quick-icons [data-quick] svg').count()===5);
+await p.click('[data-quick=check]');await p.waitForTimeout(400);await p.focus('#modalForm [name=amount]');
+check('El 0 del monto no hay que borrarlo',await p.evaluate(()=>{const i=document.querySelector('#modalForm [name=amount]');return i.value===''&&i.inputMode==='decimal'}));
+await p.focus('#modalForm [name=name]');check('Y vuelve si no escribes nada',await p.evaluate(()=>document.querySelector('#modalForm [name=amount]').value==='0'));
+
+p=await open();await p.waitForTimeout(600);
+const roll=async y=>{await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await p.waitForTimeout(450)};
+const gone=()=>p.evaluate(()=>document.querySelector('.soma-nav').classList.contains('away'));
+await roll(150);await roll(420);check('La barra se aparta al bajar',await gone());
+await roll(340);check('Y vuelve al subir',!(await gone()));
+await roll(100000);check('Al final de la página está a la vista',!(await gone()));
+await roll(150);await roll(420);await p.evaluate(()=>show('salud'));await p.waitForTimeout(500);check('Al cambiar de vista vuelve',!(await gone()));
+await p.evaluate(()=>show('hoy'));await p.waitForTimeout(400);await p.locator('#calendarDays [data-calday$="-28"]').click();await p.waitForTimeout(200);
+await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(400);await p.click('#quickAdd');await p.click('[data-quick=event]');await p.waitForTimeout(300);
+check('El + usa el día elegido en el calendario',(await p.locator('#modalForm [name=date]').inputValue()).endsWith('-28'));
+
+p=await open();await p.waitForTimeout(800);
+check('Teléfono: filtros y acciones de cada actividad se tocan con comodidad',await p.evaluate(()=>{const b=[...document.querySelectorAll('#wellbeing-calendar .filter,#wellbeing-calendar .agenda-entry button')].filter(x=>x.getClientRects().length);return b.length>5&&b.every(x=>x.getBoundingClientRect().height>=39)}));
+
+p=await open({seed:{[K]:JSON.stringify(empty)}});await p.waitForTimeout(600);
+check('Tarjeta principal vacía: un solo mensaje y botón ancho',await p.evaluate(()=>{const c=document.querySelector('.focus'),b=c.querySelector('[data-intel-new]');return !c.querySelector('.intel-action b').offsetParent&&b.getBoundingClientRect().width>c.clientWidth*0.8}));
+check('Cuerpo sin el botón de agenda',await p.evaluate(()=>![...document.querySelectorAll('#view-salud button')].some(b=>b.textContent.includes('Agenda ↗'))));
+
+for(const device of ['iPhone 13','iPhone SE']){p=await open({device});await p.waitForTimeout(600);
+check('Calendario: mes y botones en una línea en '+device,await p.evaluate(()=>{const h=document.querySelector('#wellbeing-calendar .calendar-head h3').getBoundingClientRect(),c=document.querySelector('#wellbeing-calendar .cal-controls').getBoundingClientRect();return c.top<h.bottom&&c.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth}))}
+
+p=await open();await p.waitForTimeout(500);await p.click('#smartPill');await p.waitForTimeout(400);
+check('La píldora de vencidos los enseña todos, de cualquier mes',await p.evaluate(()=>{const n=planned().filter(e=>e.date<localToday()&&e.cat==='health').length;return n>0&&document.querySelectorAll('#modalForm .late-row').length===n&&document.getElementById('modalTitle').textContent.startsWith(String(n))}));
+await p.locator('#modalForm [data-complete]').first().click();await p.waitForTimeout(300);
+check('Desde ahí se confirma lo hecho',await p.locator('#modalTitle').textContent()==='Confirmar chequeo');await submit(p);await p.waitForTimeout(300);
+check('Y el contador baja',await p.evaluate(()=>document.querySelector('#smartPill b').textContent.startsWith(String(planned().filter(e=>e.date<localToday()&&e.cat==='health').length))));
+p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:70,cat:'health',name:'Lejana',date:'2030-03-09',status:'planned'}]})}});await p.waitForTimeout(500);await p.click('#smartPill');await p.waitForTimeout(600);
+check('La píldora de una cita futura abre su mes y su día',await p.evaluate(()=>calMonth==='2030-03'&&selectedDay==='2030-03-09'&&document.getElementById('agendaEvents').textContent.includes('Lejana')));
+
+p=await open();await p.waitForTimeout(500);const lastGoal=await p.evaluate(()=>[...document.querySelectorAll('.hoy-goal')].at(-1).dataset.hoyTheme);
+await p.locator('.hoy-goal').last().click();await p.waitForTimeout(700);
+check('Desde Hoy se llega a la meta tocada',await p.evaluate(k=>{const c=document.querySelector(`#visionGrid [data-vision-key="${k}"]`),r=c.getBoundingClientRect();return currentView==='metas'&&r.top>=0&&r.bottom<=innerHeight&&c.classList.contains('pick')},lastGoal),lastGoal);
+
+p=await open();await p.waitForTimeout(500);await p.click('.soma-nav [data-view=salud]');await p.waitForTimeout(500);
+const grp=p.locator('#vxBodyAreaList .vx-body-group').nth(3);await grp.locator('.vx-body-group-title').click();await p.waitForTimeout(250);
+const zn=grp.locator('[data-vx-open-zone]').last();await zn.scrollIntoViewIfNeeded();const was=await p.evaluate(()=>scrollY);
+const at=()=>p.evaluate(()=>({v:currentView,t:healthTab,y:scrollY}));
+await zn.click();await p.waitForTimeout(500);await p.click('#backMap');await p.waitForTimeout(600);let r=await at();
+check('Ficha: «‹ Resumen» te deja donde estabas',r.t==='resumen'&&was>100&&Math.abs(r.y-was)<30,[was,r]);
+await zn.click();await p.waitForTimeout(500);await p.goBack();await p.waitForTimeout(600);r=await at();
+check('Ficha: el gesto de atrás vuelve al resumen, no sale de Cuerpo',r.v==='salud'&&r.t==='resumen'&&Math.abs(r.y-was)<30,r);
+await zn.click();await p.waitForTimeout(500);await p.click('.soma-nav [data-view=hoy]');await p.waitForTimeout(600);
+check('Ficha: desde ella se vuelve a Hoy de un toque',await p.evaluate(()=>currentView==='hoy'&&history.state?.view==='hoy'));
+await p.click('.soma-nav [data-view=salud]');await p.waitForTimeout(500);await zn.scrollIntoViewIfNeeded();await zn.click();await p.waitForTimeout(500);await p.locator('#health-panel-mapa .body-inspector button',{hasText:'Registrar chequeo'}).click();await p.waitForTimeout(400);await p.click('#modalClose');await p.waitForTimeout(600);
+check('Ficha: cerrar un formulario te deja en la ficha',await p.evaluate(()=>currentView==='salud'&&healthTab==='mapa'));
+
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(700);
+check('PC: la tarjeta principal es compacta y en dos columnas',await p.evaluate(()=>{const f=document.querySelector('.focus').getBoundingClientRect(),t=document.querySelector('.focus-top').getBoundingClientRect(),a=document.getElementById('intelActions').getBoundingClientRect();return a.left>=t.right&&f.height<230}));
+check('PC: se ven todas las actividades del mes',await p.evaluate(()=>{const e=document.getElementById('agendaEvents'),n=e.querySelectorAll('.agenda-entry').length;return n===3&&e.scrollHeight<=e.clientHeight+2}));
+
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(700);
+check('PC: la lista no monta lo que sigue',await p.evaluate(()=>[...document.querySelectorAll('.agenda-entry')].at(-1).getBoundingClientRect().bottom<=document.querySelector('.vida-question').getBoundingClientRect().top));
+
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(700);
+const hs=()=>p.evaluate(()=>['.calendar-panel','.agenda-list-panel'].map(q=>Math.round(document.querySelector('#wellbeing-calendar '+q).getBoundingClientRect().height)));
+let h=await hs();check('PC: el calendario mide lo mismo que las actividades',Math.abs(h[0]-h[1])<=2,h);
+await p.evaluate(()=>{for(let i=0;i<12;i++)state.events.push({id:900+i,cat:'live',name:'Muchas '+i,date:thisMonth()+'-10',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(500);h=await hs();
+check('PC: con muchas actividades no crece sin fin',Math.abs(h[0]-h[1])<=2&&h[0]<900&&await p.evaluate(()=>{const e=document.getElementById('agendaEvents');return e.scrollHeight>e.clientHeight&&getComputedStyle(e).overflowY==='auto'}),h);
+await p.evaluate(()=>{state.events=[];persist()});await p.waitForTimeout(500);h=await hs();check('PC: sin actividades quedan parejos',Math.abs(h[0]-h[1])<=2&&h[0]>300,h);
+
+p=await open();await p.waitForTimeout(500);await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.waitForTimeout(500);
+check('Chequeos: la cita vencida se dice atrasada',await p.evaluate(()=>document.querySelector('#bodyNextCheck').parentElement.textContent.includes('Cita atrasada')));
+await p.locator('#bodyRegister').click();await p.waitForTimeout(300);await p.locator('[data-when="6"]').click();
+check('Chequeos: «En 6 meses» pone la fecha',await p.evaluate(()=>{const f=document.getElementById('modalForm');return f.elements.next.value===addMonths(f.elements.date.value,6)&&document.getElementById('modalTitle').textContent==='Registrar chequeo'}));
+await submit(p,{amount:'700'});await p.waitForTimeout(500);
+const made=await p.evaluate(()=>state.checkups.at(-1).id);await p.locator(`[data-check-edit="${made}"]`).click();await p.waitForTimeout(300);await submit(p,{name:'Revisión corregida',amount:'950'});await p.waitForTimeout(400);
+check('Chequeos: corregir uno cambia también su monto en el mes',await p.evaluate(id=>{const c=state.checkups.find(x=>x.id===id),m=state.movements.filter(x=>x.checkId===id);return c.name==='Revisión corregida'&&c.amount===950&&m.length===1&&m[0].amount===950&&m[0].name===c.name},made));
+check('Chequeos: la lista por áreas marca lo atrasado',await p.evaluate(()=>{switchHealthTab('resumen');return document.querySelector('#vxBodyAreaList').textContent.includes('Atrasado')}));
+
+p=await open();await p.waitForTimeout(500);await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.waitForTimeout(500);
+await p.locator('#bodySchedule').click();await p.waitForTimeout(400);await p.locator('[data-visit]').nth(1).click();
+check('Visitas: el formulario es de chequeo y «En 1 mes» pone la fecha',await p.evaluate(()=>{const f=document.getElementById('modalForm');return document.getElementById('modalTitle').textContent==='Agendar chequeo'&&f.elements.date.value===addMonths(localToday(),1)&&f.elements.cat.closest('.field').hidden}));
+const nEv=await p.evaluate(()=>state.events.length);await submit(p,{});await p.waitForTimeout(500);
+check('Visitas: se guarda en salud y en la zona',await p.evaluate(n=>{const e=state.events.at(-1);return state.events.length===n+1&&e.cat==='health'&&e.zone==='eyes'&&e.date===addMonths(localToday(),1)},nEv));
+const eid=await p.evaluate(()=>state.events.at(-1).id);await p.evaluate(id=>completeEvent(id),eid);await p.waitForTimeout(400);
+check('Visitas: confirmar un chequeo deja lo opcional plegado',await p.evaluate(()=>{const d=document.querySelector('#modalForm .more-done');return document.getElementById('modalTitle').textContent==='Confirmar chequeo'&&!!d&&!d.open&&d.querySelectorAll('textarea,select').length===2}));
+await submit(p,{});await p.waitForTimeout(500);
+check('Visitas: al confirmar queda en el historial de la zona',await p.evaluate(id=>state.checkups.some(c=>c.eventId===id&&c.zone==='eyes'),eid));
+
+// Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
+const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
+await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+check('H16 al volver otro día se actualiza el mes',await q.evaluate(()=>state.referenceMonth==='2030-02'&&calMonth==='2030-02'));
+await q.evaluate(()=>{document.body.addEventListener('fallo',()=>{throw new Error('prueba')},{once:true});document.body.dispatchEvent(new Event('fallo'))});
+check('H25 un fallo queda registrado y avisado',await q.evaluate(()=>localStorage.getItem('soma-errores').includes('prueba')&&document.getElementById('toast').textContent.startsWith('Algo falló')));
+await ctx.close();
+
+const errors=[...new Set(all.flatMap(p=>p.errors))];check('Sin errores de ejecución ni bloqueos de la política de contenido',!errors.length,errors);
+console.log(`\n${passed} pasan, ${failed.length} fallan`);failed.forEach(f=>console.log(' - '+f));await browser.close();server.close();process.exit(failed.length?1:0)})().catch(e=>{console.error(e);process.exit(2)});
