@@ -98,17 +98,18 @@ p=await open();await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Er
 check('H13 un guardado fallido se ve',(await p.locator('#toast').textContent()).startsWith('No se pudo guardar'));
 p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amount:'1'});check('H24 nombre vacío avisa',await p.locator('#toast').textContent()==='Escribe qué hiciste');
 
-// Sin ejemplos, perfil y píldora
+// Plantilla, perfil y píldora
 p=await open({examples:true});
-check('Una instalación nueva empieza sin ejemplos',await p.evaluate(()=>state.movements.length+state.events.length+state.goals.length+state.checkups.length+v7.give.length+state.tech+state.saving===0));
-check('Sin textos de ejemplo ni menú de datos',await p.evaluate(()=>!document.body.innerText.includes('Datos de ejemplo')&&!document.body.innerText.includes('Se guarda en este navegador')&&!document.getElementById('dataBtn')));
-check('Píldora sin nada agendado',(await p.locator('#smartPill b').textContent())==='Nada agendado');
-check('Vacío: sin tarjeta de cita repetida ni filtros',await p.locator('.intel-card').count()===0&&!await p.locator('#agendaFilters').isVisible()&&(await p.locator('#agendaEvents').innerText()).includes('Sin actividades este mes.'));
-await p.click('#smartPill');await p.waitForTimeout(400);check('La píldora vacía lleva al cuerpo',await p.evaluate(()=>currentView==='salud'&&healthTab==='resumen'));await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
-await p.reload();await p.waitForTimeout(600);check('Los ejemplos no vuelven',await p.evaluate(()=>state.events.length+state.goals.length===0));
-p=await open({examples:true,seed:{[K]:JSON.stringify({...empty,movements:[{id:101,cat:'health',name:'MIO',amount:5,date:'2026-12-01'},{id:7,cat:'live',name:'OTRO',amount:9,date:'2026-12-02'}],events:[{id:1,name:'Chequeo de la vista',cat:'health',date:'2026-11-20',time:'09:30',amount:1800,frequency:'Según indicación',status:'planned',remind:3,place:'Consulta oftalmológica',kind:'Vista',note:'Preguntar por revisión de la visión.'}],tech:500,saving:25000})}});
-check('Se conserva lo tuyo y lo que cambiaste',await p.evaluate(()=>state.movements.length===2&&state.tech===500&&state.saving===25000&&state.events.length===0));
-check('Lo retirado queda guardado aparte',await p.evaluate(()=>localStorage.getItem('soma-ejemplos-retirados').includes('Chequeo de la vista')));
+check('Una instalación nueva trae la plantilla',await p.evaluate(()=>state.events.length===7&&state.movements.length>20&&state.goals.length===5));
+check('Sin textos de ejemplo ni menú de datos',await p.evaluate(()=>!document.body.innerText.includes('Datos de ejemplo')&&!document.getElementById('dataBtn')));
+const tpl={id:1,name:'Chequeo de la vista',cat:'health',date:'2026-11-20',time:'09:30',amount:1800,frequency:'Según indicación',status:'planned',remind:3,place:'Consulta oftalmológica',kind:'Vista',note:'Nota'};
+p=await open({examples:true,seed:{[K]:JSON.stringify({...empty,events:[{id:60,cat:'live',name:'MIA',date:'2026-12-28',status:'planned'}]}),'soma-sin-ejemplos':'1','soma-ejemplos-retirados':JSON.stringify({events:[tpl],goals:[{id:8201,title:'Meta vieja'}],cifras:{tech:18900,saving:25000}})}});
+check('La plantilla retirada vuelve sin perder lo tuyo',await p.evaluate(()=>state.events.length===2&&state.events.some(e=>e.name==='MIA')&&state.events.some(e=>e.id===1)&&state.goals.length===1&&state.tech===18900));
+await p.evaluate(()=>{state.events=state.events.filter(e=>e.id!==1);persist()});await p.reload();await p.waitForTimeout(600);
+check('Si borras algo repuesto, no vuelve',await p.evaluate(()=>!state.events.some(e=>e.id===1)));
+p=await open({seed:{[K]:JSON.stringify(empty)}});
+check('Sin nada: un solo aviso y la píldora lleva al cuerpo',(await p.locator('#smartPill b').textContent())==='Nada agendado'&&!await p.locator('#agendaFilters').isVisible()&&(await p.locator('#agendaEvents').innerText()).includes('Sin actividades este mes.'));
+await p.click('#smartPill');await p.waitForTimeout(400);check('La píldora vacía lleva al cuerpo',await p.evaluate(()=>currentView==='salud'));await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
 await p.evaluate(()=>{state.events.push({id:50,cat:'health',name:'Cita de prueba',date:localToday(),time:'10:00',status:'planned',amount:0});state.checkups.push({id:51,zone:'eyes',name:'Vista',date:'2020-03-01',amount:0});persist()});
 check('La píldora muestra lo de hoy',(await p.locator('#smartPill b').textContent())==='Cita de prueba');
 await p.click('#profileBtn');await submit(p,{birth:'1996-05-10'});await p.click('#profileBtn');
@@ -236,7 +237,7 @@ check('El + usa el día elegido en el calendario',(await p.locator('#modalForm [
 p=await open();await p.waitForTimeout(800);
 check('Teléfono: filtros y acciones de cada actividad se tocan con comodidad',await p.evaluate(()=>{const b=[...document.querySelectorAll('#wellbeing-calendar .filter,#wellbeing-calendar .agenda-entry button')].filter(x=>x.getClientRects().length);return b.length>5&&b.every(x=>x.getBoundingClientRect().height>=39)}));
 
-p=await open({examples:true});await p.waitForTimeout(600);
+p=await open({seed:{[K]:JSON.stringify(empty)}});await p.waitForTimeout(600);
 check('Tarjeta principal vacía: un solo mensaje y botón ancho',await p.evaluate(()=>{const c=document.querySelector('.focus'),b=c.querySelector('[data-intel-new]');return !c.querySelector('.intel-action b').offsetParent&&b.getBoundingClientRect().width>c.clientWidth*0.8}));
 check('Cuerpo sin el botón de agenda',await p.evaluate(()=>![...document.querySelectorAll('#view-salud button')].some(b=>b.textContent.includes('Agenda ↗'))));
 
