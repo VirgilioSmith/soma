@@ -305,6 +305,11 @@ check('Visitas: al confirmar queda en el historial de la zona',await p.evaluate(
 for(const device of ['iPhone 13','iPhone SE']){p=await open({device});await p.waitForTimeout(500);await p.click('.soma-nav [data-view=salud]',{force:true});await p.waitForTimeout(400);await p.locator('#vxBodyAreaList .vx-body-group-title').first().click();await p.waitForTimeout(400);
 check('Cuerpo: zonas compactas en '+device,await p.evaluate(()=>{const r=[...document.querySelectorAll('#vxBodyAreaList .vx-zone-summary-row')].filter(e=>e.offsetParent);return r.length>=5&&r.every(e=>e.getBoundingClientRect().height<=80&&e.scrollWidth<=e.clientWidth+1)&&document.documentElement.scrollWidth<=innerWidth}))}
 
+for(const device of ['iPhone 13','Desktop Chrome']){p=await open({device});await p.waitForTimeout(500);
+const nav=()=>p.evaluate(()=>[...document.querySelectorAll('.soma-nav [data-view]')].map(b=>[b.getAttribute('aria-label'),b.getAttribute('aria-current'),b.hasAttribute('aria-selected')]));
+let n=await nav();await p.evaluate(()=>show('salud'));const m=await nav();
+check('Barra: botones con nombre y página actual en '+device,JSON.stringify(n)==='[["Hoy","page",false],["Cuerpo",null,false]]'&&JSON.stringify(m)==='[["Hoy",null,false],["Cuerpo","page",false]]',[n,m])}
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

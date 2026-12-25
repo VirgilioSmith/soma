@@ -48,7 +48,7 @@ small{font-size:11px}
 .nav{display:flex;align-items:center;gap:6px;overflow:auto;padding:4px 0 13px;margin-top:18px;margin-bottom:12px;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav button{border:1px solid var(--line);background:var(--surface);border-radius:100px;padding:10px 17px;min-width:max-content;font-size:12px;font-weight:650}
-.nav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.nav button[aria-current=page]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .view{display:none;animation:fade .24s ease}
 .view.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
 .panel{border:1px solid var(--line);background:var(--surface);border-radius:22px;box-shadow:var(--shadow)}
@@ -1392,7 +1392,7 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 .soma-nav{display:flex;gap:4px;margin:0 0 24px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:100px;width:max-content;max-width:100%;overflow:visible}
 .soma-nav button{display:flex;align-items:center;gap:7px;border:0;background:none;box-shadow:none;border-radius:100px;padding:9px 16px;min-height:44px;color:var(--muted)}
 .soma-nav svg,#quickAdd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.soma-nav button[aria-selected="true"]{background:var(--mint);color:var(--green)}
+.soma-nav button[aria-current=page]{background:var(--mint);color:var(--green)}
 .soma-nav #quickAdd{background:var(--coral);color:#1d0d07;width:44px;justify-content:center;padding:0}
 .hoy-head{margin-bottom:18px}.hoy-date{color:var(--muted);font-size:13px}.hoy-date::first-letter{text-transform:uppercase}.hoy-head h1{font-size:clamp(38px,7vw,60px);margin:2px 0}.hoy-thanks{color:var(--green);font-size:15px}
 .hoy-grid{display:grid;align-items:start;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
@@ -1566,7 +1566,7 @@ html{background:#F6F1EA}html:has(body.dark){background:#0B1412}
 @media(max-width:760px){
 .app>header.top #topAdd{display:none!important}
 .soma-nav{position:fixed!important;display:flex!important;flex-direction:row!important;justify-content:center;align-items:center;gap:8px;left:50%!important;right:auto!important;top:auto!important;transform:translateX(-50%)!important;bottom:max(10px,calc(env(safe-area-inset-bottom) - 14px))!important;width:min(316px,calc(100vw - 32px))!important;margin:0!important;padding:0!important;z-index:40;background:none!important;border:0!important;box-shadow:none!important}
-.soma-nav>button,.soma-nav #quickAdd,.soma-nav button[aria-selected]{background:rgba(255,255,255,.82)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 6px 20px rgba(20,45,38,.15)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.soma-nav>button,.soma-nav #quickAdd,.soma-nav button[data-view]{background:rgba(255,255,255,.82)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 6px 20px rgba(20,45,38,.15)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
 .soma-nav button[data-view]{flex:none;width:46px!important;height:46px;min-height:46px!important;justify-content:center;padding:0!important;border-radius:50%;color:var(--green)!important}
 .soma-nav button[data-view] span{display:none}.soma-nav button[data-view] svg{width:21px;height:21px}
 body[data-active-view=hoy] .soma-nav [data-view=hoy],body:not([data-active-view=hoy]) .soma-nav [data-view=salud]{display:none!important}
@@ -1693,12 +1693,16 @@ body{padding-bottom:86px!important}
 #view-salud #vxBodyAreaList .vx-zone-sub b{color:var(--vencido,#b4472c)}
 body.dark #view-salud #vxBodyAreaList .vx-zone-sub b{color:#ff9d80}
 }
+/* Contraste mínimo de lectura */
+.day.outside,#wellbeing-calendar .day.outside{opacity:1!important;color:var(--muted)!important;font-weight:400}
+.day.outside .n{font-weight:400}.day.outside .dots{opacity:.6}
+body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),body:not(.dark) #wellbeing-calendar .day.outside{color:#535f59!important}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="86 21" transform="rotate(-58 20 20)"/><circle cx="20" cy="20" r="7" fill="var(--coral)"/></svg><span>soma</span></div><div class="actions"><button class="btn icon" id="profileBtn" aria-label="Mi perfil" title="Mis datos"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4.500-6 8-6s7 1.500 8 6"/></svg></button><button class="btn icon" id="themeBtn" aria-label="Cambiar tema" title="Modo claro / oscuro">☾</button><button class="btn primary" id="topAdd">＋ Registrar</button></div></header>
-<nav aria-label="Secciones" class="nav soma-nav"><button type="button" data-view="hoy" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button type="button" data-view="salud" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="smartPill"><i aria-hidden="true"><svg viewBox="0 0 24 24"></svg></i><span><b></b><small></small></span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button></nav>
+<nav aria-label="Secciones" class="nav soma-nav"><button aria-label="Hoy" type="button" data-view="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button aria-label="Cuerpo" type="button" data-view="salud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="smartPill"><i aria-hidden="true"><svg viewBox="0 0 24 24"></svg></i><span><b></b><small></small></span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button></nav>
 <main>
 <section class="view active" id="view-hoy" aria-label="Hoy">
  <header class="hoy-head"><p class="hoy-date" id="hoyDate"></p><h1 id="hoyHello"></h1><p class="hoy-thanks">Gracias a Dios por la vida. Vamos a cuidarla.</p></header>
@@ -1859,7 +1863,7 @@ const planned=()=>state.events.filter(e=>e.status!=='done'&&e.status!=='cancelle
 const planGoal=()=>state.categories.reduce((s,c)=>s+Number(c.goal||0),0);
 const cssCat=c=>`--cat:${c.color};--catbg:${c.tint}`;
 const getIconBlock=c=>`<span class="event-symbol" style="${cssCat(c)}">${icon(c.id)}</span>`;
-function show(view){if(!$('view-'+view))return;currentView=view;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(btn=>{if(btn.closest('nav'))btn.setAttribute('aria-selected',String(btn.dataset.view===view))});render();window.scrollTo({top:0,behavior:'smooth'})}
+function show(view){if(!$('view-'+view))return;currentView=view;document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(btn=>{if(btn.closest('nav')){if(btn.dataset.view===view)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')}});render();window.scrollTo({top:0,behavior:'smooth'})}
 function toast(message){const n=$('toast');n.textContent=message;n.hidden=false;clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>n.hidden=true,2800)}
 function render(){renderHome();renderAgenda();renderPriorities();renderHealth();renderGoals()}
 function renderHome(){}
@@ -1978,7 +1982,7 @@ render();
 
 // Tres espacios principales: las páginas previas de Bienestar siguen disponibles.
 function vxWorkspaceFor(view){return view==='metas'?'metas':'bienestar'}
-function vxSyncWorkspace(view){document.body.dataset.activeView=view;document.querySelectorAll('.soma-nav [data-view=inicio]').forEach(b=>b.setAttribute('aria-selected',String(view==='inicio'||view==='generosidad')))}
+function vxSyncWorkspace(view){document.body.dataset.activeView=view;document.querySelectorAll('.soma-nav [data-view=inicio]').forEach(b=>view==='inicio'||view==='generosidad'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 const vxOldShow=show;
 show=function(view){vxOldShow(view);vxSyncWorkspace(view)};
 // Vista resumen del cuerpo: información longitudinal y organizada, no diagnósticos.
