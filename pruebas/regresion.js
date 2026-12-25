@@ -65,7 +65,7 @@ await p.evaluate(()=>invest(null,'live'));await submit(p,{name:'ZZZ',amount:'125
 check('H06 la inversión aparece en la lista del mes',await p.locator('.move-row',{hasText:'ZZZ'}).count()===1);
 await p.locator('.move-row',{hasText:'ZZZ'}).locator('button').click();await submit(p,{amount:'900'});
 check('H06 se puede corregir el monto',await p.evaluate(()=>state.movements.find(m=>m.name==='ZZZ').amount===900));
-check('Totales: el mes suma lo anotado',await p.evaluate(()=>{const m=thisMonth(),sum=state.movements.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0);return spent(null,m)===sum&&document.getElementById('healthIntel').textContent.includes(money(sum))}));
+check('Totales: el mes suma lo anotado',await p.evaluate(()=>{const m=thisMonth(),sum=state.movements.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.amount,0);return spent(null,m)===sum}));
 await p.evaluate(()=>{invest(state.movements.find(m=>m.checkId).id)});await submit(p,{amount:'450'});
 check('El chequeo y su inversión se mantienen iguales',await p.evaluate(()=>state.checkups.at(-1).amount===450));
 
@@ -103,8 +103,8 @@ p=await open({examples:true});
 check('Una instalación nueva empieza sin ejemplos',await p.evaluate(()=>state.movements.length+state.events.length+state.goals.length+state.checkups.length+v7.give.length+state.tech+state.saving===0));
 check('Sin textos de ejemplo ni menú de datos',await p.evaluate(()=>!document.body.innerText.includes('Datos de ejemplo')&&!document.body.innerText.includes('Se guarda en este navegador')&&!document.getElementById('dataBtn')));
 check('Píldora sin nada agendado',(await p.locator('#smartPill b').textContent())==='Nada agendado');
-check('Vacío: sin tarjeta de cita repetida ni filtros',await p.locator('.intel-card').count()===1&&!await p.locator('#agendaFilters').isVisible()&&(await p.locator('#agendaEvents').innerText()).includes('Sin actividades este mes.'));
-await p.click('#smartPill');await p.waitForTimeout(300);check('La píldora vacía abre una cita nueva',await p.locator('#modalTitle').isVisible());await p.click('#modalClose');await p.waitForTimeout(200);
+check('Vacío: sin tarjeta de cita repetida ni filtros',await p.locator('.intel-card').count()===0&&!await p.locator('#agendaFilters').isVisible()&&(await p.locator('#agendaEvents').innerText()).includes('Sin actividades este mes.'));
+await p.click('#smartPill');await p.waitForTimeout(400);check('La píldora vacía lleva al cuerpo',await p.evaluate(()=>currentView==='salud'&&healthTab==='resumen'));await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
 await p.reload();await p.waitForTimeout(600);check('Los ejemplos no vuelven',await p.evaluate(()=>state.events.length+state.goals.length===0));
 p=await open({examples:true,seed:{[K]:JSON.stringify({...empty,movements:[{id:101,cat:'health',name:'MIO',amount:5,date:'2026-12-01'},{id:7,cat:'live',name:'OTRO',amount:9,date:'2026-12-02'}],events:[{id:1,name:'Chequeo de la vista',cat:'health',date:'2026-11-20',time:'09:30',amount:1800,frequency:'Según indicación',status:'planned',remind:3,place:'Consulta oftalmológica',kind:'Vista',note:'Preguntar por revisión de la visión.'}],tech:500,saving:25000})}});
 check('Se conserva lo tuyo y lo que cambiaste',await p.evaluate(()=>state.movements.length===2&&state.tech===500&&state.saving===25000&&state.events.length===0));
@@ -166,9 +166,11 @@ check('Los nombres de metas en Hoy se leen completos',await p.evaluate(()=>[...d
 
 p=await open();await p.evaluate(()=>{state.events=[{id:1,cat:'health',name:'vieja',date:'2020-01-05',status:'planned',time:'',amount:0}];show('inicio');calMonth='2020-01';renderAgenda()});
 check('Agenda marca lo atrasado',await p.evaluate(()=>document.querySelector('#agendaEvents .late')?.textContent==='Atrasada'));
-p=await open();await p.evaluate(()=>{show('salud');switchHealthTab('mapa')});await p.waitForTimeout(500);await p.click('#bodyQuickZones [data-body-zone=knees]');await p.waitForTimeout(1200);
-check('Cuerpo: al tocar una zona se ve su ficha',await p.evaluate(()=>{const r=document.querySelector('.body-inspector').getBoundingClientRect();return r.top>=-5&&r.top<innerHeight*0.4&&document.getElementById('bodyZoneTitle').textContent==='Rodillas'}));
-await p.click('#backMap');await p.waitForTimeout(1200);check('Cuerpo: se vuelve al mapa',await p.evaluate(()=>document.querySelector('.body-stage').getBoundingClientRect().top>-20));
+p=await open();await p.evaluate(()=>show('salud'));await p.waitForTimeout(500);
+check('Cuerpo: solo el resumen, sin figura ni pestañas',!await p.locator('.health-tabs').isVisible()&&!await p.locator('#health-panel-mapa .body-stage').isVisible()&&await p.locator('#vxBodyAreaList').isVisible());
+await p.locator('#vxBodyAreaList .vx-body-group-title').first().click();await p.locator('#vxBodyAreaList [data-vx-open-zone]').first().click();await p.waitForTimeout(600);
+check('Cuerpo: al tocar una zona se ve su ficha',await p.locator('#bodyZoneTitle').isVisible()&&!await p.locator('#vxBodyAreaList').isVisible());
+await p.click('#backMap');await p.waitForTimeout(500);check('Cuerpo: se vuelve al resumen',await p.locator('#vxBodyAreaList').isVisible());
 
 p=await open();await p.waitForTimeout(300);
 check('Agenda: filtros en una sola fila',await p.evaluate(()=>new Set([...document.querySelectorAll('#agendaFilters .filter')].map(f=>Math.round(f.offsetTop))).size===1));
@@ -176,8 +178,6 @@ check('Agenda: la página no se ensancha',await p.evaluate(()=>document.document
 
 p=await open();const orphan=[];for(const f of ['invest()','eventModal()','goalModal()','registerCheck()','editPlan()','completeEvent(1)']){await p.evaluate(x=>{closeDialog();eval(x)},f);await p.waitForTimeout(150);orphan.push(...await p.evaluate(x=>[...document.querySelectorAll('#modalForm input,#modalForm select,#modalForm textarea')].filter(e=>!e.labels.length).map(e=>x+' '+e.name),f))}
 check('Formularios: cada campo tiene su nombre',!orphan.length,orphan);
-await p.evaluate(()=>{closeDialog();show('salud');switchHealthTab('mapa')});await p.waitForTimeout(400);
-check('Cuerpo: Frente y Espalda se pueden tocar bien',await p.evaluate(()=>['bodyFront','bodyBack'].every(i=>document.getElementById(i).offsetHeight>=44)));
 
 // Señal débil
 p=await open();await p.evaluate(()=>navigator.serviceWorker.ready);await p.reload();await p.waitForTimeout(800);
@@ -199,11 +199,11 @@ check('Editar el plan conserva las cifras guardadas',await p.evaluate(k=>state.t
 p=await open();await p.waitForTimeout(300);
 check('Vida ya no está en el menú',await p.locator('.soma-nav [data-view=inicio]').count()===0);
 check('Calendario y actividades están en Hoy',await p.locator('#view-hoy #calendarDays').isVisible()&&await p.locator('#view-hoy #agendaEvents').isVisible());
-await p.click('.intel-card[data-view=inicio]');await p.waitForTimeout(400);
-check('Desde «Invertido este mes» se abren las prioridades',await p.locator('#planList').isVisible()&&await p.evaluate(()=>currentView==='inicio'));
+await p.click('#profileBtn');await p.click('#mePlan');await p.waitForTimeout(400);
+check('Desde el perfil se abren las prioridades',await p.locator('#planList').isVisible()&&await p.evaluate(()=>currentView==='inicio'));
 await p.click('#view-inicio .gallery-back');await p.waitForTimeout(400);check('Y se vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
-await p.evaluate(()=>{state.events.push({id:61,cat:'health',name:'Futura',date:'2030-05-01',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(200);await p.click('.intel-card[data-vx-calendar-jump]');await p.waitForTimeout(1200);
-check('«Próxima cita» baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
+await p.evaluate(()=>{state.events.push({id:61,cat:'health',name:'Futura',date:'2030-05-01',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(200);await p.click('#smartPill');await p.waitForTimeout(1500);
+check('La píldora baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
 
 p=await open();await p.waitForTimeout(500);
 check('Teléfono: el calendario va antes que las actividades',await p.evaluate(()=>document.querySelector('#wellbeing-calendar .calendar-panel').getBoundingClientRect().top<document.querySelector('#wellbeing-calendar .agenda-list-panel').getBoundingClientRect().top));

@@ -1597,6 +1597,15 @@ body{padding-bottom:86px!important}
 #view-hoy #wellbeing-calendar .agenda-entry button{min-height:40px!important;padding-inline:14px;font-size:12px}
 .me-row button{min-width:44px;min-height:44px}
 }
+/* Cuerpo: solo el resumen por área y, al tocar una zona, su ficha */
+.health-tabs,#health-panel-mapa .body-stage,#vxViewBody{display:none!important}
+#health-panel-mapa>*,#health-panel-mapa .sidebar{grid-template-columns:minmax(0,1fr)!important;grid-column:1/-1}
+#backMap{display:inline-flex!important}
+#health-panel-mapa .body-inspector{scroll-margin-top:12px}
+/* Hoy más limpio */
+#view-hoy .hoy-grid{grid-template-areas:"focus"!important;grid-template-columns:minmax(0,1fr)!important}
+#view-hoy .hoy-grid>[hidden]{display:none!important}
+#mePlan{width:100%;margin-top:14px}
 </style>
 </head>
 <body>
@@ -1637,7 +1646,7 @@ body{padding-bottom:86px!important}
 <div class="health-panel" id="health-panel-mapa" role="tabpanel">
 <div class="body-workspace"><article class="panel body-stage"><div class="body-head"><div><h3>Explora tu cuerpo</h3><p>Toca una zona.</p></div><div class="body-toggle"><button id="bodyFront" aria-pressed="true">Frente</button><button id="bodyBack" aria-pressed="false">Espalda</button></div></div>
 <div class="body-stage-inner"><div class="body-svg-wrap" id="bodySvgContainer" aria-label="Mapa corporal interactivo"></div><div class="body-legend"><span><i></i> Sin registro</span><span class="checked"><i></i> Registrado</span><span class="active"><i></i> Seleccionado</span></div></div><div class="body-quick" id="bodyQuickZones"></div><p class="fine" style="margin-top:13px">Este esquema es para organizarte, no es una evaluación médica.</p></article>
-<div class="sidebar" style="display:block"><article class="panel body-inspector"><button type="button" class="btn textbtn sm back-map" id="backMap">↑ Volver al mapa</button><div class="body-inspector-header"><div><span class="eyebrow">Ficha de cuidado</span><h3 id="bodyZoneTitle">Ojos y visión</h3></div><span class="body-icon" id="bodyZoneIcon">👁️</span></div><p class="body-lead" id="bodyZoneDescription"></p><div class="body-kpis"><div class="body-kpi"><small>Último chequeo registrado</small><b id="bodyLastCheck">Sin registro</b></div><div class="body-kpi"><small>Próxima actividad agendada</small><b id="bodyNextCheck">Por definir</b></div></div><div class="eyebrow">Para conversar con tu profesional</div><div class="body-tasks" id="bodyZoneSuggestions"></div><div class="body-action-row"><button class="btn primary" id="bodyRegister">＋ Registrar chequeo</button><button class="btn soft" id="bodySchedule">＋ Agendar visita</button></div><div class="body-history-list" id="bodyCheckHistory"></div><p class="fine" style="margin-top:11px">Se guarda sin cifrar: evita datos médicos sensibles.</p></article></div></div></div>
+<div class="sidebar" style="display:block"><article class="panel body-inspector"><button type="button" class="btn textbtn sm back-map" id="backMap">‹ Resumen</button><div class="body-inspector-header"><div><span class="eyebrow">Ficha de cuidado</span><h3 id="bodyZoneTitle">Ojos y visión</h3></div><span class="body-icon" id="bodyZoneIcon">👁️</span></div><p class="body-lead" id="bodyZoneDescription"></p><div class="body-kpis"><div class="body-kpi"><small>Último chequeo registrado</small><b id="bodyLastCheck">Sin registro</b></div><div class="body-kpi"><small>Próxima actividad agendada</small><b id="bodyNextCheck">Por definir</b></div></div><div class="eyebrow">Para conversar con tu profesional</div><div class="body-tasks" id="bodyZoneSuggestions"></div><div class="body-action-row"><button class="btn primary" id="bodyRegister">＋ Registrar chequeo</button><button class="btn soft" id="bodySchedule">＋ Agendar visita</button></div><div class="body-history-list" id="bodyCheckHistory"></div><p class="fine" style="margin-top:11px">Se guarda sin cifrar: evita datos médicos sensibles.</p></article></div></div></div>
 </section>
 <!-- NUEVA VISTA: METAS -->
 <section class="view" id="view-metas" aria-label="La vida que quiero">
@@ -2088,9 +2097,7 @@ function renderHoy(){const el=document.getElementById('healthIntel');if(!el)retu
  const more=document.getElementById('hoyMore');more.hidden=actions.length<2;more.setAttribute('aria-expanded',String(hoyOpen));more.textContent=hoyOpen?'Ver menos':`Ver ${actions.length-1} más`;
  const C=2*Math.PI*34;document.getElementById('hoyRing').innerHTML=`<svg viewBox="0 0 80 80" role="img" aria-label="${done} de ${ZONES.length} áreas con registro"><circle cx="40" cy="40" r="34" class="ring-bg"/><circle cx="40" cy="40" r="34" class="ring-fg" stroke-dasharray="${C*done/ZONES.length} ${C}" transform="rotate(-90 40 40)"/></svg><span><b>${done}</b><small>de ${ZONES.length}<br><i>áreas</i></small></span>`;
  const month=today.slice(0,7);
- const card=(label,value,foot,view)=>`<button type="button" class="intel-card" ${view==='agenda'?'data-vx-calendar-jump="all"':`data-view="${view}"`}><small>${label}</small><strong>${esc(value)}</strong><span>${esc(foot)}</span></button>`;
- el.innerHTML=(next?card('Próxima cita',shortDate(next.date).replace(/ de \d{4}$/,''),next.name,'agenda'):'')
-  +card('Invertido este mes',money(spent(null,month)),`Plan ${money(planGoal())} · ver ›`,'inicio');
+ el.innerHTML='';el.hidden=true;
  document.getElementById('hoyGoals').innerHTML=visionThemes.filter(t=>visionImportant.has(t.key)).map(t=>`<button type="button" class="hoy-goal" data-view="metas">${visionIllustration(t).replaceAll('vision-gradient-','hoy-gradient-')}<span>${esc(t.label)}</span></button>`).join('');
 
 }
@@ -2253,7 +2260,7 @@ render();
 <script>
 /* Teléfono: al tocar una zona del cuerpo se muestra su ficha. */
 document.addEventListener('click',e=>{if(!matchMedia('(max-width:760px)').matches)return;
- if(e.target.closest('#backMap')){document.querySelector('.body-stage').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(e.target.closest('#backMap')){switchHealthTab('resumen');scrollTo({top:0,behavior:'instant'});return}
  if(e.target.closest('#health-panel-mapa [data-body-zone],[data-vx-open-zone]'))setTimeout(()=>document.querySelector('.body-inspector').scrollIntoView({behavior:'smooth',block:'start'}),80)},true);
 </script>
 <script>
@@ -2287,8 +2294,9 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
   openDialog('Mi perfil',`<div class="field"><label for="meBirth">Fecha de nacimiento</label><input id="meBirth" name="birth" type="date" max="${localToday()}" value="${b}"></div>
   <div class="me-grid">${box('Edad',b?ageAt(localToday())+' años':'—',b?'calculada hoy':'pon tu fecha')}${box('Chequeos',list.length,`${(years[year]||[]).length} este año`)}${box('Último',last?since(last.date):'—',last?zone(last.zone):'sin registros')}${box('En salud',money(spent('health')),'en total')}</div>
   ${list.length?'<h4 class="me-title">Por año</h4>'+Object.keys(years).sort().reverse().map(y=>`<div class="me-year"><b>${y}</b><span>${years[y].length} ${years[y].length===1?'chequeo':'chequeos'}</span></div>${years[y].map(c=>`<div class="me-row"><span>${esc(c.name)}<small>${shortDate(c.date)}${ageAt(c.date)!==null?` · a los ${ageAt(c.date)}`:''}</small></span><button type="button" class="btn textbtn sm" data-me-zone="${esc(c.zone)}">Ver</button></div>`).join('')}`).join(''):''}
-  <div class="modal-actions"><button type="submit" class="btn primary">Guardar</button></div>`,data=>{const v=String(data.get('birth')||'');try{v&&validDate(v)&&v<=localToday()?localStorage.setItem(BIRTH,v):localStorage.removeItem(BIRTH)}catch{toast('No se pudo guardar')}})}
+  <button type="button" class="btn" id="mePlan">Mis prioridades y montos ›</button><div class="modal-actions"><button type="submit" class="btn primary">Guardar</button></div>`,data=>{const v=String(data.get('birth')||'');try{v&&validDate(v)&&v<=localToday()?localStorage.setItem(BIRTH,v):localStorage.removeItem(BIRTH)}catch{toast('No se pudo guardar')}})}
  document.getElementById('profileBtn').onclick=profile;
+ document.addEventListener('click',e=>{if(!e.target.closest('#mePlan'))return;closeDialog();show('inicio')});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-me-zone]');if(!b)return;closeDialog();show('salud');switchHealthTab('mapa');zoneSelect(b.dataset.meZone)});
 
  /* Lo más importante de hoy, en una línea. */
@@ -2297,13 +2305,13 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
  function paintPill(){const el=document.getElementById('smartPill');if(!el)return;const today=localToday(),open=planned().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const late=open.filter(e=>e.date<today&&e.cat==='health'),now=open.filter(e=>e.date===today),next=open.find(e=>e.date>today);
   let tone='ok',title='Todo al día',note='Tu agenda de salud';pillGo='';
-  if(!open.length){title='Nada agendado';note='Toca para agendar';pillGo='new'}
+  if(!open.length){title='Nada agendado';note='Toca para ver tu cuerpo';pillGo='body'}
   if(now.length){tone='now';title=now[0].name;note=`Hoy${now[0].time?' · '+now[0].time:''}${now.length>1?` · y ${now.length-1} más`:''}`;pillGo='agenda'}
   else if(late.length){tone='late';title=`${late.length} ${late.length===1?'vencido':'vencidos'}`;note='Tu agenda de salud';pillGo='agenda'}
   else if(next){const d=Math.round((toDate(next.date)-toDate(today))/864e5);tone='next';title=next.name;note=d===1?'Mañana':`En ${d} días`;pillGo='agenda'}
   el.dataset.tone=tone;el.querySelector('svg').innerHTML=PILL[tone];el.querySelector('b').textContent=title;el.querySelector('small').textContent=note}
- document.getElementById('smartPill').onclick=()=>{if(currentView!=='hoy')show('hoy');
-  setTimeout(()=>{if(pillGo==='new')eventModal(null,{cat:'health'});else if(pillGo)document.querySelector('[data-vx-calendar-jump]')?.click();else scrollTo({top:0,behavior:'smooth'})},currentView==='hoy'?0:80)};
+ document.getElementById('smartPill').onclick=()=>{if(pillGo==='body'){show('salud');switchHealthTab('resumen');scrollTo({top:0,behavior:'instant'});return}if(currentView!=='hoy')show('hoy');
+  setTimeout(()=>{if(pillGo)document.querySelector('[data-vx-calendar-jump]')?.click();else scrollTo({top:0,behavior:'smooth'})},currentView==='hoy'?0:80)};
  const rows=()=>{if(!birth())return;document.querySelectorAll('#view-salud .body-history-row').forEach(r=>{const id=Number(r.querySelector('[data-check-delete]')?.dataset.checkDelete),c=state.checkups.find(x=>x.id===id),t=r.querySelector('small');if(c&&t&&ageAt(c.date)!==null&&!t.dataset.age){t.dataset.age='1';t.append(` · a los ${ageAt(c.date)}`)}})};
  new MutationObserver(rows).observe(document.getElementById('view-salud'),{childList:true,subtree:true});
  const emptyMonth=()=>{const none=!state.events.some(e=>e.date.startsWith(calMonth)),box=document.getElementById('wellbeing-calendar');box.classList.toggle('mes-vacio',none);const msg=document.querySelector('#agendaEvents .empty, #agendaEvents [class*=empty]');if(none&&msg){const t=[...msg.childNodes].filter(n=>n.nodeType===3||n.tagName==='BR'||n.tagName==='P');t.forEach(n=>n.remove());msg.append('Sin actividades este mes.')}};
@@ -2333,6 +2341,12 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
   if(Math.abs(y-last)>8)last=y},{passive:true});
  const shown=show;show=function(view){shown(view);away(false)};
  bar.addEventListener('focusin',()=>away(false));
+})();
+</script>
+<script>
+(function(){
+ const shown=show;show=function(view){const from=currentView;shown(view);if(view==='salud'&&from!=='salud')switchHealthTab('resumen')};
+ const tab=switchHealthTab;switchHealthTab=function(name){tab(name);if(name==='mapa')setTimeout(()=>{const n=document.querySelector('#health-panel-mapa .body-inspector');if(n&&currentView==='salud')n.scrollIntoView({behavior:'instant',block:'start'})},60)};
 })();
 </script>
 </body>
