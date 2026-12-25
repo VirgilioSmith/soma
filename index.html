@@ -1724,6 +1724,10 @@ body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),bod
 #view-hoy .focus-top .vital{display:none}
 .ficha-hero{padding:18px}.ficha-hero .body-kpi{padding:10px!important}.ficha-hero .body-kpi b,.ficha-hero .body-kpi strong{font-size:12.5px!important;white-space:nowrap}
 }
+/* Actividad completa: dos columnas cortas */
+#modalForm .formgrid.activity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+#modalForm .formgrid.activity>.field{min-width:0;margin:0}#modalForm .formgrid.activity :is(input,select,textarea){width:100%;min-width:0}
+#modalForm .formgrid.activity>.field:is(.full,.visit-date,:has([name=name]),:has([name=place]),:has([name=note])){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -2243,7 +2247,7 @@ groupsMedia.addEventListener('change',setupGroups);setupGroups();
 </script>
 <script>
 /* Al crear algo nuevo se piden primero los datos esenciales. */
-const OPTIONAL={'Nueva actividad de bienestar':['kind','time','amount','frequency','remind','status','place','note'],'Registrar una inversión':['mood','note'],'Crear meta con intención':['impact','tradeoff','target','saved','horizon']};
+const OPTIONAL={'Crear meta con intención':['impact','tradeoff','target','saved','horizon']};
 const fullDialog=openDialog;
 openDialog=function(title,content,onSave){fullDialog(title,content,onSave);const names=OPTIONAL[title],grid=document.querySelector('#modalForm .formgrid');if(!names||!grid)return;
  const box=document.createElement('details');box.className='more-fields';box.innerHTML='<summary>Más detalles (opcional)</summary><div class="formgrid"></div>';
@@ -2410,9 +2414,8 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
   openDialog('Mi perfil',`<div class="field"><label for="meBirth">Fecha de nacimiento</label><input id="meBirth" name="birth" type="date" max="${localToday()}" value="${b}"></div>
   <div class="me-grid">${box('Edad',b?ageAt(localToday())+' años':'—',b?'calculada hoy':'pon tu fecha')}${box('Chequeos',list.length,`${(years[year]||[]).length} este año`)}${box('Último',last?since(last.date):'—',last?zone(last.zone):'sin registros')}${box('En salud',money(spent('health')),'en total')}</div>
   ${list.length?'<h4 class="me-title">Por año</h4>'+Object.keys(years).sort().reverse().map(y=>`<div class="me-year"><b>${y}</b><span>${years[y].length} ${years[y].length===1?'chequeo':'chequeos'}</span></div>${years[y].map(c=>`<div class="me-row"><span>${esc(c.name)}<small>${shortDate(c.date)}${ageAt(c.date)!==null?` · a los ${ageAt(c.date)}`:''}</small></span><button type="button" class="btn textbtn sm" data-me-zone="${esc(c.zone)}">Ver</button></div>`).join('')}`).join(''):''}
-  <button type="button" class="btn" id="mePlan">Mis prioridades y montos ›</button><div class="modal-actions"><button type="submit" class="btn primary">Guardar</button></div>`,data=>{const v=String(data.get('birth')||'');try{v&&validDate(v)&&v<=localToday()?localStorage.setItem(BIRTH,v):localStorage.removeItem(BIRTH)}catch{toast('No se pudo guardar')}})}
+  <div class="modal-actions"><button type="submit" class="btn primary">Guardar</button></div>`,data=>{const v=String(data.get('birth')||'');try{v&&validDate(v)&&v<=localToday()?localStorage.setItem(BIRTH,v):localStorage.removeItem(BIRTH)}catch{toast('No se pudo guardar')}})}
  document.getElementById('profileBtn').onclick=profile;
- document.addEventListener('click',e=>{if(!e.target.closest('#mePlan'))return;closeDialog();show('inicio')});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-me-zone]');if(!b)return;closeDialog();show('salud');switchHealthTab('mapa');zoneSelect(b.dataset.meZone)});
 
  /* Lo más importante de hoy, en una línea. */
@@ -2511,7 +2514,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
 })();
 </script>
 <script>
-/* Agendar y confirmar un chequeo: menos campos a la vista. Nada se quita, lo opcional queda en «Más detalles». */
+/* Agendar y confirmar un chequeo, con todos los campos a la vista. */
 (function(){
  const form=()=>document.getElementById('modalForm'),title=t=>document.getElementById('modalTitle').textContent=t;
  const inDays=(n,m)=>m?addMonths(localToday(),m):plusDays(localToday(),n);
@@ -2526,8 +2529,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
  const baseDone=completeEvent;completeEvent=function(id){const e=state.events.find(x=>x.id===id);baseDone(id);
   if(!e||e.cat!=='health'||e.status==='done'||e.status==='cancelled'||!(e.zone||e.kind==='Vista'||e.kind==='Dental'))return;
   const f=form(),note=f.elements.note?.closest('.field'),mood=f.elements.mood?.closest('.field');if(!note||!mood)return;
-  title('Confirmar chequeo');const b=f.querySelector('.dialog-buttons [type=submit]');if(b)b.textContent='Confirmar chequeo';
-  const d=document.createElement('details');d.className='field full more-done';d.innerHTML='<summary>Más detalles (opcional)</summary>';d.open=!!e.note;note.before(d);d.append(note,mood)};
+  title('Confirmar chequeo');const b=f.querySelector('.dialog-buttons [type=submit]');if(b)b.textContent='Confirmar chequeo';};
 })();
 </script>
 <script>
@@ -2540,6 +2542,19 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
  form.addEventListener('click',e=>{if(e.target.closest('[data-when],[data-visit]'))dirty=true});
  addEventListener('click',e=>{if(e.target===modal&&dirty){e.stopPropagation();e.preventDefault();toast('Toca × para salir sin guardar')}},true);
  addEventListener('touchstart',e=>{if(dirty&&modal.contains(e.target))e.stopPropagation()},{capture:true,passive:true});
+})();
+</script>
+<script>
+/* La actividad entera en un solo formulario; el dinero se pregunta según si ya pasó o no. */
+(function(){
+ const form=()=>document.getElementById('modalForm');
+ const money=()=>{const f=form(),a=f.elements.amount,st=f.elements.status;if(!a||!st)return;a.closest('.field').querySelector('label').textContent=st.value==='done'?'¿Cuánto gastaste? RD$':'¿Cuánto vas a gastar? RD$'};
+ const base=eventModal;eventModal=function(id=null,defaults={}){base(id,defaults);const f=form(),grid=f.querySelector('.formgrid');if(!grid||!f.elements.status)return;
+  grid.classList.add('activity');
+  for(const n of ['name','date','time','amount','kind','cat','status','frequency','remind','place','note']){const x=f.elements[n]?.closest('.field');if(x)grid.append(x)}
+  money()};
+ form().addEventListener('change',e=>{if(e.target.name==='status')money()});
+ const done=completeEvent;completeEvent=function(id){done(id);const a=form().elements.amount;if(a&&form().elements.date&&form().elements.mood)a.closest('.field').querySelector('label').textContent='¿Cuánto gastaste? RD$'};
 })();
 </script>
 </body>

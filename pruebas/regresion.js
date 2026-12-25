@@ -200,9 +200,9 @@ check('Editar el plan conserva las cifras guardadas',await p.evaluate(k=>state.t
 p=await open();await p.waitForTimeout(300);
 check('Vida ya no está en el menú',await p.locator('.soma-nav [data-view=inicio]').count()===0);
 check('Calendario y actividades están en Hoy',await p.locator('#view-hoy #calendarDays').isVisible()&&await p.locator('#view-hoy #agendaEvents').isVisible());
-await p.click('#profileBtn');await p.click('#mePlan');await p.waitForTimeout(400);
-check('Desde el perfil se abren las prioridades',await p.locator('#planList').isVisible()&&await p.evaluate(()=>currentView==='inicio'));
-await p.click('#view-inicio .gallery-back');await p.waitForTimeout(400);check('Y se vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
+await p.click('#profileBtn');await p.waitForTimeout(400);
+check('El perfil ya no ofrece prioridades y montos',await p.evaluate(()=>!document.getElementById('mePlan')&&!document.getElementById('modalForm').textContent.includes('prioridades y montos')));
+await p.click('#modalClose');await p.waitForTimeout(400);
 await p.evaluate(()=>{state.events.push({id:61,cat:'health',name:'Futura',date:'2030-05-01',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(200);await p.evaluate(()=>{state.events=state.events.filter(e=>e.id===61);persist()});await p.waitForTimeout(200);await p.click('#smartPill');await p.waitForTimeout(1500);
 check('La píldora baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
 
@@ -298,7 +298,7 @@ check('Visitas: el formulario es de chequeo y «En 1 mes» pone la fecha',await 
 const nEv=await p.evaluate(()=>state.events.length);await submit(p,{});await p.waitForTimeout(500);
 check('Visitas: se guarda en salud y en la zona',await p.evaluate(n=>{const e=state.events.at(-1);return state.events.length===n+1&&e.cat==='health'&&e.zone==='eyes'&&e.date===addMonths(localToday(),1)},nEv));
 const eid=await p.evaluate(()=>state.events.at(-1).id);await p.evaluate(id=>completeEvent(id),eid);await p.waitForTimeout(400);
-check('Visitas: confirmar un chequeo deja lo opcional plegado',await p.evaluate(()=>{const d=document.querySelector('#modalForm .more-done');return document.getElementById('modalTitle').textContent==='Confirmar chequeo'&&!!d&&!d.open&&d.querySelectorAll('textarea,select').length===2}));
+check('Visitas: confirmar un chequeo enseña todo',await p.evaluate(()=>{const f=document.getElementById('modalForm');return document.getElementById('modalTitle').textContent==='Confirmar chequeo'&&!f.querySelector('details')&&!!f.elements.note.offsetParent&&!!f.elements.mood.offsetParent&&f.textContent.includes('¿Cuánto gastaste?')}));
 await submit(p,{});await p.waitForTimeout(500);
 check('Visitas: al confirmar queda en el historial de la zona',await p.evaluate(id=>state.checkups.some(c=>c.eventId===id&&c.zone==='eyes'),eid));
 
@@ -328,6 +328,10 @@ check('Formulario sin tocar: un toque fuera lo cierra',!(await abierto()));
 await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(400);await p.fill('#modalForm [name=name]','Algo escrito');await tapOut();await p.waitForTimeout(500);
 check('Formulario con texto: un toque fuera no lo borra',await abierto()&&await p.inputValue('#modalForm [name=name]')==='Algo escrito');
 await p.click('#modalClose');await p.waitForTimeout(500);check('Y con × se cierra',!(await abierto()));
+
+for(const device of ['iPhone 13','iPhone SE','Desktop Chrome']){p=await open({device});await p.waitForTimeout(600);await p.evaluate(()=>eventModal());await p.waitForTimeout(400);
+check('Actividad: todos los campos a la vista en '+device,await p.evaluate(()=>{const f=document.getElementById('modalForm'),d=document.querySelector('#modal .dialog');return !f.querySelector('details')&&['name','date','time','amount','kind','cat','status','frequency','remind','place','note'].every(n=>f.elements[n].offsetParent)&&d.scrollWidth<=d.clientWidth+1&&f.textContent.includes('¿Cuánto vas a gastar?')}));
+await p.selectOption('#modalForm [name=status]','done');check('Actividad: si ya pasó pregunta cuánto gastaste, en '+device,await p.evaluate(()=>document.getElementById('modalForm').textContent.includes('¿Cuánto gastaste?')))}
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
