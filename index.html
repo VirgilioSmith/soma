@@ -2292,7 +2292,7 @@ render();
 <script>
 /* Teléfono: al tocar una zona del cuerpo se muestra su ficha. */
 document.addEventListener('click',e=>{if(!matchMedia('(max-width:760px)').matches)return;
- if(e.target.closest('#backMap')){switchHealthTab('resumen');scrollTo({top:0,behavior:'instant'});return}
+ if(e.target.closest('#backMap')){leaveFicha();return}
  if(e.target.closest('#health-panel-mapa [data-body-zone],[data-vx-open-zone]'))setTimeout(()=>document.querySelector('.body-inspector').scrollIntoView({behavior:'smooth',block:'start'}),80)},true);
 </script>
 <script>
@@ -2392,6 +2392,17 @@ document.addEventListener('click',e=>{const key=e.target.closest('[data-hoy-them
   if(state.goals.some(g=>g.visionKey===key)){card.click();return}
   card.scrollIntoView({behavior:'instant',block:'center'});card.classList.add('pick');card.focus({preventScroll:true});setTimeout(()=>card.classList.remove('pick'),2200)},160);
 });
+</script>
+<script>
+/* Al volver de una ficha (botón o gesto de atrás) sigues donde estabas en el resumen. */
+let fichaFrom=0;
+function fichaToResumen(){switchHealthTab('resumen');requestAnimationFrame(()=>scrollTo({top:fichaFrom,behavior:'instant'}))}
+function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen()}
+(function(){const tab=switchHealthTab;switchHealthTab=function(name){const opening=name==='mapa'&&healthTab!=='mapa'&&currentView==='salud';if(opening)fichaFrom=scrollY;
+  tab(name);
+  if(opening&&history.state?.view==='salud'&&!history.state.ficha&&!history.state.sheet&&document.getElementById('modal').hidden)history.pushState({view:'salud',ficha:true},'')};
+ addEventListener('popstate',()=>{if(currentView==='salud'&&healthTab==='mapa'&&history.state?.view==='salud'&&!history.state.ficha&&!history.state.sheet&&document.getElementById('modal').hidden)fichaToResumen()});
+})();
 </script>
 </body>
 </html>

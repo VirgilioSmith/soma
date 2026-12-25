@@ -256,6 +256,19 @@ p=await open();await p.waitForTimeout(500);const lastGoal=await p.evaluate(()=>[
 await p.locator('.hoy-goal').last().click();await p.waitForTimeout(700);
 check('Desde Hoy se llega a la meta tocada',await p.evaluate(k=>{const c=document.querySelector(`#visionGrid [data-vision-key="${k}"]`),r=c.getBoundingClientRect();return currentView==='metas'&&r.top>=0&&r.bottom<=innerHeight&&c.classList.contains('pick')},lastGoal),lastGoal);
 
+p=await open();await p.waitForTimeout(500);await p.click('.soma-nav [data-view=salud]');await p.waitForTimeout(500);
+const grp=p.locator('#vxBodyAreaList .vx-body-group').nth(3);await grp.locator('.vx-body-group-title').click();await p.waitForTimeout(250);
+const zn=grp.locator('[data-vx-open-zone]').last();await zn.scrollIntoViewIfNeeded();const was=await p.evaluate(()=>scrollY);
+const at=()=>p.evaluate(()=>({v:currentView,t:healthTab,y:scrollY}));
+await zn.click();await p.waitForTimeout(500);await p.click('#backMap');await p.waitForTimeout(600);let r=await at();
+check('Ficha: «‹ Resumen» te deja donde estabas',r.t==='resumen'&&was>100&&Math.abs(r.y-was)<30,[was,r]);
+await zn.click();await p.waitForTimeout(500);await p.goBack();await p.waitForTimeout(600);r=await at();
+check('Ficha: el gesto de atrás vuelve al resumen, no sale de Cuerpo',r.v==='salud'&&r.t==='resumen'&&Math.abs(r.y-was)<30,r);
+await zn.click();await p.waitForTimeout(500);await p.click('.soma-nav [data-view=hoy]');await p.waitForTimeout(600);
+check('Ficha: desde ella se vuelve a Hoy de un toque',await p.evaluate(()=>currentView==='hoy'&&history.state?.view==='hoy'));
+await p.click('.soma-nav [data-view=salud]');await p.waitForTimeout(500);await zn.scrollIntoViewIfNeeded();await zn.click();await p.waitForTimeout(500);await p.locator('#health-panel-mapa .body-inspector button',{hasText:'Registrar chequeo'}).click();await p.waitForTimeout(400);await p.click('#modalClose');await p.waitForTimeout(600);
+check('Ficha: cerrar un formulario te deja en la ficha',await p.evaluate(()=>currentView==='salud'&&healthTab==='mapa'));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
