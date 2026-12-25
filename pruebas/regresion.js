@@ -252,6 +252,10 @@ check('Y el contador baja',await p.evaluate(()=>document.querySelector('#smartPi
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:70,cat:'health',name:'Lejana',date:'2030-03-09',status:'planned'}]})}});await p.waitForTimeout(500);await p.click('#smartPill');await p.waitForTimeout(600);
 check('La píldora de una cita futura abre su mes y su día',await p.evaluate(()=>calMonth==='2030-03'&&selectedDay==='2030-03-09'&&document.getElementById('agendaEvents').textContent.includes('Lejana')));
 
+p=await open();await p.waitForTimeout(500);const lastGoal=await p.evaluate(()=>[...document.querySelectorAll('.hoy-goal')].at(-1).dataset.hoyTheme);
+await p.locator('.hoy-goal').last().click();await p.waitForTimeout(700);
+check('Desde Hoy se llega a la meta tocada',await p.evaluate(k=>{const c=document.querySelector(`#visionGrid [data-vision-key="${k}"]`),r=c.getBoundingClientRect();return currentView==='metas'&&r.top>=0&&r.bottom<=innerHeight&&c.classList.contains('pick')},lastGoal),lastGoal);
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

@@ -1637,6 +1637,7 @@ body{padding-bottom:86px!important}
 .late-row{border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px}
 .late-row b{display:block;font-size:15px}.late-row small{color:var(--muted);font-size:12px}
 .late-actions{display:flex;gap:8px}.late-actions .btn{flex:1;min-height:44px;justify-content:center;border-radius:100px}
+#visionGrid .vision-card.pick{outline:3px solid var(--coral);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -2129,7 +2130,7 @@ function renderHoy(){const el=document.getElementById('healthIntel');if(!el)retu
  const C=2*Math.PI*34;document.getElementById('hoyRing').innerHTML=`<svg viewBox="0 0 80 80" role="img" aria-label="${done} de ${ZONES.length} áreas con registro"><circle cx="40" cy="40" r="34" class="ring-bg"/><circle cx="40" cy="40" r="34" class="ring-fg" stroke-dasharray="${C*done/ZONES.length} ${C}" transform="rotate(-90 40 40)"/></svg><span><b>${done}</b><small>de ${ZONES.length}<br><i>áreas</i></small></span>`;
  const month=today.slice(0,7);
  el.innerHTML='';el.hidden=true;
- document.getElementById('hoyGoals').innerHTML=visionThemes.filter(t=>visionImportant.has(t.key)).map(t=>`<button type="button" class="hoy-goal" data-view="metas">${visionIllustration(t).replaceAll('vision-gradient-','hoy-gradient-')}<span>${esc(t.label)}</span></button>`).join('');
+ document.getElementById('hoyGoals').innerHTML=visionThemes.filter(t=>visionImportant.has(t.key)).map(t=>`<button type="button" class="hoy-goal" data-view="metas" data-hoy-theme="${t.key}">${visionIllustration(t).replaceAll('vision-gradient-','hoy-gradient-')}<span>${esc(t.label)}</span></button>`).join('');
 
 }
 function quickSheet(){openDialog('¿Qué quieres registrar?',`<div class="quick">${[['check','Un chequeo','Algo que ya atendiste'],['event','Una cita','Algo por venir'],['invest','Una inversión','En ti o en otros'],['give','Una ayuda','Lo que diste'],['goal','Una meta','La vida que quieres']].map(([k,t,n])=>`<button type="button" data-quick="${k}"><b>${t}</b><small>${n}</small></button>`).join('')}</div>`,()=>false)}
@@ -2383,6 +2384,14 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
  const shown=show;show=function(view){const from=currentView;shown(view);if(view==='salud'&&from!=='salud')switchHealthTab('resumen')};
  const tab=switchHealthTab;switchHealthTab=function(name){tab(name);if(name==='mapa')setTimeout(()=>{const n=document.querySelector('#health-panel-mapa .body-inspector');if(n&&currentView==='salud')n.scrollIntoView({behavior:'instant',block:'start'})},60)};
 })();
+</script>
+<script>
+/* Desde Hoy se llega a la meta que se tocó, no al principio de la galería. */
+document.addEventListener('click',e=>{const key=e.target.closest('[data-hoy-theme]')?.dataset.hoyTheme;if(!key)return;
+ setTimeout(()=>{const card=document.querySelector(`#visionGrid [data-vision-key="${key}"]`);if(!card)return;
+  if(state.goals.some(g=>g.visionKey===key)){card.click();return}
+  card.scrollIntoView({behavior:'instant',block:'center'});card.classList.add('pick');card.focus({preventScroll:true});setTimeout(()=>card.classList.remove('pick'),2200)},160);
+});
 </script>
 </body>
 </html>
