@@ -2574,7 +2574,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
 </script>
 <script>
 /* Subtítulos en su nivel para lectores de pantalla, sin cambiar cómo se ven. */
-(function(){const fix=()=>document.querySelectorAll('.vision-board-head h3,#bodyZoneTitle,#view-inicio .panel-heading h3').forEach(h=>h.setAttribute('aria-level','2'));
+(function(){const fix=()=>document.querySelectorAll('.vision-board-head h3,#view-metas .gallery-title,#bodyZoneTitle,#view-inicio .panel-heading h3').forEach(h=>h.setAttribute('aria-level','2'));
  fix();new MutationObserver(fix).observe(document.getElementById('view-metas'),{childList:true,subtree:true})})();
 </script>
 </body>
