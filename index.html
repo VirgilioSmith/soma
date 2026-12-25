@@ -1633,6 +1633,10 @@ body{padding-bottom:86px!important}
 @media(max-width:760px){#view-salud .view-intro{display:block!important}#view-salud .view-intro .intro-actions{margin-top:16px}#view-salud .view-intro .btn.primary{width:100%;justify-content:center}#view-salud .view-intro p{display:none}}
 @media(max-width:760px){#view-hoy #wellbeing-calendar .calendar-head{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:8px}#view-hoy #wellbeing-calendar .calendar-head h3{font-size:19px;white-space:nowrap}#view-hoy #wellbeing-calendar .cal-controls{flex:none;flex-wrap:nowrap;gap:5px}#view-hoy #wellbeing-calendar .cal-controls button{min-width:40px;width:auto;padding-inline:10px}}
 @media(max-width:360px){#view-hoy #wellbeing-calendar .calendar-panel{padding:18px 10px!important}#view-hoy #wellbeing-calendar .calendar-head{gap:4px}#view-hoy #wellbeing-calendar .calendar-head h3{font-size:15px}#view-hoy #wellbeing-calendar .cal-controls{gap:3px}#view-hoy #wellbeing-calendar .cal-controls button{min-width:34px;min-height:40px;padding-inline:6px}}
+.late-list{display:grid;gap:10px}
+.late-row{border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px}
+.late-row b{display:block;font-size:15px}.late-row small{color:var(--muted);font-size:12px}
+.late-actions{display:flex;gap:8px}.late-actions .btn{flex:1;min-height:44px;justify-content:center;border-radius:100px}
 </style>
 </head>
 <body>
@@ -2331,12 +2335,18 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
   const late=open.filter(e=>e.date<today&&e.cat==='health'),now=open.filter(e=>e.date===today),next=open.find(e=>e.date>today);
   let tone='ok',title='Todo al día',note='Tu agenda de salud';pillGo='';
   if(!open.length){title='Nada agendado';note='Toca para ver tu cuerpo';pillGo='body'}
-  if(now.length){tone='now';title=now[0].name;note=`Hoy${now[0].time?' · '+now[0].time:''}${now.length>1?` · y ${now.length-1} más`:''}`;pillGo='agenda'}
-  else if(late.length){tone='late';title=`${late.length} ${late.length===1?'vencido':'vencidos'}`;note='Tu agenda de salud';pillGo='agenda'}
-  else if(next){const d=Math.round((toDate(next.date)-toDate(today))/864e5);tone='next';title=next.name;note=d===1?'Mañana':`En ${d} días`;pillGo='agenda'}
+  if(now.length){tone='now';title=now[0].name;note=`Hoy${now[0].time?' · '+now[0].time:''}${now.length>1?` · y ${now.length-1} más`:''}`;pillGo=today}
+  else if(late.length){tone='late';title=`${late.length} ${late.length===1?'vencido':'vencidos'}`;note='Tu agenda de salud';pillGo='late'}
+  else if(next){const d=Math.round((toDate(next.date)-toDate(today))/864e5);tone='next';title=next.name;note=d===1?'Mañana':`En ${d} días`;pillGo=next.date}
   el.dataset.tone=tone;el.querySelector('svg').innerHTML=PILL[tone];el.querySelector('b').textContent=title;el.querySelector('small').textContent=note}
- document.getElementById('smartPill').onclick=()=>{if(pillGo==='body'){show('salud');switchHealthTab('resumen');scrollTo({top:0,behavior:'instant'});return}if(currentView!=='hoy')show('hoy');
-  setTimeout(()=>{if(pillGo)document.querySelector('[data-vx-calendar-jump]')?.click();else scrollTo({top:0,behavior:'smooth'})},currentView==='hoy'?0:80)};
+ function lateSheet(){const today=localToday(),list=planned().filter(e=>e.date<today&&e.cat==='health').sort((a,b)=>a.date.localeCompare(b.date));
+  openDialog(`${list.length} ${list.length===1?'vencido':'vencidos'}`,`<div class="late-list">${list.map(e=>`<div class="late-row"><div><b>${esc(e.name)}</b><small>Estaba para el ${shortDate(e.date)}</small></div><div class="late-actions"><button type="button" class="btn primary sm" data-complete="${Number(e.id)}">Ya lo hice</button><button type="button" class="btn sm" data-editevent="${Number(e.id)}">Reprogramar</button></div></div>`).join('')}</div>`,()=>false)}
+ function goToDay(date){if(currentView!=='hoy')show('hoy');agendaCat='all';selectedDay=date;calMonth=date.slice(0,7);renderAgenda();setTimeout(()=>document.getElementById('wellbeing-calendar').scrollIntoView({behavior:'instant',block:'start'}),120)}
+ document.getElementById('smartPill').onclick=()=>{
+  if(pillGo==='body'){show('salud');switchHealthTab('resumen');scrollTo({top:0,behavior:'instant'})}
+  else if(pillGo==='late')lateSheet();
+  else if(pillGo)goToDay(pillGo);
+  else{if(currentView!=='hoy')show('hoy');scrollTo({top:0,behavior:'smooth'})}};
  const rows=()=>{if(!birth())return;document.querySelectorAll('#view-salud .body-history-row').forEach(r=>{const id=Number(r.querySelector('[data-check-delete]')?.dataset.checkDelete),c=state.checkups.find(x=>x.id===id),t=r.querySelector('small');if(c&&t&&ageAt(c.date)!==null&&!t.dataset.age){t.dataset.age='1';t.append(` · a los ${ageAt(c.date)}`)}})};
  new MutationObserver(rows).observe(document.getElementById('view-salud'),{childList:true,subtree:true});
  const emptyMonth=()=>{const none=!state.events.some(e=>e.date.startsWith(calMonth)),box=document.getElementById('wellbeing-calendar');box.classList.toggle('mes-vacio',none);const msg=document.querySelector('#agendaEvents .empty, #agendaEvents [class*=empty]');if(none&&msg){const t=[...msg.childNodes].filter(n=>n.nodeType===3||n.tagName==='BR'||n.tagName==='P');t.forEach(n=>n.remove());msg.append('Sin actividades este mes.')}};

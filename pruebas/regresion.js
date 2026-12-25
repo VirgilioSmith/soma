@@ -203,7 +203,7 @@ check('Calendario y actividades están en Hoy',await p.locator('#view-hoy #calen
 await p.click('#profileBtn');await p.click('#mePlan');await p.waitForTimeout(400);
 check('Desde el perfil se abren las prioridades',await p.locator('#planList').isVisible()&&await p.evaluate(()=>currentView==='inicio'));
 await p.click('#view-inicio .gallery-back');await p.waitForTimeout(400);check('Y se vuelve a Hoy',await p.evaluate(()=>currentView==='hoy'));
-await p.evaluate(()=>{state.events.push({id:61,cat:'health',name:'Futura',date:'2030-05-01',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(200);await p.click('#smartPill');await p.waitForTimeout(1500);
+await p.evaluate(()=>{state.events.push({id:61,cat:'health',name:'Futura',date:'2030-05-01',time:'',status:'planned',amount:0});persist()});await p.waitForTimeout(200);await p.evaluate(()=>{state.events=state.events.filter(e=>e.id===61);persist()});await p.waitForTimeout(200);await p.click('#smartPill');await p.waitForTimeout(1500);
 check('La píldora baja al calendario',await p.evaluate(()=>document.getElementById('wellbeing-calendar').getBoundingClientRect().top<innerHeight*0.5));
 
 p=await open();await p.waitForTimeout(500);
@@ -243,6 +243,14 @@ check('Cuerpo sin el botón de agenda',await p.evaluate(()=>![...document.queryS
 
 for(const device of ['iPhone 13','iPhone SE']){p=await open({device});await p.waitForTimeout(600);
 check('Calendario: mes y botones en una línea en '+device,await p.evaluate(()=>{const h=document.querySelector('#wellbeing-calendar .calendar-head h3').getBoundingClientRect(),c=document.querySelector('#wellbeing-calendar .cal-controls').getBoundingClientRect();return c.top<h.bottom&&c.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth}))}
+
+p=await open();await p.waitForTimeout(500);await p.click('#smartPill');await p.waitForTimeout(400);
+check('La píldora de vencidos los enseña todos, de cualquier mes',await p.evaluate(()=>{const n=planned().filter(e=>e.date<localToday()&&e.cat==='health').length;return n>0&&document.querySelectorAll('#modalForm .late-row').length===n&&document.getElementById('modalTitle').textContent.startsWith(String(n))}));
+await p.locator('#modalForm [data-complete]').first().click();await p.waitForTimeout(300);
+check('Desde ahí se confirma lo hecho',await p.locator('#modalTitle').textContent()==='Registrar actividad realizada');await submit(p);await p.waitForTimeout(300);
+check('Y el contador baja',await p.evaluate(()=>document.querySelector('#smartPill b').textContent.startsWith(String(planned().filter(e=>e.date<localToday()&&e.cat==='health').length))));
+p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:70,cat:'health',name:'Lejana',date:'2030-03-09',status:'planned'}]})}});await p.waitForTimeout(500);await p.click('#smartPill');await p.waitForTimeout(600);
+check('La píldora de una cita futura abre su mes y su día',await p.evaluate(()=>calMonth==='2030-03'&&selectedDay==='2030-03-09'&&document.getElementById('agendaEvents').textContent.includes('Lejana')));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
