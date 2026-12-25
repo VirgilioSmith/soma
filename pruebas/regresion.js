@@ -82,7 +82,7 @@ check('Historial: repetir una cita reprogramada no borra la anterior',await p.ev
 await p.evaluate(()=>{invest(state.movements.find(m=>m.eventId===1&&m.date==='2026-12-01').id);document.getElementById('deleteMovement').click()});await p.waitForTimeout(250);
 check('Historial: borrar una anotación conserva la otra',await p.evaluate(()=>state.movements.filter(m=>m.eventId===1).length===1&&state.checkups.filter(c=>c.eventId===1).length===1&&state.events.find(e=>e.id===1).status==='done'));
 await p.evaluate(()=>eventModal(2));await submit(p,{status:'cancelled'});await p.evaluate(()=>eventModal(2));await submit(p,{status:'done'});
-check('Cancelada marcada como realizada pide confirmación',await p.locator('#modalTitle').textContent()==='Registrar actividad realizada'&&await p.locator('#modal').isVisible());
+check('Cancelada marcada como realizada pide confirmación',await p.locator('#modalTitle').textContent()==='Confirmar chequeo'&&await p.locator('#modal').isVisible());
 p=await open({seed:{[K]:JSON.stringify({...empty,movements:[{id:1,cat:'health',name:'sinfecha',amount:5}]})}});
 check('Registro sin fecha: se repara guardando el original',p.errors.length===0&&await p.evaluate(()=>(localStorage.getItem('soma-recuperacion')||'').includes('sinfecha')));
 
@@ -247,7 +247,7 @@ check('Calendario: mes y botones en una línea en '+device,await p.evaluate(()=>
 p=await open();await p.waitForTimeout(500);await p.click('#smartPill');await p.waitForTimeout(400);
 check('La píldora de vencidos los enseña todos, de cualquier mes',await p.evaluate(()=>{const n=planned().filter(e=>e.date<localToday()&&e.cat==='health').length;return n>0&&document.querySelectorAll('#modalForm .late-row').length===n&&document.getElementById('modalTitle').textContent.startsWith(String(n))}));
 await p.locator('#modalForm [data-complete]').first().click();await p.waitForTimeout(300);
-check('Desde ahí se confirma lo hecho',await p.locator('#modalTitle').textContent()==='Registrar actividad realizada');await submit(p);await p.waitForTimeout(300);
+check('Desde ahí se confirma lo hecho',await p.locator('#modalTitle').textContent()==='Confirmar chequeo');await submit(p);await p.waitForTimeout(300);
 check('Y el contador baja',await p.evaluate(()=>document.querySelector('#smartPill b').textContent.startsWith(String(planned().filter(e=>e.date<localToday()&&e.cat==='health').length))));
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:70,cat:'health',name:'Lejana',date:'2030-03-09',status:'planned'}]})}});await p.waitForTimeout(500);await p.click('#smartPill');await p.waitForTimeout(600);
 check('La píldora de una cita futura abre su mes y su día',await p.evaluate(()=>calMonth==='2030-03'&&selectedDay==='2030-03-09'&&document.getElementById('agendaEvents').textContent.includes('Lejana')));
@@ -291,6 +291,16 @@ await submit(p,{amount:'700'});await p.waitForTimeout(500);
 const made=await p.evaluate(()=>state.checkups.at(-1).id);await p.locator(`[data-check-edit="${made}"]`).click();await p.waitForTimeout(300);await submit(p,{name:'Revisión corregida',amount:'950'});await p.waitForTimeout(400);
 check('Chequeos: corregir uno cambia también su monto en el mes',await p.evaluate(id=>{const c=state.checkups.find(x=>x.id===id),m=state.movements.filter(x=>x.checkId===id);return c.name==='Revisión corregida'&&c.amount===950&&m.length===1&&m[0].amount===950&&m[0].name===c.name},made));
 check('Chequeos: la lista por áreas marca lo atrasado',await p.evaluate(()=>{switchHealthTab('resumen');return document.querySelector('#vxBodyAreaList').textContent.includes('Atrasado')}));
+
+p=await open();await p.waitForTimeout(500);await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.waitForTimeout(500);
+await p.locator('#bodySchedule').click();await p.waitForTimeout(400);await p.locator('[data-visit]').nth(1).click();
+check('Visitas: el formulario es de chequeo y «En 1 mes» pone la fecha',await p.evaluate(()=>{const f=document.getElementById('modalForm');return document.getElementById('modalTitle').textContent==='Agendar chequeo'&&f.elements.date.value===addMonths(localToday(),1)&&f.elements.cat.closest('.field').hidden}));
+const nEv=await p.evaluate(()=>state.events.length);await submit(p,{});await p.waitForTimeout(500);
+check('Visitas: se guarda en salud y en la zona',await p.evaluate(n=>{const e=state.events.at(-1);return state.events.length===n+1&&e.cat==='health'&&e.zone==='eyes'&&e.date===addMonths(localToday(),1)},nEv));
+const eid=await p.evaluate(()=>state.events.at(-1).id);await p.evaluate(id=>completeEvent(id),eid);await p.waitForTimeout(400);
+check('Visitas: confirmar un chequeo deja lo opcional plegado',await p.evaluate(()=>{const d=document.querySelector('#modalForm .more-done');return document.getElementById('modalTitle').textContent==='Confirmar chequeo'&&!!d&&!d.open&&d.querySelectorAll('textarea,select').length===2}));
+await submit(p,{});await p.waitForTimeout(500);
+check('Visitas: al confirmar queda en el historial de la zona',await p.evaluate(id=>state.checkups.some(c=>c.eventId===id&&c.zone==='eyes'),eid));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);

@@ -1681,6 +1681,8 @@ body{padding-bottom:86px!important}
 .check-open{border:0;background:none;text-align:left;padding:4px 0;min-height:44px;color:inherit;font:inherit}.check-open b,.check-open small{display:block}
 .check-open::after{content:'Toca para corregir';display:block;font-size:11px;color:var(--green)}
 .ficha-hero .body-kpi.is-late{border-color:#ffb499}.ficha-hero .body-kpi.is-late small{color:#ffb499!important}
+.field.visit-date{grid-column:1/-1}.field[hidden]{display:none!important}
+.more-done summary{min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--green);cursor:pointer}.more-done summary::before{content:'▸'}.more-done[open] summary::before{content:'▾'}.more-done .field{margin-top:10px}
 </style>
 </head>
 <body>
@@ -2465,6 +2467,26 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
   b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));
   f.elements.next.value=on?addMonths(f.elements.date.value||localToday(),Number(b.dataset.when)):''});
  document.addEventListener('change',e=>{if(e.target.name==='next')e.target.form.querySelectorAll('[data-when]').forEach(x=>x.setAttribute('aria-pressed','false'))});
+})();
+</script>
+<script>
+/* Agendar y confirmar un chequeo: menos campos a la vista. Nada se quita, lo opcional queda en «Más detalles». */
+(function(){
+ const form=()=>document.getElementById('modalForm'),title=t=>document.getElementById('modalTitle').textContent=t;
+ const inDays=(n,m)=>m?addMonths(localToday(),m):plusDays(localToday(),n);
+ const baseEvent=eventModal;eventModal=function(id=null,defaults={}){baseEvent(id,defaults);
+  const e=id?state.events.find(x=>x.id===id):null,health=e?e.cat==='health':!!defaults.zone,f=form(),date=f.elements.date;if(!health||!date||e?.status==='done')return;
+  if(!e){title('Agendar chequeo');const c=f.elements.cat?.closest('.field');if(c)c.hidden=true;const b=f.querySelector('.dialog-buttons [type=submit]');if(b)b.textContent='Agendar chequeo'}
+  date.closest('.field').classList.add('visit-date');
+  date.insertAdjacentHTML('beforebegin','<div class="when">'+[['En 1 semana',7,0],['En 1 mes',0,1],['En 3 meses',0,3]].map(([t,d,m])=>`<button type="button" data-visit="${inDays(d,m)}" aria-pressed="false">${t}</button>`).join('')+'</div>')};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-visit]');if(!b)return;const f=b.closest('form');
+  b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));f.elements.date.value=b.dataset.visit});
+ document.addEventListener('change',e=>{if(e.target.name==='date')e.target.closest('.visit-date')?.querySelectorAll('[data-visit]').forEach(x=>x.setAttribute('aria-pressed','false'))});
+ const baseDone=completeEvent;completeEvent=function(id){const e=state.events.find(x=>x.id===id);baseDone(id);
+  if(!e||e.cat!=='health'||e.status==='done'||e.status==='cancelled'||!(e.zone||e.kind==='Vista'||e.kind==='Dental'))return;
+  const f=form(),note=f.elements.note?.closest('.field'),mood=f.elements.mood?.closest('.field');if(!note||!mood)return;
+  title('Confirmar chequeo');const b=f.querySelector('.dialog-buttons [type=submit]');if(b)b.textContent='Confirmar chequeo';
+  const d=document.createElement('details');d.className='field full more-done';d.innerHTML='<summary>Más detalles (opcional)</summary>';d.open=!!e.note;note.before(d);d.append(note,mood)};
 })();
 </script>
 </body>
