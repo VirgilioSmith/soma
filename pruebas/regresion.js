@@ -315,6 +315,12 @@ check('Acostado: «Ya lo hice» se ve sin bajar, en '+device,await p.evaluate(()
 await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(700);
 check('Acostado: el formulario enseña dos campos o más, en '+device,await p.evaluate(()=>[...document.querySelectorAll('#modalForm input,#modalForm select')].filter(e=>{const r=e.getBoundingClientRect();return r.height&&r.bottom<=innerHeight}).length>=2&&document.querySelector('#modal .dialog').scrollWidth<=innerWidth))}
 
+p=await open({device:'iPhone SE'});await p.setViewportSize({width:320,height:568});await p.waitForTimeout(600);
+const lines=q=>p.evaluate(q=>[...document.querySelectorAll(q)].map(e=>Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight==='normal'?parseFloat(getComputedStyle(e).fontSize)*1.3:getComputedStyle(e).lineHeight))),q);
+let l=await lines('#view-hoy .focus h2, #view-hoy .focus h3');check('320 px: el título principal cabe en dos líneas',l.length>0&&l[0]<=2,l);
+await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(600);l=await lines('#bodyLastCheck, #bodyNextCheck');
+check('320 px: las fechas de la ficha van en una línea',l.every(n=>n===1)&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.ficha-hero .body-kpi b')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')),l);
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
