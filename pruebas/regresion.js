@@ -236,6 +236,10 @@ check('El + usa el día elegido en el calendario',(await p.locator('#modalForm [
 p=await open();await p.waitForTimeout(800);
 check('Teléfono: filtros y acciones de cada actividad se tocan con comodidad',await p.evaluate(()=>{const b=[...document.querySelectorAll('#wellbeing-calendar .filter,#wellbeing-calendar .agenda-entry button')].filter(x=>x.getClientRects().length);return b.length>5&&b.every(x=>x.getBoundingClientRect().height>=39)}));
 
+p=await open({examples:true});await p.waitForTimeout(600);
+check('Tarjeta principal vacía: un solo mensaje y botón ancho',await p.evaluate(()=>{const c=document.querySelector('.focus'),b=c.querySelector('[data-intel-new]');return !c.querySelector('.intel-action b').offsetParent&&b.getBoundingClientRect().width>c.clientWidth*0.8}));
+check('Cuerpo sin el botón de agenda',await p.evaluate(()=>![...document.querySelectorAll('#view-salud button')].some(b=>b.textContent.includes('Agenda ↗'))));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
