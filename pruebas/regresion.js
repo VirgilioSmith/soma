@@ -233,6 +233,9 @@ await p.evaluate(()=>show('hoy'));await p.waitForTimeout(400);await p.locator('#
 await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(400);await p.click('#quickAdd');await p.click('[data-quick=event]');await p.waitForTimeout(300);
 check('El + usa el día elegido en el calendario',(await p.locator('#modalForm [name=date]').inputValue()).endsWith('-28'));
 
+p=await open();await p.waitForTimeout(800);
+check('Teléfono: filtros y acciones de cada actividad se tocan con comodidad',await p.evaluate(()=>{const b=[...document.querySelectorAll('#wellbeing-calendar .filter,#wellbeing-calendar .agenda-entry button')].filter(x=>x.getClientRects().length);return b.length>5&&b.every(x=>x.getBoundingClientRect().height>=39)}));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
