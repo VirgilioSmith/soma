@@ -347,6 +347,12 @@ check('Sin «Invertir en mí»: no aparece en ninguna parte visible',await p.eva
 check('Lo que estaba allí pasa a experiencias, sin perder datos',await p.evaluate(()=>{const m=state.movements[0],e=state.events[0];return state.movements.length===1&&state.events.length===1&&m.cat==='live'&&m.amount===900&&m.catAntes==='grow'&&e.cat==='live'&&e.name==='Lectura'&&(localStorage.getItem('soma-antes-sin-invertir')||'').includes('"cat":"grow"')}));
 check('Arriba solo dice soma, sin dibujo',await p.evaluate(()=>{const b=document.querySelector('.top .brand');return b.textContent.trim()==='soma'&&!b.querySelector('svg,img')}));
 
+p=await open({device:'Desktop Chrome'});await p.waitForTimeout(600);
+check('Teclado: el calendario es una sola parada de Tab',await p.evaluate(()=>document.querySelectorAll('#calendarDays [data-calday][tabindex="0"]').length===1&&document.querySelectorAll('#calendarDays [data-calday][tabindex="-1"]').length>27));
+const day=()=>p.evaluate(()=>document.activeElement.dataset.calday);await p.focus('#calendarDays [tabindex="0"]');const d0=await day();await p.keyboard.press('ArrowRight');const d1=await day();await p.keyboard.press('ArrowUp');const d2=await day();
+check('Teclado: las flechas mueven por días y semanas',d1>d0&&d2<d1,[d0,d1,d2]);
+check('Cada pantalla tiene su título principal',await p.evaluate(()=>['view-hoy','view-salud','view-metas','view-inicio'].every(v=>document.getElementById(v).querySelector('h1'))));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

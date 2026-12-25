@@ -1728,6 +1728,8 @@ body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),bod
 #modalForm .formgrid.activity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 #modalForm .formgrid.activity>.field{min-width:0;margin:0}#modalForm .formgrid.activity :is(input,select,textarea){width:100%;min-width:0}
 #modalForm .formgrid.activity>.field:is(.full,.visit-date,:has([name=name]),:has([name=place]),:has([name=note])){grid-column:1/-1}
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.me-box~h3.me-title,#modalForm h3.me-title{font-size:14px}
 </style>
 </head>
 <body>
@@ -1749,7 +1751,7 @@ body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),bod
 </section>
  <p class="vida-question">¿Estás invirtiendo en tu vida o solo en tu patrimonio?</p>
 </section>
-<section class="view" id="view-inicio" aria-label="Mi bienestar">
+<section class="view" id="view-inicio" aria-label="Mi bienestar"><h1 class="sr-only">Mi bienestar</h1>
 <button type="button" class="btn gallery-back" data-view="hoy">‹ Hoy</button>
 <div class="wellbeing-dashboard"><div class="main-grid"><div class="wellbeing-primary"><article class="panel pad wellbeing-priorities"><div class="panel-heading"><div><h3>Las cuatro prioridades</h3><p id="planMonth"></p></div><div class="plan-links"><button type="button" class="btn textbtn sm" data-vx-calendar-jump="all">Ver agenda</button><button class="btn textbtn sm" id="editPlanBtn">Editar ↗</button></div></div><div class="plan-list" id="planList"></div></article></div></div>
 </div>
@@ -1757,7 +1759,7 @@ body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),bod
 </section>
 <!-- inserts -->
 <!-- NUEVA VISTA: SALUD -->
-<section class="view" id="view-salud" aria-label="Mi salud integral">
+<section class="view" id="view-salud" aria-label="Mi salud integral"><h1 class="sr-only">Mi cuerpo</h1>
 <div class="view-intro"><div><span class="eyebrow">Tu cuerpo</span><h2>Cada parte, cuidada.</h2><p>Explora, registra y consulta lo que has atendido.</p></div><div class="intro-actions"><button class="btn primary" id="healthNewCheck">＋ Registrar chequeo</button></div></div>
 <div class="vx-health-stats" id="vxHealthStats"></div>
 <div aria-label="Aspectos de salud" class="health-tabs" role="tablist"><button aria-selected="true" data-health-tab="resumen" role="tab" type="button">✳ Resumen de mi cuerpo</button><button aria-selected="false" data-health-tab="mapa" role="tab" type="button">◉ Mi cuerpo</button></div>
@@ -1771,7 +1773,7 @@ body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),bod
 <div class="sidebar" style="display:block"><article class="panel body-inspector"><button type="button" class="btn textbtn sm back-map" id="backMap">‹ Resumen</button><div class="ficha-hero"><div class="body-inspector-header"><div><span class="eyebrow">Ficha de cuidado</span><h3 id="bodyZoneTitle">Ojos y visión</h3></div><span class="body-icon" id="bodyZoneIcon">👁️</span></div><p class="body-lead" id="bodyZoneDescription"></p><div class="body-kpis"><div class="body-kpi"><small>Último chequeo registrado</small><b id="bodyLastCheck">Sin registro</b></div><div class="body-kpi"><small>Próxima actividad agendada</small><b id="bodyNextCheck">Por definir</b></div></div></div><div class="eyebrow">Para conversar con tu profesional</div><div class="body-tasks" id="bodyZoneSuggestions"></div><div class="body-action-row"><button class="btn primary" id="bodyRegister">＋ Registrar chequeo</button><button class="btn soft" id="bodySchedule">＋ Agendar visita</button></div><div class="body-history-list" id="bodyCheckHistory"></div><p class="fine" style="margin-top:11px">Se guarda sin cifrar: evita datos médicos sensibles.</p></article></div></div></div>
 </section>
 <!-- NUEVA VISTA: METAS -->
-<section class="view" id="view-metas" aria-label="La vida que quiero">
+<section class="view" id="view-metas" aria-label="Galería de metas"><h1 class="sr-only">Mis metas</h1>
 <button type="button" class="btn gallery-back" data-view="hoy">‹ Hoy</button><button type="button" class="btn gallery-back" data-gallery>‹ Galería</button>
 <div class="view-intro"><div><span class="eyebrow">Decidir, no obedecer expectativas</span><h2>Mis metas, mis razones.</h2><p>Antes de convertir un deseo en una obligación financiera, descubre si realmente nace de ti.</p></div><div class="intro-actions"><button class="btn primary" id="goalNew">＋ Crear meta</button></div></div>
 <div class="goals-scenic">
@@ -2410,7 +2412,7 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
   const box=(t,v,n)=>`<div class="me-box"><small>${t}</small><strong>${esc(v)}</strong><span>${esc(n)}</span></div>`;
   openDialog('Mi perfil',`<div class="field"><label for="meBirth">Fecha de nacimiento</label><input id="meBirth" name="birth" type="date" max="${localToday()}" value="${b}"></div>
   <div class="me-grid">${box('Edad',b?ageAt(localToday())+' años':'—',b?'calculada hoy':'pon tu fecha')}${box('Chequeos',list.length,`${(years[year]||[]).length} este año`)}${box('Último',last?since(last.date):'—',last?zone(last.zone):'sin registros')}${box('En salud',money(spent('health')),'en total')}</div>
-  ${list.length?'<h4 class="me-title">Por año</h4>'+Object.keys(years).sort().reverse().map(y=>`<div class="me-year"><b>${y}</b><span>${years[y].length} ${years[y].length===1?'chequeo':'chequeos'}</span></div>${years[y].map(c=>`<div class="me-row"><span>${esc(c.name)}<small>${shortDate(c.date)}${ageAt(c.date)!==null?` · a los ${ageAt(c.date)}`:''}</small></span><button type="button" class="btn textbtn sm" data-me-zone="${esc(c.zone)}">Ver</button></div>`).join('')}`).join(''):''}
+  ${list.length?'<h3 class="me-title">Por año</h3>'+Object.keys(years).sort().reverse().map(y=>`<div class="me-year"><b>${y}</b><span>${years[y].length} ${years[y].length===1?'chequeo':'chequeos'}</span></div>${years[y].map(c=>`<div class="me-row"><span>${esc(c.name)}<small>${shortDate(c.date)}${ageAt(c.date)!==null?` · a los ${ageAt(c.date)}`:''}</small></span><button type="button" class="btn textbtn sm" data-me-zone="${esc(c.zone)}">Ver</button></div>`).join('')}`).join(''):''}
   <div class="modal-actions"><button type="submit" class="btn primary">Guardar</button></div>`,data=>{const v=String(data.get('birth')||'');try{v&&validDate(v)&&v<=localToday()?localStorage.setItem(BIRTH,v):localStorage.removeItem(BIRTH)}catch{toast('No se pudo guardar')}})}
  document.getElementById('profileBtn').onclick=profile;
  document.addEventListener('click',e=>{const b=e.target.closest('[data-me-zone]');if(!b)return;closeDialog();show('salud');switchHealthTab('mapa');zoneSelect(b.dataset.meZone)});
@@ -2558,6 +2560,22 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
 /* «Una ayuda» se llama ayuda, no inversión. */
 (function(){const base=invest;invest=function(id=null,cat){base(id,cat);const m=id?state.movements.find(x=>x.id===id):null;if(m||cat!=='give')return;
  document.getElementById('modalTitle').textContent='Registrar una ayuda';const go=document.querySelector('#modalForm .dialog-buttons [type=submit]');if(go)go.textContent='Registrar ayuda'}})();
+</script>
+<script>
+/* Calendario con teclado: una sola parada de Tab y flechas para moverse entre días. */
+(function(){
+ const grid=document.getElementById('calendarDays');if(!grid)return;
+ const days=()=>[...grid.querySelectorAll('[data-calday]')];
+ const rove=to=>days().forEach(d=>d.tabIndex=d===to?0:-1);
+ const sync=()=>{const l=days();rove(l.find(d=>d.classList.contains('selected'))||l.find(d=>d.classList.contains('today'))||l.find(d=>!d.classList.contains('outside'))||l[0])};
+ new MutationObserver(sync).observe(grid,{childList:true});sync();
+ grid.addEventListener('keydown',e=>{const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!step)return;const l=days(),to=l[l.indexOf(e.target.closest('[data-calday]'))+step];e.preventDefault();if(to){rove(to);to.focus()}});
+})();
+</script>
+<script>
+/* Subtítulos en su nivel para lectores de pantalla, sin cambiar cómo se ven. */
+(function(){const fix=()=>document.querySelectorAll('.vision-board-head h3,#bodyZoneTitle,#view-inicio .panel-heading h3').forEach(h=>h.setAttribute('aria-level','2'));
+ fix();new MutationObserver(fix).observe(document.getElementById('view-metas'),{childList:true,subtree:true})})();
 </script>
 </body>
 </html>
