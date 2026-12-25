@@ -240,6 +240,9 @@ p=await open({examples:true});await p.waitForTimeout(600);
 check('Tarjeta principal vacía: un solo mensaje y botón ancho',await p.evaluate(()=>{const c=document.querySelector('.focus'),b=c.querySelector('[data-intel-new]');return !c.querySelector('.intel-action b').offsetParent&&b.getBoundingClientRect().width>c.clientWidth*0.8}));
 check('Cuerpo sin el botón de agenda',await p.evaluate(()=>![...document.querySelectorAll('#view-salud button')].some(b=>b.textContent.includes('Agenda ↗'))));
 
+for(const device of ['iPhone 13','iPhone SE']){p=await open({device});await p.waitForTimeout(600);
+check('Calendario: mes y botones en una línea en '+device,await p.evaluate(()=>{const h=document.querySelector('#wellbeing-calendar .calendar-head h3').getBoundingClientRect(),c=document.querySelector('#wellbeing-calendar .cal-controls').getBoundingClientRect();return c.top<h.bottom&&c.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth}))}
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

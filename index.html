@@ -1622,6 +1622,31 @@ body{padding-bottom:86px!important}
 #view-hoy .intel-action>.intel-buttons:has([data-intel-new]){width:100%;grid-column:1/-1}
 #view-hoy .intel-action:has([data-intel-new]){grid-template-columns:minmax(0,1fr)!important}
 #view-hoy #hoyMore{color:rgba(247,242,234,.78);text-decoration:none;font-size:12.5px;margin-top:8px;padding-left:0}
+/* Calendario con el estilo de la tarjeta principal */
+#view-hoy #wellbeing-calendar .calendar-panel{background:radial-gradient(120% 90% at 100% 0%,rgba(255,150,110,.20),transparent 52%),radial-gradient(90% 80% at 0% 100%,rgba(127,208,173,.15),transparent 60%),linear-gradient(155deg,#14503f 0%,#0c3329 48%,#071f19 100%)!important;border:0!important;border-radius:30px!important;color:#f7f2ea;padding:22px 16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -18px rgba(7,40,30,.55)}
+#view-hoy #wellbeing-calendar .calendar-panel h3{color:#f7f2ea;font-size:22px;letter-spacing:-.02em}
+#view-hoy #wellbeing-calendar .calendar-panel .cal-controls button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#f7f2ea!important}
+#view-hoy #wellbeing-calendar .calendar-panel .weekday span{color:#ffb499;font-size:11px;letter-spacing:.08em}
+#view-hoy #wellbeing-calendar .calendar-panel .day{background:transparent!important;color:#f7f2ea!important;border-color:transparent!important;border-radius:16px}
+#view-hoy #wellbeing-calendar .calendar-panel .day.has-events{background:rgba(255,255,255,.11)!important}
+#view-hoy #wellbeing-calendar .calendar-panel .day.outside{opacity:.32}
+#view-hoy #wellbeing-calendar .calendar-panel .day.today .n{background:#f6f1ea!important;color:#0c3329!important}
+#view-hoy #wellbeing-calendar .calendar-panel .day.selected{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 0 0 1.5px #ffb499}
+#view-hoy #wellbeing-calendar .calendar-panel .day .dot,#view-hoy #wellbeing-calendar .calendar-panel .legend .dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
+#view-hoy #wellbeing-calendar .calendar-panel .legend,#view-hoy #wellbeing-calendar .calendar-panel .legend-item,#view-hoy #wellbeing-calendar .calendar-panel .calendar-bottom{color:rgba(247,242,234,.78)!important}
+#view-hoy #wellbeing-calendar .calendar-panel .calendar-bottom{border-top-color:rgba(255,255,255,.14)}
+#view-hoy #wellbeing-calendar .calendar-panel .calendar-bottom button{color:#f7f2ea!important}
+/* Cuerpo: encabezado y áreas */
+#view-salud .view-intro{background:radial-gradient(120% 90% at 100% 0%,rgba(255,150,110,.20),transparent 52%),radial-gradient(90% 80% at 0% 100%,rgba(127,208,173,.15),transparent 60%),linear-gradient(155deg,#14503f 0%,#0c3329 48%,#071f19 100%);border-radius:30px;color:#f7f2ea;padding:24px!important;margin-bottom:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -18px rgba(7,40,30,.55)}
+#view-salud .view-intro .eyebrow{color:#ffb499!important;letter-spacing:.18em;display:block!important}
+#view-salud .view-intro h2{color:#f7f2ea!important;font-size:clamp(28px,7.6vw,40px)!important;line-height:1.08;margin-top:10px}
+#view-salud .view-intro p{color:rgba(247,242,234,.72)!important}
+#view-salud .view-intro .btn.primary{background:#f6f1ea!important;border-color:#f6f1ea!important;color:#0c3329!important;border-radius:100px;min-height:48px;padding-inline:22px;font-weight:700}
+#health-panel-resumen .vx-body-tracker{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+#health-panel-resumen #vxBodyAreaList .vx-body-group{border-radius:22px!important;box-shadow:0 12px 26px -18px rgba(12,51,41,.4)}
+@media(max-width:760px){#view-salud .view-intro{display:block!important}#view-salud .view-intro .intro-actions{margin-top:16px}#view-salud .view-intro .btn.primary{width:100%;justify-content:center}#view-salud .view-intro p{display:none}}
+@media(max-width:760px){#view-hoy #wellbeing-calendar .calendar-head{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:8px}#view-hoy #wellbeing-calendar .calendar-head h3{font-size:19px;white-space:nowrap}#view-hoy #wellbeing-calendar .cal-controls{flex:none;flex-wrap:nowrap;gap:5px}#view-hoy #wellbeing-calendar .cal-controls button{min-width:40px;width:auto;padding-inline:10px}}
+@media(max-width:360px){#view-hoy #wellbeing-calendar .calendar-panel{padding:18px 10px!important}#view-hoy #wellbeing-calendar .calendar-head{gap:4px}#view-hoy #wellbeing-calendar .calendar-head h3{font-size:15px}#view-hoy #wellbeing-calendar .cal-controls{gap:3px}#view-hoy #wellbeing-calendar .cal-controls button{min-width:34px;min-height:40px;padding-inline:6px}}
 </style>
 </head>
 <body>
