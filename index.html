@@ -2530,5 +2530,17 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
   const d=document.createElement('details');d.className='field full more-done';d.innerHTML='<summary>Más detalles (opcional)</summary>';d.open=!!e.note;note.before(d);d.append(note,mood)};
 })();
 </script>
+<script>
+/* Si ya escribiste algo, un toque fuera o un deslizón sin querer no lo borra: se cierra con ×. */
+(function(){
+ const modal=document.getElementById('modal'),form=document.getElementById('modalForm');let dirty=false;
+ new MutationObserver(()=>{dirty=false}).observe(form,{childList:true});
+ new MutationObserver(()=>{if(modal.hidden)dirty=false}).observe(modal,{attributes:true,attributeFilter:['hidden']});
+ form.addEventListener('input',()=>{dirty=true});
+ form.addEventListener('click',e=>{if(e.target.closest('[data-when],[data-visit]'))dirty=true});
+ addEventListener('click',e=>{if(e.target===modal&&dirty){e.stopPropagation();e.preventDefault();toast('Toca × para salir sin guardar')}},true);
+ addEventListener('touchstart',e=>{if(dirty&&modal.contains(e.target))e.stopPropagation()},{capture:true,passive:true});
+})();
+</script>
 </body>
 </html>

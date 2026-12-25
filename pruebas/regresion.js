@@ -321,6 +321,14 @@ let l=await lines('#view-hoy .focus h2, #view-hoy .focus h3');check('320 px: el 
 await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(600);l=await lines('#bodyLastCheck, #bodyNextCheck');
 check('320 px: las fechas de la ficha van en una línea',l.every(n=>n===1)&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.ficha-hero .body-kpi b')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).display==='inline')),l);
 
+p=await open({device:'iPhone 13'});await p.waitForTimeout(600);
+const tapOut=()=>p.evaluate(()=>document.getElementById('modal').dispatchEvent(new MouseEvent('click',{bubbles:true}))),abierto=()=>p.evaluate(()=>!document.getElementById('modal').hidden);
+await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(400);await tapOut();await p.waitForTimeout(500);
+check('Formulario sin tocar: un toque fuera lo cierra',!(await abierto()));
+await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(400);await p.fill('#modalForm [name=name]','Algo escrito');await tapOut();await p.waitForTimeout(500);
+check('Formulario con texto: un toque fuera no lo borra',await abierto()&&await p.inputValue('#modalForm [name=name]')==='Algo escrito');
+await p.click('#modalClose');await p.waitForTimeout(500);check('Y con × se cierra',!(await abierto()));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
