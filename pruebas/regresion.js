@@ -310,6 +310,11 @@ const nav=()=>p.evaluate(()=>[...document.querySelectorAll('.soma-nav [data-view
 let n=await nav();await p.evaluate(()=>show('salud'));const m=await nav();
 check('Barra: botones con nombre y página actual en '+device,JSON.stringify(n)==='[["Hoy","page",false],["Cuerpo",null,false]]'&&JSON.stringify(m)==='[["Hoy",null,false],["Cuerpo","page",false]]',[n,m])}
 
+for(const device of ['iPhone 13 landscape','iPhone SE landscape']){p=await open({device});await p.waitForTimeout(700);
+check('Acostado: «Ya lo hice» se ve sin bajar, en '+device,await p.evaluate(()=>{const n=document.querySelector('.soma-nav').getBoundingClientRect();return [...document.querySelector('#view-hoy .intel-action').querySelectorAll('button')].every(b=>b.getBoundingClientRect().bottom<=n.top+1)&&document.documentElement.scrollWidth<=innerWidth}));
+await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(700);
+check('Acostado: el formulario enseña dos campos o más, en '+device,await p.evaluate(()=>[...document.querySelectorAll('#modalForm input,#modalForm select')].filter(e=>{const r=e.getBoundingClientRect();return r.height&&r.bottom<=innerHeight}).length>=2&&document.querySelector('#modal .dialog').scrollWidth<=innerWidth))}
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

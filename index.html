@@ -1697,6 +1697,27 @@ body.dark #view-salud #vxBodyAreaList .vx-zone-sub b{color:#ff9d80}
 .day.outside,#wellbeing-calendar .day.outside{opacity:1!important;color:var(--muted)!important;font-weight:400}
 .day.outside .n{font-weight:400}.day.outside .dots{opacity:.6}
 body:not(.dark) #agendaListCount,body:not(.dark) .vx-zone-badge:not(.logged),body:not(.dark) #wellbeing-calendar .day.outside{color:#535f59!important}
+/* Teléfono acostado: poco alto */
+@media(orientation:landscape) and (max-height:500px){
+#modal .dialog{max-height:100dvh!important;padding-top:10px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+#modal .dialog .form-help{margin:2px 0 8px!important}
+#modal .dialog #modalTitle{font-size:20px!important;margin:0!important}
+#modal .dialog .dialog-buttons{position:static!important;margin-top:10px!important;padding:0!important;border:0!important}
+#modalForm .formgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#modalForm .formgrid>.field.full:has(textarea),#modalForm .formgrid>.more-done,#modalForm .formgrid>details{grid-column:1/-1}
+#modalForm .formgrid>.field.full{grid-column:auto}
+#view-hoy .greeting p,#view-hoy .hoy-head p{margin-bottom:0!important}
+#view-hoy .focus{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:20px;align-items:center;padding:16px 18px!important}
+#view-hoy .focus-top{grid-column:1;grid-row:1/span 2;margin:0!important;flex-direction:column;align-items:flex-start;gap:8px}
+#view-hoy .focus-top .vital{display:none}
+#view-hoy .focus h2,#view-hoy .focus h3{font-size:22px!important}
+#view-hoy .intel-actions{grid-column:2;grid-row:1}
+#view-hoy #hoyMore{grid-column:2;grid-row:2;justify-self:start}
+#view-hoy .intel-action{border-top:0!important;padding-top:0!important}
+#view-hoy .intel-action p{margin:2px 0!important;font-size:12px!important}
+#view-hoy .intel-action button{min-height:44px!important;padding:0 14px!important;white-space:nowrap;flex:0 0 auto!important;width:auto!important}
+#view-hoy .intel-action :has(>button){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important;margin-top:6px!important}
+}
 </style>
 </head>
 <body>
