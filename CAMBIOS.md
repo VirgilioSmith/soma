@@ -1,0 +1,33 @@
+# Cambios
+
+## Después de 1.1 · diciembre de 2026
+
+**Experiencia de uso**
+- Reprogramar una cita pide solo el día y la hora.
+- «Deshacer» al borrar, reprogramar o marcar «Ya lo hice».
+- Al tocar un día se ve su lista, y un día vacío permite añadir algo.
+- «Una inversión» pasa a llamarse «Una experiencia».
+
+**Interfaz**
+- Letra más grande y pareja en toda la app.
+- Detalle de meta, Cuerpo en computadora y formularios rediseñados.
+- Formularios completos a la vista, sin «Más detalles».
+- Icono nuevo con efecto de cristal.
+
+**Correcciones**
+- Lo anotado como ya hecho aparece en el calendario y se puede corregir.
+- El gasto de una cita y su chequeo se corrigen y se borran juntos.
+- Las citas repetidas ya no nacen vencidas.
+- Un toque fuera o la tecla Esc no borran lo escrito.
+
+**Accesibilidad y pantallas**
+- Calendario manejable con el teclado, mejor contraste y nombres para lectores de pantalla.
+- Teléfono en horizontal y pantallas de 320 px.
+
+**Retirado**
+- «Invertir en mí»: sus registros se conservan como experiencias.
+- La pantalla de prioridades y montos.
+
+## 1.1
+
+Primera versión publicada con el nombre soma.
