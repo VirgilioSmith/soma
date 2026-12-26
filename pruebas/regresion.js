@@ -382,6 +382,9 @@ await p.locator('#agendaEvents [data-editmove]').click();await p.waitForTimeout(
 await p.evaluate(()=>registerCheck('ears'));await p.waitForTimeout(300);await envia({next:await hace(9)});check('Próxima visita antes del chequeo: avisa y no cierra',await p.evaluate(()=>!document.getElementById('modal').hidden&&!state.checkups.length&&document.getElementById('toast').textContent.includes('próxima visita')));
 check('«Sin aviso» no pone aviso y los de todo el día suenan a las 9',await p.evaluate(()=>{const f=o=>calendarFile({id:1,name:'x',date:'2027-01-10',time:'',...o});return !f({remind:0}).includes('VALARM')&&f({remind:3}).includes('TRIGGER:-PT63H')&&f({remind:3,time:'10:00'}).includes('TRIGGER:-P3D')}));
 
+for(const device of ['iPhone 13','Desktop Chrome']){p=await open({device});await p.waitForTimeout(500);
+check('Hoy: las imágenes de las metas empiezan a la misma altura, en '+device,await p.evaluate(()=>new Set([...document.querySelectorAll('.hoy-goal')].map(b=>Math.round(b.querySelector('svg').getBoundingClientRect().top-b.getBoundingClientRect().top))).size===1))}
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
