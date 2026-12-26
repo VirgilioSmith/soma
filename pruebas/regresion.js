@@ -95,7 +95,7 @@ check('H17 el foco vuelve al botón',await p.evaluate(()=>!document.querySelecto
 check('H20 mapa accesible',await p.evaluate(()=>{show('salud');switchHealthTab('mapa');return document.querySelector('.body-svg').getAttribute('role')==='group'}));
 check('H21 zona ovalada marca lo agendado',await p.evaluate(()=>{state.events=[{id:2,cat:'health',name:'o',zone:'head',date:'2030-01-01',status:'planned',time:'',amount:0}];renderBody();return document.querySelector('ellipse[data-body-zone=head]').classList.contains('is-planned')}));
 p=await open();await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('quota')};v7Open()});await submit(p,{title:'x'},'v7Form');
-check('H13 un guardado fallido se ve',.startsWith('No se pudo guardar'));
+check('H13 un guardado fallido se ve',(await p.locator('#toast').textContent()).startsWith('No se pudo guardar'));
 p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amount:'1'});check('H24 nombre vacío avisa',await p.locator('#toast').textContent()==='Escribe qué hiciste');
 
 // Plantilla, perfil y píldora
