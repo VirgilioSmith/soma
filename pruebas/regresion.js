@@ -385,6 +385,15 @@ check('«Sin aviso» no pone aviso y los de todo el día suenan a las 9',await p
 for(const device of ['iPhone 13','Desktop Chrome']){p=await open({device});await p.waitForTimeout(500);
 check('Hoy: las imágenes de las metas empiezan a la misma altura, en '+device,await p.evaluate(()=>new Set([...document.querySelectorAll('.hoy-goal')].map(b=>Math.round(b.querySelector('svg').getBoundingClientRect().top-b.getBoundingClientRect().top))).size===1))}
 
+// Recorrido de interfaz: legibilidad y composición
+for(const device of ['iPhone 13','Desktop Chrome']){p=await open({device});await p.waitForTimeout(500);const chicos=[];
+for(const paso of [()=>show('hoy'),()=>show('salud'),()=>{switchHealthTab('mapa');zoneSelect('eyes')},()=>show('metas'),()=>document.querySelector('[data-own-goal]').click(),()=>eventModal(1),()=>registerCheck('eyes'),()=>quickSheet()]){await p.evaluate(paso);await p.waitForTimeout(250);
+ chicos.push(...await p.evaluate(()=>[...document.querySelectorAll('.view.active *,#modal:not([hidden]) *')].filter(e=>e.checkVisibility()&&!e.closest('svg,#hoyRing')&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&parseFloat(getComputedStyle(e).fontSize)<12).map(e=>e.tagName+'.'+e.className+':'+e.textContent.trim().slice(0,20))))}
+check('Ningún texto por debajo de 12 px, en '+device,!chicos.length,[...new Set(chicos)].slice(0,8));
+await p.evaluate(()=>eventModal(1));await p.waitForTimeout(250);check('Editar: los botones caben en una fila, en '+device,await p.evaluate(()=>new Set([...document.querySelectorAll('#modalForm .dialog-buttons .btn')].map(b=>b.offsetTop)).size===1))}
+await p.evaluate(()=>{closeDialog();show('hoy')});await p.waitForTimeout(500);await p.evaluate(()=>show('metas'));await p.waitForTimeout(400);await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(400);
+check('PC: el detalle de una meta está centrado',await p.evaluate(()=>{const r=document.getElementById('goalInspector').getBoundingClientRect();return r.width>600&&Math.abs(r.left-(document.documentElement.clientWidth-r.right))<3}));
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
