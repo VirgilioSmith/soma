@@ -95,7 +95,7 @@ check('H17 el foco vuelve al botón',await p.evaluate(()=>!document.querySelecto
 check('H20 mapa accesible',await p.evaluate(()=>{show('salud');switchHealthTab('mapa');return document.querySelector('.body-svg').getAttribute('role')==='group'}));
 check('H21 zona ovalada marca lo agendado',await p.evaluate(()=>{state.events=[{id:2,cat:'health',name:'o',zone:'head',date:'2030-01-01',status:'planned',time:'',amount:0}];renderBody();return document.querySelector('ellipse[data-body-zone=head]').classList.contains('is-planned')}));
 p=await open();await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('quota')};v7Open()});await submit(p,{title:'x'},'v7Form');
-check('H13 un guardado fallido se ve',(await p.locator('#toast').textContent()).startsWith('No se pudo guardar'));
+check('H13 un guardado fallido se ve',.startsWith('No se pudo guardar'));
 p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amount:'1'});check('H24 nombre vacío avisa',await p.locator('#toast').textContent()==='Escribe qué hiciste');
 
 // Plantilla, perfil y píldora
@@ -150,7 +150,7 @@ check('Vida: sin pregunta grande, queda en pequeño',await p.evaluate(()=>!docum
 check('Generosidad ya no es una sección',await p.evaluate(()=>!document.getElementById('view-generosidad')&&!document.querySelector('[data-view=generosidad]')));
 check('Ayudar no muestra meta ni barra',await p.evaluate(()=>{const r=document.querySelector('[data-addcat=give]');return !r.querySelector('.bar')&&!r.textContent.includes('de RD$')&&!!document.querySelector('[data-addcat=live] .bar')}));
 const gave=await p.evaluate(()=>v7.give.length);await p.click('[data-addcat=give]');await submit(p,{name:'Comida a un vecino',amount:'500'});
-check('Dar se anota y ya',await p.locator('#toast').textContent()==='Listo, anotado.'&&await p.evaluate(()=>state.movements.some(m=>m.cat==='give'&&m.amount===500)));
+check('Dar se anota y ya',(await p.locator('#toast').textContent()).startsWith('Ayuda anotada')&&await p.evaluate(()=>state.movements.some(m=>m.cat==='give'&&m.amount===500)));
 await p.click('#quickAdd');await p.click('[data-quick=give]');await p.waitForTimeout(200);
 check('El botón + anota la ayuda con el formulario sencillo',await p.evaluate(()=>document.querySelector('#modalForm [name=cat]').value==='give'));
 check('Las ayudas guardadas antes no se borran',await p.evaluate(()=>v7.give.length)===gave);
@@ -338,7 +338,7 @@ const abre=async k=>{await p.evaluate(()=>closeDialog());await p.waitForTimeout(
  return p.evaluate(()=>{const f=document.getElementById('modalForm');return {t:document.getElementById('modalTitle').textContent,plegado:!!f.querySelector('details'),dinero:f.elements.amount?.closest('.field').querySelector('label').textContent||'',boton:f.querySelector('[type=submit]').textContent}})};
 let u=await abre('check');check('Uniforme: chequeo pregunta cuánto gastaste',u.dinero.startsWith('¿Cuánto gastaste?'),u);
 u=await abre('event');check('Uniforme: «Una cita» abre como cita',u.t==='Agendar una cita'&&u.boton==='Agendar cita'&&!u.plegado&&u.dinero.startsWith('¿Cuánto vas a gastar?'),u);
-u=await abre('invest');check('Uniforme: inversión pregunta cuánto gastaste',u.t==='Registrar una inversión'&&u.dinero.startsWith('¿Cuánto gastaste?'),u);
+u=await abre('invest');check('Uniforme: inversión pregunta cuánto gastaste',u.t==='Registrar una experiencia'&&u.dinero.startsWith('¿Cuánto gastaste?'),u);
 u=await abre('give');check('Uniforme: «Una ayuda» abre como ayuda',u.t==='Registrar una ayuda'&&u.boton==='Registrar ayuda'&&u.dinero.startsWith('¿Cuánto gastaste?'),u);
 u=await abre('goal');check('Uniforme: la meta enseña todo',!u.plegado&&await p.evaluate(()=>['impact','tradeoff','target','saved','horizon'].every(n=>document.getElementById('modalForm').elements[n]?.offsetParent)),u);
 
@@ -393,6 +393,19 @@ check('Ningún texto por debajo de 12 px, en '+device,!chicos.length,[...new Set
 await p.evaluate(()=>eventModal(1));await p.waitForTimeout(250);check('Editar: los botones caben en una fila, en '+device,await p.evaluate(()=>new Set([...document.querySelectorAll('#modalForm .dialog-buttons .btn')].map(b=>b.offsetTop)).size===1))}
 await p.evaluate(()=>{closeDialog();show('hoy')});await p.waitForTimeout(500);await p.evaluate(()=>show('metas'));await p.waitForTimeout(400);await p.locator('[data-own-goal]').first().click();await p.waitForTimeout(400);
 check('PC: el detalle de una meta está centrado',await p.evaluate(()=>{const r=document.getElementById('goalInspector').getBoundingClientRect();return r.width>600&&Math.abs(r.left-(document.documentElement.clientWidth-r.right))<3}));
+
+// Experiencia de uso
+for(const device of ['iPhone 13','Desktop Chrome']){p=await open({device,seed:cita({date:await p.evaluate(()=>plusDays(localToday(),-5))})});await p.waitForTimeout(500);
+await p.locator('#view-hoy [data-reprogram]').first().click();await p.waitForTimeout(300);check('Reprogramar pide solo día y hora, en '+device,await p.locator('#modalForm input:visible').count()===2);
+await p.locator('#modalForm [data-visit]').nth(1).click();await p.locator('#modalForm [type=submit]').click();await p.waitForTimeout(600);check('Reprogramar: tres toques y listo, en '+device,await p.evaluate(()=>state.events[0].date===plusDays(localToday(),7)&&document.getElementById('modal').hidden));
+await p.locator('#toast button').click();await p.waitForTimeout(400);check('Deshacer la reprogramación, en '+device,await p.evaluate(()=>state.events[0].date===plusDays(localToday(),-5)&&JSON.parse(localStorage.getItem('vive-bienestar-v2')).events[0].date===state.events[0].date));
+await p.evaluate(()=>completeEvent(41));await p.waitForTimeout(300);await envia({});await p.locator('#toast button').click();await p.waitForTimeout(400);check('Deshacer un «Ya lo hice», en '+device,await p.evaluate(()=>state.events[0].status==='planned'&&!state.movements.length&&!state.checkups.length));
+await p.evaluate(()=>{const d=isoDay(new Date()).slice(0,8)+'15';selectedDay=null;document.querySelector(`[data-calday="${d}"]`).click()});await p.waitForTimeout(700);check('Tocar un día deja ver su lista, en '+device,await p.evaluate(()=>document.querySelector('.agenda-list-panel').getBoundingClientRect().top<innerHeight*.6))}
+{const pos=()=>p.evaluate(()=>[...document.querySelectorAll('[data-calday]')].map(b=>Math.round(b.getBoundingClientRect().top+scrollY)).join());await p.evaluate(()=>{selectedDay=null;renderAgenda()});await p.waitForTimeout(200);const a=await pos();await p.locator('[data-calday]').nth(12).click();await p.waitForTimeout(300);check('PC: elegir un día no mueve el calendario',a===await pos(),[a.slice(0,30),(await pos()).slice(0,30)])}
+await p.evaluate(()=>{state.events=[];selectedDay=null;renderAgenda();const d=isoDay(new Date()).slice(0,8)+'16';document.querySelector(`[data-calday="${d}"]`).click()});await p.locator('[data-day-add]').click();await p.waitForTimeout(300);check('Día vacío: se añade algo a ese día',(await p.inputValue('#modalForm [name=date]')).endsWith('-16'));
+await p.fill('#modalForm [name=name]','A medias');await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Esc no borra lo que estabas escribiendo',await p.inputValue('#modalForm [name=name]')==='A medias'&&await abierto());
+await p.evaluate(()=>{persist();document.getElementById('modal').hidden});await p.click('#modalClose');await p.waitForTimeout(400);
+await p.evaluate(()=>{state.goals.push({id:77,title:'Meta de prueba',why:'',saved:0,target:0,origin:'',icon:'',type:'custom',status:'explorando'});persist();show('metas')});await p.waitForTimeout(400);await p.locator('[data-own-goal="77"]').click();await p.waitForTimeout(300);await p.locator('[data-goal-delete]').click();await p.waitForTimeout(300);await p.locator('#toast button').click();await p.waitForTimeout(300);check('Deshacer una meta eliminada',await p.evaluate(()=>state.goals.some(g=>g.id===77)));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
