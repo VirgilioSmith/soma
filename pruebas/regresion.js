@@ -407,6 +407,11 @@ await p.fill('#modalForm [name=name]','A medias');await p.keyboard.press('Escape
 await p.evaluate(()=>{persist();document.getElementById('modal').hidden});await p.click('#modalClose');await p.waitForTimeout(400);
 await p.evaluate(()=>{state.goals.push({id:77,title:'Meta de prueba',why:'',saved:0,target:0,origin:'',icon:'',type:'custom',status:'explorando'});persist();show('metas')});await p.waitForTimeout(400);await p.locator('[data-own-goal="77"]').click();await p.waitForTimeout(300);await p.locator('[data-goal-delete]').click();await p.waitForTimeout(300);await p.locator('#toast button').click();await p.waitForTimeout(300);check('Deshacer una meta eliminada',await p.evaluate(()=>state.goals.some(g=>g.id===77)));
 
+// Carga con internet lento: sin saltos
+for(const device of ['iPhone 13','Desktop Chrome']){const c=await browser.newContext({...devices[device],serviceWorkers:'block'}),l=await c.newPage();await l.addInitScript(()=>{window.__s=0;new PerformanceObserver(x=>x.getEntries().forEach(e=>{if(!e.hadRecentInput)__s+=e.value})).observe({type:'layout-shift',buffered:true})});
+const n=await c.newCDPSession(l);await n.send('Network.enable');await n.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:90000});await l.goto(URL_);await l.waitForTimeout(1200);const salto=await l.evaluate(()=>__s);
+check('Carga lenta: la pantalla no salta, en '+device,salto<=.1&&await l.locator('#intelTitle').isVisible(),salto);await c.close()}
+
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
 await ctx.clock.setSystemTime(new Date('2030-02-01T08:00:00'));await q.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

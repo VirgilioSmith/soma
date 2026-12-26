@@ -19,6 +19,7 @@
 - El gasto de una cita y su chequeo se corrigen y se borran juntos.
 - Las citas repetidas ya no nacen vencidas.
 - Un toque fuera o la tecla Esc no borran lo escrito.
+- La pantalla ya no salta al cargar con internet lento.
 
 **Accesibilidad y pantallas**
 - Calendario manejable con el teclado, mejor contraste y nombres para lectores de pantalla.

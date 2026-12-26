@@ -31,6 +31,7 @@ soma organiza lo que anotas; no da diagnósticos ni sustituye a un profesional d
 | `iconos/` | Iconos de la app |
 | `pruebas/regresion.js` | Pruebas automáticas en teléfono y computadora |
 | `CAMBIOS.md` | Qué cambió en cada etapa |
+| `CERTIFICACION.md` | Revisión de calidad: resultados y reservas |
 
 ## Probar los cambios
 
