@@ -288,7 +288,7 @@ check('Chequeos: la cita vencida se dice atrasada',await p.evaluate(()=>document
 await p.locator('#bodyRegister').click();await p.waitForTimeout(300);await p.locator('[data-when="6"]').click();
 check('Chequeos: «En 6 meses» pone la fecha',await p.evaluate(()=>{const f=document.getElementById('modalForm');return f.elements.next.value===addMonths(f.elements.date.value,6)&&document.getElementById('modalTitle').textContent==='Registrar chequeo'}));
 await submit(p,{amount:'700'});await p.waitForTimeout(500);
-const made=await p.evaluate(()=>state.checkups.at(-1).id);await p.locator(`[data-check-edit="${made}"]`).click();await p.waitForTimeout(300);await submit(p,{name:'Revisión corregida',amount:'950'});await p.waitForTimeout(400);
+const made=await p.evaluate(()=>state.checkups.at(-1).id);await p.locator(`#view-salud [data-check-edit="${made}"]`).click();await p.waitForTimeout(300);await submit(p,{name:'Revisión corregida',amount:'950'});await p.waitForTimeout(400);
 check('Chequeos: corregir uno cambia también su monto en el mes',await p.evaluate(id=>{const c=state.checkups.find(x=>x.id===id),m=state.movements.filter(x=>x.checkId===id);return c.name==='Revisión corregida'&&c.amount===950&&m.length===1&&m[0].amount===950&&m[0].name===c.name},made));
 check('Chequeos: la lista por áreas marca lo atrasado',await p.evaluate(()=>{switchHealthTab('resumen');return document.querySelector('#vxBodyAreaList').textContent.includes('Atrasado')}));
 
@@ -352,6 +352,35 @@ check('Teclado: el calendario es una sola parada de Tab',await p.evaluate(()=>do
 const day=()=>p.evaluate(()=>document.activeElement.dataset.calday);await p.focus('#calendarDays [tabindex="0"]');const d0=await day();await p.keyboard.press('ArrowRight');const d1=await day();await p.keyboard.press('ArrowUp');const d2=await day();
 check('Teclado: las flechas mueven por días y semanas',d1>d0&&d2<d1,[d0,d1,d2]);
 check('Cada pantalla tiene su título principal',await p.evaluate(()=>['view-hoy','view-salud','view-metas','view-inicio'].every(v=>document.getElementById(v).querySelector('h1'))));
+
+// Caza de errores: cada uno se comprobó antes de corregirlo
+const envia=async v=>{await p.evaluate(v=>{const f=document.getElementById('modalForm');for(const k in v)f.elements[k].value=v[k];f.requestSubmit()},v);await p.waitForTimeout(600)};
+const donde=()=>p.evaluate(()=>currentView+'/'+healthTab+(history.state?.ficha?'/ficha':''));
+const hace=n=>p.evaluate(n=>plusDays(localToday(),-n),n);
+const cita=(o={})=>({[K]:JSON.stringify({...empty,events:[{id:41,name:'Vista anual',cat:'health',kind:'Vista',date:'2026-01-10',status:'planned',amount:1000,frequency:'Una vez',...o}]})});
+for(const device of ['iPhone 13','Desktop Chrome']){p=await open({device,seed:{[K]:JSON.stringify({...empty,checkups:[{id:31,zone:'ears',name:'Audición',date:'2026-01-05',amount:0}]})}});await p.waitForTimeout(500);
+ await p.click('#profileBtn');await p.waitForTimeout(400);await p.locator('[data-me-zone]').click();await p.waitForTimeout(800);check('Perfil: «Ver» abre la ficha, en '+device,await donde()==='salud/mapa/ficha',await donde());
+ await p.click('#backMap');await p.waitForTimeout(600);check('Ficha: «‹ Resumen» vuelve, en '+device,await donde()==='salud/resumen',await donde());
+ await p.evaluate(()=>show('hoy'));await p.waitForTimeout(500);await p.evaluate(()=>quickSheet());await p.waitForTimeout(400);await p.click('[data-quick=check]');await p.waitForTimeout(500);await p.click('#modalClose');await p.waitForTimeout(700);check('«+ Un chequeo» y cancelar te deja donde estabas, en '+device,(await donde()).startsWith('hoy'),await donde());
+ await p.evaluate(()=>quickSheet());await p.waitForTimeout(400);await p.click('[data-quick=check]');await p.waitForTimeout(500);await envia({zone:'heart',name:'Presión',amount:'50'});await p.waitForTimeout(400);
+ check('«+ Un chequeo» y guardar enseña su ficha, en '+device,await donde()==='salud/mapa/ficha'&&await p.locator('#bodyZoneTitle').textContent()==='Corazón',await donde())}
+await p.click('.soma-nav [data-view=salud]');await p.waitForTimeout(600);check('Tocar «Cuerpo» dentro de una ficha vuelve al resumen',await donde()==='salud/resumen',await donde());
+
+p=await open({seed:cita()});await p.waitForTimeout(500);await p.evaluate(()=>completeEvent(41));await p.waitForTimeout(300);await envia({date:await hace(3),amount:'1200'});
+check('Cita hecha: el calendario enseña lo que se gastó',await p.evaluate(()=>{calMonth='2026-01';renderAgenda();return document.getElementById('agendaEvents').textContent.includes('1,200')}));
+await p.evaluate(()=>eventModal(41));await p.waitForTimeout(300);await envia({amount:'1500'});check('Cita hecha: corregir el monto corrige el gasto y el chequeo',await p.evaluate(()=>state.movements[0].amount===1500&&state.checkups[0].amount===1500));
+await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.locator('#view-salud [data-check-edit]').click();await p.waitForTimeout(300);await envia({amount:'900'});check('Chequeo de una cita: corregirlo corrige el gasto',await p.evaluate(()=>state.movements[0].amount===900));
+await p.evaluate(()=>{window.confirm=()=>true;document.querySelector('#view-salud [data-check-delete]').click()});await p.waitForTimeout(300);check('Chequeo de una cita: borrarlo no deja el gasto suelto',await p.evaluate(()=>!state.checkups.length&&!state.movements.length&&state.events.length===1));
+
+p=await open({seed:cita({kind:'General',frequency:'Semanal'})});await p.waitForTimeout(500);await p.evaluate(()=>completeEvent(41));await p.waitForTimeout(300);await envia({date:await hace(3),zone:'heart'});
+check('Chequeo general: se elige el área y cuenta en Cuerpo',await p.evaluate(()=>state.checkups[0]?.zone==='heart'));
+check('Repetición atrasada: la siguiente no nace vencida',await p.evaluate(()=>state.events.length===2&&state.events[1].date>=localToday()));
+
+p=await open({device:'iPhone 13',seed:{[K]:JSON.stringify(empty)}});await p.waitForTimeout(500);await p.evaluate(()=>invest(null,'give'));await p.waitForTimeout(300);await envia({name:'Ayuda visible',amount:'300'});
+check('Una ayuda guardada se ve en el calendario',(await p.locator('#agendaEvents').innerText()).includes('Ayuda visible')&&await p.locator('#agendaListCount').textContent()==='1 actividad',await p.locator('#agendaEvents').innerText());
+await p.locator('#agendaEvents [data-editmove]').click();await p.waitForTimeout(300);check('Y se puede corregir',await p.locator('#modalTitle').textContent()==='Editar ayuda');await p.evaluate(()=>{window.confirm=()=>true});await p.click('#deleteMovement');await p.waitForTimeout(500);check('Y se puede eliminar',await p.evaluate(()=>state.movements.length===0));
+await p.evaluate(()=>registerCheck('ears'));await p.waitForTimeout(300);await envia({next:await hace(9)});check('Próxima visita antes del chequeo: avisa y no cierra',await p.evaluate(()=>!document.getElementById('modal').hidden&&!state.checkups.length&&document.getElementById('toast').textContent.includes('próxima visita')));
+check('«Sin aviso» no pone aviso y los de todo el día suenan a las 9',await p.evaluate(()=>{const f=o=>calendarFile({id:1,name:'x',date:'2027-01-10',time:'',...o});return !f({remind:0}).includes('VALARM')&&f({remind:3}).includes('TRIGGER:-PT63H')&&f({remind:3,time:'10:00'}).includes('TRIGGER:-P3D')}));
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);
