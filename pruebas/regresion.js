@@ -442,11 +442,21 @@ await p.locator('.line-card').first().click();await p.waitForTimeout(300);await 
 check('Línea de tiempo: izquierda va a lo anterior',(await p.locator('.line-view').innerText()).includes('Diagnóstico 3'));
 await p.keyboard.press('ArrowRight');check('Línea de tiempo: derecha vuelve a lo reciente y ahí termina',(await p.locator('.line-view').innerText()).includes('Caries')&&await p.locator('[data-line-move="1"]').isDisabled());
 await p.waitForTimeout(200);check('Archivos: el PDF se puede abrir',await p.evaluate(()=>[...document.querySelectorAll('.line-view [data-file-link]')].every(a=>a.href.startsWith('blob:'))));
+await p.locator('.line-view [data-photo]').click();await p.waitForTimeout(400);
+check('Imagen: se abre a pantalla completa y se acerca al tocarla',await p.evaluate(()=>{const v=document.getElementById('photoView'),i=document.getElementById('photoImg'),a=i.getBoundingClientRect().width;document.getElementById('photoZoom').click();return v.open&&i.naturalWidth===1600&&i.getBoundingClientRect().width>a*2}));
+await p.goBack();await p.waitForTimeout(300);check('Imagen: atrás vuelve al registro, no lo cierra',await p.evaluate(()=>!document.getElementById('photoView').open&&!document.getElementById('modal').hidden&&!!document.querySelector('.line-view')));
+await p.locator('.line-view [data-photo]').click();await p.waitForTimeout(300);await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Imagen: Esc también vuelve al registro',await p.evaluate(()=>!document.getElementById('photoView').open&&!document.getElementById('modal').hidden));
+{const bajadas=[];p.on('download',d=>bajadas.push(d.suggestedFilename()));await p.locator('[data-share]').click();await p.waitForTimeout(700);check('Archivos: se pueden sacar de soma con su fecha',bajadas.length===2&&bajadas.every(n=>n.startsWith('2026-01-10'))&&bajadas.some(n=>n.endsWith('.pdf')),bajadas)}
 await p.click('#modalClose');const guardados=()=>p.evaluate(()=>fileDo('readonly',o=>o.count()));
 await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);const antes=await guardados();await p.locator('#toast button').click();await p.waitForTimeout(400);
 check('Archivos: «Deshacer» los recupera',antes===2&&await p.locator('.line-card img').count()===1);
 await p.reload();await p.waitForTimeout(600);const sigue=await guardados();await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(700);
 check('Archivos: lo borrado se elimina del teléfono, lo guardado no',sigue===2&&await guardados()===0,[sigue,await guardados()]);
+
+// Confirmar una cita con su resultado
+p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:6,cat:'health',tipo:'analisis',zone:'heart',name:'Laboratorio · Corazón',date:'2026-01-02',status:'planned',amount:0}]})}});
+await p.evaluate(()=>completeEvent(6));await p.waitForTimeout(300);await p.setInputFiles('#fileInput',{name:'resultado.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')});await p.waitForTimeout(400);await submit(p,{dx:'Colesterol normal'});
+check('Confirmar una cita guarda también su PDF',await p.evaluate(()=>{const c=state.checkups[0];return c.files.length===1&&c.files[0].type==='pdf'&&c.dx==='Colesterol normal'}));
 
 // Ficha: lo tuyo primero y todo se toca
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:5,cat:'health',zone:'mouth',name:'Limpieza',date:'2026-01-02',status:'planned',amount:0}]})}});

@@ -8,6 +8,8 @@
 - Línea de tiempo en cada zona, con izquierda y derecha para pasar de una fecha a otra.
 - En la ficha, tu línea de tiempo va antes que los consejos, y el último chequeo y la próxima cita se abren al tocarlos.
 - Hasta 4 imágenes o PDF por registro, guardados solo en el dispositivo.
+- Las imágenes se amplían a pantalla completa, y los archivos se pueden compartir o descargar.
+- Al confirmar una cita se puede adjuntar su resultado.
 - Historial por año, con filtro por tipo.
 
 **Experiencia de uso**
