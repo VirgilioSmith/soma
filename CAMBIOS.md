@@ -31,6 +31,7 @@
 **Accesibilidad y pantallas**
 - Calendario manejable con el teclado, mejor contraste y nombres para lectores de pantalla.
 - Teléfono en horizontal y pantallas de 320 px.
+- Historial, áreas del cuerpo y ficha adaptados a teléfono, tableta y computadora.
 
 **Retirado**
 - «Invertir en mí»: sus registros se conservan como experiencias.

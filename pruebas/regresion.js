@@ -448,6 +448,15 @@ check('Archivos: «Deshacer» los recupera',antes===2&&await p.locator('.line-ca
 await p.reload();await p.waitForTimeout(600);const sigue=await guardados();await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(700);
 check('Archivos: lo borrado se elimina del teléfono, lo guardado no',sigue===2&&await guardados()===0,[sigue,await guardados()]);
 
+// Adaptable: historial y ficha en cada tamaño
+p=await open({device:'Desktop Chrome',seed:{[K]:JSON.stringify({...empty,checkups:[{id:1,zone:'mouth',tipo:'imagen',name:'Imagen · Boca y dientes',dx:'Caries en dos piezas del lado derecho',date:'2026-05-01',amount:25000}]})}});
+for(const [w,h] of [[320,568],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]){await p.setViewportSize({width:w,height:h});await p.evaluate(()=>{show('salud');switchHealthTab('resumen')});await p.waitForTimeout(250);
+const r=await p.evaluate(()=>{const row=document.querySelector('#healthHistory .check-open').getBoundingClientRect(),box=document.getElementById('healthHistory').getBoundingClientRect(),g=[...document.querySelectorAll('.vx-body-group')].map(e=>e.getBoundingClientRect()),n=document.querySelector('.soma-nav').getBoundingClientRect();return {texto:row.width/box.width,hueco:Math.round(Math.max(...g.map(x=>x.right))-g.at(-1).right),menu:n.top,centro:Math.abs(n.left+n.width/2-innerWidth/2),desborde:document.documentElement.scrollWidth-innerWidth}});
+check('Adaptable: Cuerpo aprovecha el ancho a '+w+' px',r.texto>.65&&r.hueco<=1&&r.desborde<=0&&(w<761||(r.menu<40&&r.centro<12)),r);
+await p.evaluate(()=>{switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(250);
+const f=await p.evaluate(()=>{const a=document.querySelector('.ficha-hero').getBoundingClientRect(),l=document.getElementById('bodyCheckHistory').getBoundingClientRect();return {lado:l.left>=a.right,desborde:document.documentElement.scrollWidth-innerWidth}});
+check('Adaptable: la línea de tiempo va '+(w>960?'al lado':'debajo')+' a '+w+' px',f.lado===(w>960)&&f.desborde<=0,f)}
+
 // Carga con internet lento: sin saltos
 for(const device of ['iPhone 13','Desktop Chrome']){const c=await browser.newContext({...devices[device],serviceWorkers:'block'}),l=await c.newPage();await l.addInitScript(()=>{window.__s=0;new PerformanceObserver(x=>x.getEntries().forEach(e=>{if(!e.hadRecentInput)__s+=e.value})).observe({type:'layout-shift',buffered:true})});
 const n=await c.newCDPSession(l);await n.send('Network.enable');await n.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:90000});await l.goto(URL_);await l.waitForTimeout(1200);const salto=await l.evaluate(()=>__s);
