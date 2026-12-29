@@ -370,7 +370,7 @@ p=await open({seed:cita()});await p.waitForTimeout(500);await p.evaluate(()=>com
 check('Cita hecha: el calendario enseña lo que se gastó',await p.evaluate(()=>{calMonth='2026-01';renderAgenda();return document.getElementById('agendaEvents').textContent.includes('1,200')}));
 await p.evaluate(()=>eventModal(41));await p.waitForTimeout(300);await envia({amount:'1500'});check('Cita hecha: corregir el monto corrige el gasto y el chequeo',await p.evaluate(()=>state.movements[0].amount===1500&&state.checkups[0].amount===1500));
 await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.locator('#bodyCheckHistory [data-check-view]').click();await p.locator('#modalForm [data-check-edit]').click();await p.waitForTimeout(300);await envia({amount:'900'});check('Chequeo de una cita: corregirlo corrige el gasto',await p.evaluate(()=>state.movements[0].amount===900));
-await p.evaluate(()=>{window.confirm=()=>true;document.querySelector('#view-salud [data-check-delete]').click()});await p.waitForTimeout(300);check('Chequeo de una cita: borrarlo no deja el gasto suelto',await p.evaluate(()=>!state.checkups.length&&!state.movements.length&&state.events.length===1));
+await p.evaluate(()=>{window.confirm=()=>true;document.querySelector('#view-salud [data-check-view]').click();document.querySelector('.line-del').click()});await p.waitForTimeout(300);check('Chequeo de una cita: borrarlo no deja el gasto suelto',await p.evaluate(()=>!state.checkups.length&&!state.movements.length&&state.events.length===1));
 
 p=await open({seed:cita({kind:'General',frequency:'Semanal'})});await p.waitForTimeout(500);await p.evaluate(()=>completeEvent(41));await p.waitForTimeout(300);await envia({date:await hace(3),zone:'heart'});
 check('Chequeo general: se elige el área y cuenta en Cuerpo',await p.evaluate(()=>state.checkups[0]?.zone==='heart'));
@@ -448,9 +448,9 @@ await p.goBack();await p.waitForTimeout(300);check('Imagen: atrás vuelve al reg
 await p.locator('.line-view [data-photo]').click();await p.waitForTimeout(300);await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Imagen: Esc también vuelve al registro',await p.evaluate(()=>!document.getElementById('photoView').open&&!document.getElementById('modal').hidden));
 {const bajadas=[];p.on('download',d=>bajadas.push(d.suggestedFilename()));await p.locator('[data-share]').click();await p.waitForTimeout(700);check('Archivos: se pueden sacar de soma con su fecha',bajadas.length===2&&bajadas.every(n=>n.startsWith('2026-01-10'))&&bajadas.some(n=>n.endsWith('.pdf')),bajadas)}
 await p.click('#modalClose');const guardados=()=>p.evaluate(()=>fileDo('readonly',o=>o.count()));
-await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);const antes=await guardados();await p.locator('#toast button').click();await p.waitForTimeout(400);
+await p.locator('#bodyCheckHistory [data-check-view]').first().click();await p.locator('.line-del').click();await p.waitForTimeout(300);const antes=await guardados();await p.locator('#toast button').click();await p.waitForTimeout(400);
 check('Archivos: «Deshacer» los recupera',antes===2&&await p.locator('.line-card img').count()===1);
-await p.reload();await p.waitForTimeout(600);const sigue=await guardados();await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(700);
+await p.reload();await p.waitForTimeout(600);const sigue=await guardados();await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.locator('#bodyCheckHistory [data-check-view]').first().click();await p.locator('.line-del').click();await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(700);
 check('Archivos: lo borrado se elimina del teléfono, lo guardado no',sigue===2&&await guardados()===0,[sigue,await guardados()]);
 
 // Confirmar una cita con su resultado
@@ -469,6 +469,16 @@ check('La hora se lee en 12 horas',await p.evaluate(()=>[hora('00:05'),hora('12:
 // Historial: registrar desde arriba
 p=await open({});await p.evaluate(()=>{show('salud')});await p.waitForTimeout(300);await p.click('#histNew',{timeout:5000});await p.waitForTimeout(300);
 check('Historial: el botón de arriba abre el registro',await p.locator('#modalTitle').textContent()==='Registrar chequeo');
+
+// Registrar: el área se elige y una cita pendiente no se anota dos veces
+p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:8,cat:'health',tipo:'consulta',zone:'mouth',name:'Consulta · Boca y dientes',date:'2026-01-05',status:'planned',amount:0}]})}});
+await p.evaluate(()=>show('salud'));await p.waitForTimeout(200);await p.click('#histNew');await p.waitForTimeout(300);await submit(p,{amount:'10'});
+check('Registrar: sin elegir área no se guarda en una al azar',await p.evaluate(()=>!state.checkups.length&&!document.getElementById('modal').hidden&&document.querySelector('#modalForm [name=zone]').value===''));
+await p.selectOption('#modalForm [name=zone]','heart');const sinCita=await p.locator('.cita-pendiente').isVisible();await p.selectOption('#modalForm [name=zone]','mouth');
+check('Registrar: avisa de la cita pendiente solo en su área',!sinCita&&await p.locator('.cita-pendiente').isVisible());
+await p.locator('.cita-pendiente button').click();await p.waitForTimeout(300);await submit(p,{amount:'500'});
+check('Registrar: «Es esta» confirma la cita, sin duplicar',await p.evaluate(()=>state.events[0].status==='done'&&state.checkups.length===1&&state.checkups[0].zone==='mouth'));
+await p.evaluate(()=>{switchHealthTab('mapa');zoneSelect('mouth');registerCheck(zoneInView())});await p.waitForTimeout(200);check('Registrar: desde una ficha ya viene su área',await p.evaluate(()=>document.querySelector('#modalForm [name=zone]').value==='mouth'));
 
 // Ficha: lo tuyo primero y todo se toca
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:5,cat:'health',zone:'mouth',name:'Limpieza',date:'2026-01-02',status:'planned',amount:0}]})}});
