@@ -6,6 +6,7 @@
 - Los tipos son una lista cerrada: chequeo, consulta, seguimiento, laboratorio, imagen, procedimiento, cirugía, vacuna, terapia y urgencia.
 - Cada registro admite un diagnóstico breve e información de referencia.
 - Línea de tiempo en cada zona, con izquierda y derecha para pasar de una fecha a otra.
+- En la ficha, tu línea de tiempo va antes que los consejos, y el último chequeo y la próxima cita se abren al tocarlos.
 - Hasta 4 imágenes o PDF por registro, guardados solo en el dispositivo.
 - Historial por año, con filtro por tipo.
 

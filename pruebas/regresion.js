@@ -448,6 +448,15 @@ check('Archivos: «Deshacer» los recupera',antes===2&&await p.locator('.line-ca
 await p.reload();await p.waitForTimeout(600);const sigue=await guardados();await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(700);
 check('Archivos: lo borrado se elimina del teléfono, lo guardado no',sigue===2&&await guardados()===0,[sigue,await guardados()]);
 
+// Ficha: lo tuyo primero y todo se toca
+p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:5,cat:'health',zone:'mouth',name:'Limpieza',date:'2026-01-02',status:'planned',amount:0}]})}});
+await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(400);
+check('Ficha vacía: invita a empezar, antes que los consejos',await p.evaluate(()=>{const a=document.querySelector('.line-empty'),b=document.querySelector('.body-talk');return !!a&&a.getBoundingClientRect().top<b.getBoundingClientRect().top}));
+await p.click('[data-kpi=next]');await p.waitForTimeout(300);check('Ficha: la cita atrasada se toca y se resuelve ahí',await p.locator('#modalForm [data-complete="5"]').isVisible()&&await p.locator('#modalForm [data-reprogram="5"]').isVisible());
+await p.click('#modalClose');await p.waitForTimeout(300);await p.click('.line-empty');await p.waitForTimeout(300);await submit(p,{dx:'Todo bien'});await p.waitForTimeout(500);
+check('Ficha: lo recién guardado se señala en la línea',await p.locator('.line-card.is-new').count()===1);
+await p.click('[data-kpi=last]');await p.waitForTimeout(300);check('Ficha: el último chequeo se abre al tocarlo',(await p.locator('.line-view').innerText()).includes('Todo bien')&&await p.evaluate(()=>document.getElementById('modal').contains(document.activeElement)));
+
 // Adaptable: historial y ficha en cada tamaño
 p=await open({device:'Desktop Chrome',seed:{[K]:JSON.stringify({...empty,checkups:[{id:1,zone:'mouth',tipo:'imagen',name:'Imagen · Boca y dientes',dx:'Caries en dos piezas del lado derecho',date:'2026-05-01',amount:25000}]})}});
 for(const [w,h] of [[320,568],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]){await p.setViewportSize({width:w,height:h});await p.evaluate(()=>{show('salud');switchHealthTab('resumen')});await p.waitForTimeout(250);
