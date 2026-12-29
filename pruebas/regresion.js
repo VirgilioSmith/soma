@@ -466,6 +466,10 @@ check('Hoy: las atrasadas y la siguiente siguen a un toque',await p.evaluate(()=
 check('Actividades: grupos en orden, sin perder ninguna',await p.evaluate(()=>{const t=localToday(),b=state.events[1];state.events=[{...b,id:1,name:'Hecha',status:'done'},{...b,id:2,name:'De hoy'},{...b,id:3,name:'Otra de hoy',time:'08:00'}];renderAgenda();const g=[...document.querySelectorAll('.agenda-group')].map(x=>x.textContent),n=[...document.querySelectorAll('#agendaEvents .name')].map(x=>x.textContent);return g.join()==='Hoy,Ya pasó'&&n.join()==='Otra de hoy,De hoy,Hecha'}));
 check('La hora se lee en 12 horas',await p.evaluate(()=>[hora('00:05'),hora('12:00'),hora('16:30'),hora('')].join('|')==='12:05 a. m.|12:00 p. m.|4:30 p. m.|'));
 
+// Historial: registrar desde arriba
+p=await open({});await p.evaluate(()=>{show('salud')});await p.waitForTimeout(300);await p.click('#histNew',{timeout:5000});await p.waitForTimeout(300);
+check('Historial: el botón de arriba abre el registro',await p.locator('#modalTitle').textContent()==='Registrar chequeo');
+
 // Ficha: lo tuyo primero y todo se toca
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:5,cat:'health',zone:'mouth',name:'Limpieza',date:'2026-01-02',status:'planned',amount:0}]})}});
 await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(400);

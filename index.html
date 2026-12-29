@@ -1872,6 +1872,8 @@ button.file-box{padding:0;width:100%;cursor:zoom-in;font:inherit}
 .line-view .line-dx{margin:4px 0 0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.line-view .line-files.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .agenda-group{margin:18px 0 2px;font-family:inherit;font-size:12px;font-weight:700;line-height:1.3;letter-spacing:0;color:var(--muted)}.agenda-group:first-child{margin-top:6px}.agenda-group+.agenda-entry{border-top:0}
 .day.today .n{margin-bottom:0}
+.health-history-head h3{margin-right:auto}.health-history-head{margin-bottom:14px}#histNew{min-height:44px;white-space:nowrap}
+@media(max-width:760px){.health-history-head{flex-wrap:wrap}.health-history-head label{order:3}#histNew span{display:none}}
 </style>
 </head>
 <body>
@@ -1907,7 +1909,7 @@ button.file-box{padding:0;width:100%;cursor:zoom-in;font:inherit}
 <div aria-label="Aspectos de salud" class="health-tabs" role="tablist"><button aria-selected="true" data-health-tab="resumen" role="tab" type="button">✳ Resumen de mi cuerpo</button><button aria-selected="false" data-health-tab="mapa" role="tab" type="button">◉ Mi cuerpo</button></div>
 <div class="health-panel active" id="health-panel-resumen" role="tabpanel">
 <div class="vx-body-summary-grid"><article class="panel vx-body-tracker"><div class="vx-body-tracker-head"><span class="eyebrow">UN REGISTRO PARA CADA ZONA</span><h3>Resumen por área</h3></div><div id="vxBodyAreaList"></div></article></div>
-<article class="panel health-history"><div class="health-history-head"><h3>Historial de salud</h3><label><span class="sr-only">Filtrar por tipo</span><select id="histTipo"></select></label></div><div id="healthHistory"></div></article>
+<article class="panel health-history"><div class="health-history-head"><h3>Historial de salud</h3><label><span class="sr-only">Filtrar por tipo</span><select id="histTipo"></select></label><button type="button" class="btn primary sm" id="histNew" aria-label="Registrar chequeo">＋ Registrar<span>&nbsp;chequeo</span></button></div><div id="healthHistory"></div></article>
 <div class="vx-note">«Sin chequeos» solo significa que no has anotado ninguno ahí. <span class="demo-only">Los datos de ejemplo no son registros médicos reales.</span></div>
 </div>
 <div class="health-panel" id="health-panel-mapa" role="tabpanel">
@@ -2277,7 +2279,7 @@ function fallbackCopy(s){const ta=document.createElement('textarea');ta.value=s;
 // Los nuevos controles se integran sin reemplazar los manejadores anteriores.
 document.addEventListener('click',e=>{const part=e.target.closest('[data-body-zone]');if(part){zoneSelect(part.dataset.bodyZone);return}let b=e.target.closest('button');if(!b)return;if(b.dataset.healthTab){switchHealthTab(b.dataset.healthTab);return}if(b.dataset.goalId){selectedGoal=Number(b.dataset.goalId);renderGoals();return}if(b.dataset.goalEdit){goalModal(Number(b.dataset.goalEdit));return}if(b.dataset.goalCopy){copyGoalForAI(Number(b.dataset.goalCopy));return}if(b.dataset.goalPause){let g=goalMeta(b.dataset.goalPause);if(g){g.status=g.status==='pausada'?'explorando':'pausada';persist()}return}if(b.dataset.goalTemplate){newGoalFromTemplate(b.dataset.goalTemplate);return}});
 document.addEventListener('keydown',e=>{const a=e.target.closest?.('[data-body-zone]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoneSelect(a.dataset.bodyZone)}});
-$('bodyFront').onclick=()=>{bodySide='front';renderBody()};$('bodyBack').onclick=()=>{bodySide='back';renderBody()};$('bodyRegister').onclick=()=>registerCheck();$('bodySchedule').onclick=()=>scheduleCheck();$('healthNewCheck').onclick=()=>registerCheck();$('goalNew').onclick=()=>goalModal();
+$('bodyFront').onclick=()=>{bodySide='front';renderBody()};$('bodyBack').onclick=()=>{bodySide='back';renderBody()};$('bodyRegister').onclick=()=>registerCheck();$('bodySchedule').onclick=()=>scheduleCheck();$('healthNewCheck').onclick=$('histNew').onclick=()=>registerCheck();$('goalNew').onclick=()=>goalModal();
 
 render();
 
