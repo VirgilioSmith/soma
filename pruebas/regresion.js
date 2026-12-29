@@ -218,7 +218,7 @@ p=await open({device:'Desktop Chrome'});await p.waitForTimeout(500);
 check('Computadora: la barra sigue arriba, sin píldora',await p.evaluate(()=>{const n=document.querySelector('.soma-nav').getBoundingClientRect();return n.top<80&&!document.getElementById('smartPill').getClientRects().length&&!!document.getElementById('topAdd').getClientRects().length&&document.querySelectorAll('.soma-nav [data-view]').length===2}));
 
 p=await open();await p.waitForTimeout(400);await p.click('#quickAdd');
-check('El menú + trae un icono en cada opción',await p.locator('.quick-icons [data-quick] svg').count()===5);
+check('El menú + trae un icono en cada opción',await p.locator('.quick-icons [data-quick] svg').count()===6);
 await p.click('[data-quick=check]');await p.waitForTimeout(400);await p.focus('#modalForm [name=amount]');
 check('El 0 del monto no hay que borrarlo',await p.evaluate(()=>{const i=document.querySelector('#modalForm [name=amount]');return i.value===''&&i.inputMode==='decimal'}));
 await p.focus('#modalForm [name=dx]');check('Y vuelve si no escribes nada',await p.evaluate(()=>document.querySelector('#modalForm [name=amount]').value==='0'));
@@ -468,10 +468,10 @@ check('La hora se lee en 12 horas',await p.evaluate(()=>[hora('00:05'),hora('12:
 
 // Historial: registrar desde arriba
 p=await open({});await p.evaluate(()=>{show('salud')});await p.waitForTimeout(300);
-check('Historial: no ocupa el resumen',!await p.locator('.health-history').isVisible()&&await p.locator('#vxBodyAreaList').isVisible());
-await p.click('#histOpen',{timeout:5000});await p.waitForTimeout(200);check('Historial: el botón de arriba lo abre solo a él',await p.locator('.health-history').isVisible()&&!await p.locator('#vxBodyAreaList').isVisible()&&!await p.locator('#healthNewCheck').isVisible());
-await p.locator('#healthHistory [data-check-view]').first().click();await p.waitForTimeout(300);await p.click('#modalClose');await p.waitForTimeout(400);check('Historial: cerrar un registro te deja en el historial',await p.locator('.health-history').isVisible());
-await p.goBack();await p.waitForTimeout(300);check('Historial: atrás vuelve al resumen',!await p.locator('.health-history').isVisible()&&await p.evaluate(()=>currentView==='salud'));
+check('Historial: no ocupa el resumen',!await p.locator('#healthHistory').isVisible()&&await p.locator('#vxBodyAreaList').isVisible());
+await p.click('#histOpen',{timeout:5000});await p.waitForTimeout(200);check('Historial: el botón de arriba lo abre solo a él',await p.locator('#healthHistory').isVisible()&&!await p.locator('#vxBodyAreaList').isVisible()&&!await p.locator('#healthNewCheck').isVisible());
+await p.locator('#healthHistory [data-check-view]').first().click();await p.waitForTimeout(300);await p.click('#modalClose');await p.waitForTimeout(400);check('Historial: cerrar un registro te deja en el historial',await p.locator('#healthHistory').isVisible());
+await p.goBack();await p.waitForTimeout(300);check('Historial: atrás vuelve al resumen',!await p.locator('#healthHistory').isVisible()&&await p.evaluate(()=>currentView==='salud'));
 await p.click('#histOpen');await p.click('#histBack');await p.waitForTimeout(300);check('Historial: «Resumen» también',await p.locator('#vxBodyAreaList').isVisible());
 await p.click('#histOpen');await p.waitForTimeout(200);await p.evaluate(()=>show('hoy'));await p.waitForTimeout(500);await p.evaluate(()=>show('salud'));await p.waitForTimeout(400);check('Historial: al ir a Hoy y volver, Cuerpo abre en el resumen',await p.locator('#vxBodyAreaList').isVisible());
 await p.click('#histOpen');await p.waitForTimeout(200);await p.click('#histNew',{timeout:5000});await p.waitForTimeout(300);
@@ -487,12 +487,28 @@ await p.locator('.cita-pendiente button').click();await p.waitForTimeout(300);aw
 check('Registrar: «Es esta» confirma la cita, sin duplicar',await p.evaluate(()=>state.events[0].status==='done'&&state.checkups.length===1&&state.checkups[0].zone==='mouth'));
 await p.evaluate(()=>{switchHealthTab('mapa');zoneSelect('mouth');registerCheck(zoneInView())});await p.waitForTimeout(200);check('Registrar: desde una ficha ya viene su área',await p.evaluate(()=>document.querySelector('#modalForm [name=zone]').value==='mouth'));
 
+// Mi peso
+p=await open({seed:{[K]:JSON.stringify(empty)}});await p.evaluate(()=>show('salud'));await p.waitForTimeout(200);await p.click('#pesoOpen');await p.waitForTimeout(200);
+check('Peso: vacío invita a anotar',await p.locator('#weightBox .line-empty').isVisible()&&!await p.locator('#vxBodyAreaList').isVisible());
+await p.click('#weightBox .line-empty');await p.waitForTimeout(200);await submit(p,{weight:'180',date:'2026-01-10'});await p.waitForTimeout(300);
+await p.click('#pesoNew');await p.waitForTimeout(200);await submit(p,{weight:'177.5',date:'2026-02-10'});await p.waitForTimeout(300);
+check('Peso: guarda libras exactas, dibuja la evolución y dice el cambio',await p.evaluate(()=>{const t=document.getElementById('weightBox').innerText;return !!document.querySelector('#weightChart polyline')&&t.includes('177.5')&&t.includes('180 lb')&&t.includes('−2.5 lb')&&state.weights[0].kg===81.647}));
+await p.click('#pesoNew');await p.waitForTimeout(200);await submit(p,{weight:'0.2'});check('Peso: un valor imposible no se guarda',await p.evaluate(()=>state.weights.length===2&&!document.getElementById('modal').hidden));
+await submit(p,{weight:'176',date:'2026-02-10'});await p.waitForTimeout(300);check('Peso: el mismo día se cambia, no se repite',await p.evaluate(()=>state.weights.length===2&&toUnit(state.weights[1].kg)===176));
+await p.locator('#toast button').click();await p.waitForTimeout(300);check('Peso: y se puede deshacer',await p.evaluate(()=>toUnit(state.weights[1].kg)===177.5));
+await p.locator('[data-weight]').first().click();await p.waitForTimeout(200);await submit(p,{weight:'80',unit:'kg'});await p.waitForTimeout(300);check('Peso: en kilos se convierte todo',(await p.locator('#weightBox').innerText()).includes('81.6 kg')&&(await p.locator('.weight-now').innerText()).includes('80'));
+await p.reload();await p.waitForTimeout(600);await p.evaluate(()=>{show('salud');openPane('peso')});await p.waitForTimeout(300);check('Peso: sigue ahí al recargar',await p.locator('[data-weight]').count()===2);
+await p.evaluate(()=>{window.confirm=()=>true});await p.locator('[data-weight]').first().click();await p.waitForTimeout(200);await p.click('[data-weight-delete]');await p.waitForTimeout(400);check('Peso: se puede borrar y sigues en Mi peso',await p.evaluate(()=>state.weights.length===1&&paneOn()==='peso'));
+await p.goBack();await p.waitForTimeout(300);check('Peso: atrás vuelve al resumen',await p.locator('#vxBodyAreaList').isVisible());
+await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);await p.evaluate(()=>quickSheet());await p.waitForTimeout(300);await p.click('[data-quick=weight]');await p.waitForTimeout(400);await submit(p,{weight:'79',unit:'kg'});await p.waitForTimeout(500);await p.locator('#toast button').click();await p.waitForTimeout(500);check('Peso: desde «+» se guarda y «Ver» lo abre',await p.locator('.weight-now').isVisible()&&await p.evaluate(()=>state.weights.length===2));
+p=await open({seed:{[K]:JSON.stringify({...empty,weights:[{id:1,date:'2026-01-01',kg:'<img src=x>'},{id:2,date:'2026-01-02',kg:70},null]})}});check('Peso: un dato dañado se aparta y queda copia',await p.evaluate(()=>state.weights.length===1&&JSON.parse(localStorage.getItem('soma-recuperacion')).length===1));
+
 // Ficha: lo tuyo primero y todo se toca
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:5,cat:'health',zone:'mouth',name:'Limpieza',date:'2026-01-02',status:'planned',amount:0}]})}});
 await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(400);
-check('Ficha vacía: invita a empezar, antes que los consejos',await p.evaluate(()=>{const a=document.querySelector('.line-empty'),b=document.querySelector('.body-talk');return !!a&&a.getBoundingClientRect().top<b.getBoundingClientRect().top}));
+check('Ficha vacía: invita a empezar, antes que los consejos',await p.evaluate(()=>{const a=document.querySelector('#bodyCheckHistory .line-empty'),b=document.querySelector('.body-talk');return !!a&&a.getBoundingClientRect().top<b.getBoundingClientRect().top}));
 await p.click('[data-kpi=next]');await p.waitForTimeout(300);check('Ficha: la cita atrasada se toca y se resuelve ahí',await p.locator('#modalForm [data-complete="5"]').isVisible()&&await p.locator('#modalForm [data-reprogram="5"]').isVisible());
-await p.click('#modalClose');await p.waitForTimeout(300);await p.click('.line-empty');await p.waitForTimeout(300);await submit(p,{dx:'Todo bien'});await p.waitForTimeout(500);
+await p.click('#modalClose');await p.waitForTimeout(300);await p.click('#bodyCheckHistory .line-empty');await p.waitForTimeout(300);await submit(p,{dx:'Todo bien'});await p.waitForTimeout(500);
 check('Ficha: lo recién guardado se señala en la línea',await p.locator('.line-card.is-new').count()===1);
 await p.click('[data-kpi=last]');await p.waitForTimeout(300);check('Ficha: el último chequeo se abre al tocarlo',(await p.locator('.line-view').innerText()).includes('Todo bien')&&await p.evaluate(()=>document.getElementById('modal').contains(document.activeElement)));
 

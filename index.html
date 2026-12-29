@@ -1888,13 +1888,25 @@ button.file-box{padding:0;width:100%;cursor:zoom-in;font:inherit}
 @media(max-width:760px){.health-history .check-open{padding-inline:2px;gap:12px}}
 @media(hover:hover){.health-history .check-open:hover{background:var(--mint)}.health-history .check-open:hover .row-icon{background:var(--surface)}}
 /* Historial aparte: en el resumen no se ve; abierto, solo él */
-#histBack,#health-panel-resumen:not(.ver-historial) .health-history{display:none}
-#health-panel-resumen.ver-historial>:not(.health-history):not(#histBack){display:none}
-#health-panel-resumen.ver-historial #histBack{display:inline-flex;min-height:44px;margin-bottom:10px;padding-inline:18px;border:1px solid var(--line);border-radius:100px;background:var(--surface);color:var(--green);font-weight:700}
-#view-salud:has(#health-panel-resumen.active.ver-historial) .view-intro{display:none!important}.health-history{margin-top:0}#histTitle:focus{outline:none}
-#view-salud .view-intro #histOpen{min-height:48px;padding-inline:22px;border:1px solid rgba(247,242,234,.4);border-radius:100px;background:rgba(247,242,234,.1);color:#f7f2ea;font-weight:700}#healthNewCheck{gap:4px}
-@media(max-width:760px){#view-salud .view-intro .intro-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#view-salud .view-intro .intro-actions .btn{width:100%;padding-inline:10px;justify-content:center;white-space:nowrap}#healthNewCheck{order:-1}#healthNewCheck span{display:none}}
-@media(hover:hover){#view-salud .view-intro #histOpen:hover{background:rgba(247,242,234,.2)}}
+#histBack,#health-panel-resumen .health-history{display:none}
+#health-panel-resumen.ver-historial .health-history:not(.weight-panel),#health-panel-resumen.ver-peso .weight-panel{display:block}
+#health-panel-resumen:is(.ver-historial,.ver-peso)>:not(.health-history):not(#histBack){display:none}
+#health-panel-resumen:is(.ver-historial,.ver-peso) #histBack{display:inline-flex;min-height:44px;margin-bottom:10px;padding-inline:18px;border:1px solid var(--line);border-radius:100px;background:var(--surface);color:var(--green);font-weight:700}
+#view-salud:has(#health-panel-resumen.active:is(.ver-historial,.ver-peso)) .view-intro{display:none!important}.health-history{margin-top:0}#histTitle:focus,#pesoTitle:focus{outline:none}
+#view-salud .view-intro :is(#histOpen,#pesoOpen){min-height:48px;padding-inline:22px;border:1px solid rgba(247,242,234,.4);border-radius:100px;background:rgba(247,242,234,.1);color:#f7f2ea;font-weight:700}#healthNewCheck{gap:4px}
+@media(max-width:760px){#view-salud .view-intro .intro-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#view-salud .view-intro .intro-actions .btn{width:100%;padding-inline:10px;justify-content:center;white-space:nowrap}#healthNewCheck{order:-1;grid-column:1/-1}}
+@media(hover:hover){#view-salud .view-intro :is(#histOpen,#pesoOpen):hover{background:rgba(247,242,234,.2)}}
+/* Mi peso */
+.weight-panel .health-history-head{border-bottom:1px solid var(--line);padding-bottom:14px}#pesoNew{min-height:44px}#pesoNew[hidden]{display:none}
+.weight-now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.weight-now p{margin:0;font-size:20px;color:var(--muted)}.weight-now p b{font-family:Fraunces,Georgia,serif;font-size:52px;line-height:1.1;font-weight:600;color:var(--ink);letter-spacing:-.02em}.weight-now small{font-size:14px;color:var(--muted)}
+.weight-diffs{display:flex;flex-wrap:wrap;gap:10px 32px;margin:10px 0 18px}.weight-diffs small,.weight-diffs b{display:block}.weight-diffs small{font-size:13px;color:var(--muted)}.weight-diffs b{font-size:16px;margin-top:2px}
+.weight-hint{margin:14px 0}.weight-chart{position:relative;margin-bottom:14px}.weight-chart svg{display:block;touch-action:pan-y}.weight-chart text{font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.wg{stroke:var(--line);stroke-width:1}.wl{fill:none;stroke:var(--green);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.wp{fill:var(--green);stroke:var(--surface);stroke-width:2}.wd{fill:var(--green);stroke:var(--surface);stroke-width:2}.wc{stroke:var(--muted);stroke-width:1}
+.weight-tip{position:absolute;pointer-events:none;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 8px 20px -10px rgba(12,51,41,.45);white-space:nowrap}.weight-tip[hidden]{display:none}.weight-tip b,.weight-tip small{display:block}.weight-tip b{font-size:15px}.weight-tip small{font-size:12px;color:var(--muted)}
+.weight-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}.weight-list span{flex:1}.weight-list small{font-size:13px;color:var(--muted)}.weight-list b{min-width:78px;text-align:right;font-variant-numeric:tabular-nums}#weightMore{margin-top:10px;min-height:44px}
+@media(hover:hover){.weight-list button:hover{background:var(--mint)}}
+.quick.quick-icons button:first-child{grid-column:auto}
+@media(min-width:761px) and (max-width:960px){#view-salud .view-intro{display:block!important}#view-salud .view-intro .intro-actions{margin-top:16px;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1925,12 +1937,13 @@ button.file-box{padding:0;width:100%;cursor:zoom-in;font:inherit}
 <!-- inserts -->
 <!-- NUEVA VISTA: SALUD -->
 <section class="view" id="view-salud" aria-label="Mi salud integral"><h1 class="sr-only">Mi cuerpo</h1>
-<div class="view-intro"><div><span class="eyebrow">Tu cuerpo</span><h2>Cada parte, cuidada.</h2><p>Explora, registra y consulta lo que has atendido.</p></div><div class="intro-actions"><button type="button" class="btn" id="histOpen">Ver historial</button><button class="btn primary" id="healthNewCheck" aria-label="Registrar chequeo">＋ Registrar<span>chequeo</span></button></div></div>
+<div class="view-intro"><div><span class="eyebrow">Tu cuerpo</span><h2>Cada parte, cuidada.</h2><p>Explora, registra y consulta lo que has atendido.</p></div><div class="intro-actions"><button type="button" class="btn" id="histOpen">Ver historial</button><button type="button" class="btn" id="pesoOpen">Mi peso</button><button class="btn primary" id="healthNewCheck" aria-label="Registrar chequeo">＋ Registrar<span>chequeo</span></button></div></div>
 <div class="vx-health-stats" id="vxHealthStats"></div>
 <div aria-label="Aspectos de salud" class="health-tabs" role="tablist"><button aria-selected="true" data-health-tab="resumen" role="tab" type="button">✳ Resumen de mi cuerpo</button><button aria-selected="false" data-health-tab="mapa" role="tab" type="button">◉ Mi cuerpo</button></div>
 <div class="health-panel active" id="health-panel-resumen" role="tabpanel">
 <div class="vx-body-summary-grid"><article class="panel vx-body-tracker"><div class="vx-body-tracker-head"><span class="eyebrow">UN REGISTRO PARA CADA ZONA</span><h3>Resumen por área</h3></div><div id="vxBodyAreaList"></div></article></div>
 <button type="button" class="btn textbtn sm" id="histBack">‹ Resumen</button><article class="panel health-history"><div class="health-history-head"><h3 id="histTitle" aria-level="2" tabindex="-1">Historial de salud</h3><label><span class="sr-only">Filtrar por tipo</span><select id="histTipo"></select></label><button type="button" class="btn primary sm" id="histNew" aria-label="Registrar chequeo">＋ Registrar<span>chequeo</span></button></div><div id="healthHistory"></div></article>
+<article class="panel health-history weight-panel"><div class="health-history-head"><h3 id="pesoTitle" aria-level="2" tabindex="-1">Mi peso</h3><button type="button" class="btn primary sm" id="pesoNew">＋ Anotar peso</button></div><div id="weightBox"></div></article>
 <div class="vx-note">«Sin chequeos» solo significa que no has anotado ninguno ahí. <span class="demo-only">Los datos de ejemplo no son registros médicos reales.</span></div>
 </div>
 <div class="health-panel" id="health-panel-mapa" role="tabpanel">
@@ -2052,6 +2065,7 @@ const tipoLabel=t=>(TIPOS.find(x=>x[0]===t)||[])[1]||'Sin clasificar';
 const tipoOf=v=>v===undefined?undefined:oneOf(v,TIPOS.map(x=>x[0]),'');
 const filesOf=v=>v===undefined?undefined:(Array.isArray(v)?v:[]).filter(f=>f&&safeKey(f.id)&&['image','pdf'].includes(f.type)).slice(0,4).map(f=>({id:safeKey(f.id),type:f.type,name:text(f.name,120)}));
 const fixCheckup=(x,i)=>fixed(x,{id:numericId(x.id,i),zone:safeKey(x.zone)||'head',name:text(x.name,200)||'Chequeo',date:dateOf(x.date),amount:amountOf(x.amount),eventId:link(x.eventId),tipo:tipoOf(x.tipo),dx:x.dx===undefined?undefined:text(x.dx,140),info:x.info===undefined?undefined:text(x.info),files:filesOf(x.files)});
+const fixWeight=(x,i)=>fixed(x,{id:numericId(x.id,i),date:dateOf(x.date),kg:amountOf(x.kg)});
 function load(){let found=readStore('vive-bienestar-v2');if(found.raw===null)found=readStore('vive-bienestar-v1');
  /* Con datos dañados se empieza vacío: nunca se mezclan ejemplos con lo tuyo. */
  let s=found.data||(found.broken?{categories:[],movements:[],events:[],goals:[],checkups:[],tech:0,saving:0}:structuredClone(initial));
@@ -2064,6 +2078,7 @@ function load(){let found=readStore('vive-bienestar-v2');if(found.raw===null)fou
    if(Array.isArray(s.movements))s.movements=s.movements.map(moved);if(Array.isArray(s.events))s.events=s.events.map(moved)}}
  s.movements=records(s.movements,fixMovement);s.events=records(s.events,fixEvent);
  if(s.goals!==undefined)s.goals=records(s.goals,fixGoal);if(s.checkups!==undefined)s.checkups=records(s.checkups,fixCheckup);
+ if(s.weights!==undefined){s.weights=records(s.weights,fixWeight).filter(w=>w.kg||!(repaired=true));s.weightUnit=oneOf(s.weightUnit,['lb','kg'],'lb')}
  s.tech=amountOf(s.tech);s.saving=amountOf(s.saving);s.referenceMonth=thisMonth();if(repaired&&found.raw!==null)rescue(found.raw);return s}
 const thisMonth=()=>localToday().slice(0,7);
 let state=load(),currentView='inicio',calMonth=thisMonth(),selectedDay=null,agendaCat='all';
@@ -2279,15 +2294,50 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-kpi]')?.da
 /* Lo recién guardado se señala un momento en su línea de tiempo. */
 function markNew(id){setTimeout(()=>{const b=document.querySelector(`#bodyCheckHistory [data-check-view="${id}"]`);if(!b||!b.offsetParent)return;const t=b.getBoundingClientRect();if(t.top<0||t.bottom>innerHeight-90)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});b.classList.add('is-new');setTimeout(()=>b.classList.remove('is-new'),2400)},420)}
 /* Historial completo, por año y con filtro por tipo. Se abre el año más reciente. */
-/* El historial se abre con su botón, como una ficha: «atrás» vuelve al resumen. */
-const histPanel=()=>$('health-panel-resumen'),histOn=()=>histPanel().classList.contains('ver-historial');
-function setHistory(on){if(on===histOn())return;histPanel().classList.toggle('ver-historial',on);scrollTo({top:0,behavior:'instant'});if(currentView==='salud'&&healthTab!=='mapa')$(on?'histTitle':'histOpen').focus({preventScroll:true})}
-function openHistory(){if(histOn())return;if(history.state?.view==='salud'&&!history.state.sheet)history.pushState({view:'salud',hist:true},'');setHistory(true)}
-function leaveHistory(){if(history.state?.hist)history.back();else setHistory(false)}
-{const go=show;show=function(view){go(view);if(view!=='salud'&&histOn())histPanel().classList.remove('ver-historial')}}
-$('histOpen').onclick=openHistory;$('histBack').onclick=leaveHistory;
-addEventListener('popstate',()=>setTimeout(()=>{if(histOn()&&!history.state?.hist&&!history.state?.sheet&&!history.state?.ficha)setHistory(false);else if(history.state?.hist&&currentView==='salud')setHistory(true)}));
-document.querySelector('.soma-nav').addEventListener('click',e=>{if(e.target.closest('[data-view="salud"]')&&currentView==='salud'&&healthTab!=='mapa'&&histOn())leaveHistory()},true);
+/* Historial y peso se abren con su botón, como una ficha: «atrás» vuelve al resumen. */
+const PANES={historial:['histTitle','histOpen'],peso:['pesoTitle','pesoOpen']},paneBox=()=>$('health-panel-resumen'),paneOn=()=>Object.keys(PANES).find(k=>paneBox().classList.contains('ver-'+k))||'';
+function setPane(name){const old=paneOn();if(name===old)return;for(const k in PANES)paneBox().classList.toggle('ver-'+k,k===name);if(name==='peso')renderWeight();scrollTo({top:0,behavior:'instant'});if(currentView==='salud'&&healthTab!=='mapa')$(name?PANES[name][0]:PANES[old][1]).focus({preventScroll:true})}
+function openPane(name){if(paneOn()===name)return;if(history.state?.view==='salud'&&!history.state.sheet)history[history.state.pane?'replaceState':'pushState']({view:'salud',pane:name},'');setPane(name)}
+const openHistory=()=>openPane('historial');
+function leavePane(){if(history.state?.pane)history.back();else setPane('')}
+{const go=show;show=function(view){go(view);if(view!=='salud'&&paneOn())for(const k in PANES)paneBox().classList.remove('ver-'+k)}}
+$('histOpen').onclick=openHistory;$('pesoOpen').onclick=()=>openPane('peso');$('histBack').onclick=leavePane;
+addEventListener('popstate',()=>setTimeout(()=>{const h=history.state||{};if(h.sheet||h.ficha)return;if(!h.pane)setPane('');else if(currentView==='salud')setPane(PANES[h.pane]?h.pane:'')}));
+document.querySelector('.soma-nav').addEventListener('click',e=>{if(e.target.closest('[data-view="salud"]')&&currentView==='salud'&&healthTab!=='mapa'&&paneOn())leavePane()},true);
+/* Mi peso: fecha y valor, sin juicios. Se guarda en kg y se muestra en la unidad que uses. */
+const LB=.45359237,weightUnit=()=>state.weightUnit||'lb',toUnit=kg=>Math.round((weightUnit()==='lb'?kg/LB:kg)*10)/10,num1=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+const weightList=()=>[...(state.weights||[])].sort((a,b)=>a.date.localeCompare(b.date));
+const weightDiff=(a,b)=>{const d=Math.round((toUnit(a.kg)-toUnit(b.kg))*10)/10;return d?`${d>0?'+':'−'}${num1(Math.abs(d))} ${weightUnit()}`:'Igual'};
+let weightAll=false;
+function renderWeight(){const box=$('weightBox');if(!box)return;const list=weightList(),u=weightUnit(),last=list.at(-1),prev=list.at(-2),first=list[0];
+ $('pesoNew').hidden=!last;
+ if(!last){box.innerHTML='<button type="button" class="line-empty" data-weight-new><span aria-hidden="true">＋</span><b>Anota tu primer peso</b><small>Desde el segundo verás tu evolución.</small></button>';return}
+ const down=[...list].reverse(),shown=weightAll?down:down.slice(0,8);
+ box.innerHTML=`<div class="weight-now"><p><b>${num1(toUnit(last.kg))}</b> ${u}</p><small>${last.date===localToday()?'Hoy':shortDate(last.date)}</small></div>
+ ${prev?`<div class="weight-diffs"><div><small>Desde el ${nearDate(prev.date)}</small><b>${weightDiff(last,prev)}</b></div>${list.length>2?`<div><small>Desde el inicio, ${nearDate(first.date)}</small><b>${weightDiff(last,first)}</b></div>`:''}</div><div class="weight-chart" id="weightChart"></div>`:'<p class="fine weight-hint">Anota otro día y aquí verás tu evolución.</p>'}
+ <div class="weight-list">${shown.map(w=>{const i=list.indexOf(w);return `<button type="button" data-weight="${Number(w.id)}" aria-label="Corregir el peso del ${shortDate(w.date)}: ${num1(toUnit(w.kg))} ${u}"><span>${shortDate(w.date)}</span><small>${i?weightDiff(w,list[i-1]):''}</small><b>${num1(toUnit(w.kg))} ${u}</b><i class="row-go" aria-hidden="true">›</i></button>`}).join('')}</div>${down.length>8?`<button type="button" class="btn sm" id="weightMore">${weightAll?'Ver menos':`Ver los ${down.length}`}</button>`:''}`;
+ paintWeight()}
+function paintWeight(){const el=$('weightChart');if(!el||!el.clientWidth)return;const list=weightList(),u=weightUnit(),W=el.clientWidth,H=W>700?260:200,L=44,R=14,T=14,B=28,v=list.map(w=>toUnit(w.kg)),t=list.map(w=>+toDate(w.date));
+ const lo=Math.min(...v),hi=Math.max(...v),raw=Math.max(hi-lo,2)/3,step=[1,2,5,10,20,50,100].find(x=>x>=raw)||200,y0=Math.floor((lo-step*.2)/step)*step,y1=Math.ceil((hi+step*.2)/step)*step,ticks=[];for(let y=y0;y<=y1;y+=step)ticks.push(y);
+ const X=i=>L+(t[i]-t[0])/(t.at(-1)-t[0])*(W-L-R),Y=n=>T+(y1-n)/(y1-y0)*(H-T-B),n=list.length-1;
+ el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Evolución de tu peso: de ${num1(v[0])} ${u} el ${shortDate(list[0].date)} a ${num1(v[n])} ${u} el ${shortDate(list[n].date)}">${ticks.map(y=>`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" class="wg"/><text x="${L-10}" y="${Y(y)+4}" text-anchor="end">${y}</text>`).join('')}<text x="${L}" y="${H-6}">${nearDate(list[0].date)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${nearDate(list[n].date)}</text><polyline points="${v.map((x,i)=>X(i)+','+Y(x)).join(' ')}" class="wl"/>${n<12?v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="4" class="wp"/>`).join(''):''}<line class="wc" y1="${T}" y2="${H-B}" visibility="hidden"/><circle class="wd" cx="${X(n)}" cy="${Y(v[n])}" r="6"/></svg><div class="weight-tip" hidden></div>`;
+ const svg=el.firstChild,tip=el.lastChild,c=svg.querySelector('.wc'),d=svg.querySelector('.wd');
+ const at=i=>{c.setAttribute('x1',X(i));c.setAttribute('x2',X(i));c.setAttribute('visibility','visible');d.setAttribute('cx',X(i));d.setAttribute('cy',Y(v[i]));tip.hidden=false;tip.innerHTML=`<b>${num1(v[i])} ${u}</b><small>${shortDate(list[i].date)}</small>`;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,X(i)-tip.offsetWidth/2))+'px';const top=Y(v[i])-tip.offsetHeight-14;tip.style.top=(top<0?Y(v[i])+14:top)+'px'};
+ const off=()=>{c.setAttribute('visibility','hidden');tip.hidden=true;d.setAttribute('cx',X(n));d.setAttribute('cy',Y(v[n]))};
+ const move=e=>{const x=e.clientX-svg.getBoundingClientRect().left;let b=0;for(let i=1;i<=n;i++)if(Math.abs(X(i)-x)<Math.abs(X(b)-x))b=i;at(b)};
+ svg.onpointermove=move;svg.onpointerdown=move;svg.onpointerleave=e=>{if(e.pointerType==='mouse')off()}}
+addEventListener('resize',()=>{if(paneOn()==='peso')paintWeight()});
+function weightModal(id=null){const w=id&&(state.weights||[]).find(x=>x.id===id),today=localToday(),u=weightUnit(),last=weightList().at(-1);
+ openDialog(w?'Corregir peso':'Anotar peso',`<div class="formgrid chk"><div class="field"><label>Peso *</label><input type="number" name="weight" required min="1" step="any" inputmode="decimal" value="${w?toUnit(w.kg):''}" placeholder="${last?'Ej. '+toUnit(last.kg):''}"></div><div class="field"><label>Unidad</label><select name="unit"><option value="lb" ${u==='lb'?'selected':''}>Libras (lb)</option><option value="kg" ${u==='kg'?'selected':''}>Kilos (kg)</option></select></div><div class="field full"><label>Fecha *</label><input type="date" name="date" required max="${today}" value="${w?w.date:today}"></div></div>${w?`<button type="button" class="line-del" data-weight-delete="${Number(w.id)}">Borrar este peso</button>`:''}<div class="dialog-buttons"><button class="btn primary" type="submit">${w?'Guardar cambios':'Guardar peso'}</button></div>`,f=>{
+  const n=Number(f.get('weight')),unit=f.get('unit')==='kg'?'kg':'lb',date=f.get('date'),kg=Math.round((unit==='lb'?n*LB:n)*1000)/1000;
+  if(!Number.isFinite(kg)||kg<1||kg>500||!validDate(date)||date>today){toast('Revisa el peso, la unidad y la fecha');return false}
+  const back=snapshot(),same=(state.weights||[]).find(x=>x.date===date&&x!==w);
+  if(w){Object.assign(w,{date,kg});if(same)state.weights=state.weights.filter(x=>x!==same)}else if(same)same.kg=kg;else state.weights=[...(state.weights||[]),{id:uid(),date,kg}];
+  state.weightUnit=unit;
+  if(same)toastAction(`Ya había un peso del ${nearDate(date)}: se cambió`,'Deshacer',back);else if(paneOn()==='peso')toast('Peso guardado');else toastAction('Peso guardado','Ver',()=>{show('salud');switchHealthTab('resumen');openPane('peso')})})}
+$('pesoNew').onclick=()=>weightModal();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-weight],[data-weight-new],[data-weight-delete],#weightMore');if(!b)return;
+ if(b.id==='weightMore'){weightAll=!weightAll;renderWeight()}else if(b.dataset.weight)weightModal(Number(b.dataset.weight));else if(b.dataset.weightDelete){const w=state.weights.find(x=>x.id===Number(b.dataset.weightDelete));if(!w||!confirm(`¿Borrar el peso del ${shortDate(w.date)}?`))return;closeDialog();const back=snapshot();state.weights=state.weights.filter(x=>x!==w);persist();toastAction('Peso borrado','Deshacer',back)}else weightModal()});
 let histTipo='all';const histOpen={};
 function renderHistory(){const box=$('healthHistory');if(!box)return;const all=[...state.checkups].sort((a,b)=>b.date.localeCompare(a.date)),used=[...TIPOS.map(t=>t[0]),''].filter(t=>all.some(c=>(c.tipo||'')===t));
  if(histTipo!=='all'&&!used.includes(histTipo))histTipo='all';const pick=$('histTipo');pick.closest('label').hidden=used.length<2;
@@ -2341,7 +2391,7 @@ function vxRenderHealthSummary(){const target=document.getElementById('vxBodyAre
  /* La silueta se dibuja únicamente en Explorar el cuerpo, no en Resumen. */
  target.innerHTML=VX_BODY_GROUPS.map(([label,ids],i)=>`<div class="vx-body-group vx-body-group-${i+1}"><div class="vx-body-group-title"><div class="vx-body-art"><span class="vx-body-group-num">0${i+1}</span>${vxBodyColumnArt(i)}</div><div class="vx-body-group-label"><strong>${esc(label)}</strong><small>${ids.length} áreas · ${ids.filter(z=>seen.has(z)).length} con registro${(n=>n?`<b class="group-late">${n} ${n===1?'atrasada':'atrasadas'}</b>`:'')(ids.reduce((n,z)=>n+vxZoneEvents(z).filter(e=>e.date<localToday()).length,0))}</small></div></div>${ids.map(z=>{let meta=zoneMeta(z),checks=state.checkups.filter(c=>c.zone===z).sort((a,b)=>String(b.date).localeCompare(String(a.date))),visits=vxZoneEvents(z),status=checks.length?'Registrado':visits.length?'Agendado':'Sin registro';return `<button class="vx-zone-summary-row" data-vx-open-zone="${z}" type="button"><span class="vx-zone-icon">${meta.icon}</span><span class="vx-zone-copy"><span class="vx-zone-name">${esc(meta.label)}</span><span class="vx-zone-sub">${checks.length?'Último: '+esc(nearDate(checks[0].date)):'Sin chequeos'}${visits.length?(visits[0].date<localToday()?' · <b>Atrasado</b>: ':' · Próximo: ')+esc(nearDate(visits[0].date)):''}</span></span><span class="vx-zone-badge ${checks.length?'logged':''}">${status}</span><span class="vx-zone-arrow">›</span></button>`}).join('')}</div>`).join('')}
 const vxOldRenderHealth=renderHealth;
-renderHealth=function(){vxOldRenderHealth();vxRenderHealthSummary();renderHistory()};
+renderHealth=function(){vxOldRenderHealth();vxRenderHealthSummary();renderHistory();renderWeight()};
 const vxOldHealthSwitch=switchHealthTab;
 switchHealthTab=function(tab){if(tab!=='mapa')tab='resumen';if(tab==='resumen'){healthTab='resumen';document.querySelectorAll('[data-health-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.healthTab===tab)));document.querySelectorAll('.health-panel').forEach(p=>p.classList.toggle('active',p.id==='health-panel-'+tab));vxRenderHealthSummary();return}vxOldHealthSwitch(tab)};
 // Interacciones nuevas; sin alterar el registro y los formularios de los módulos existentes.
@@ -2531,13 +2581,13 @@ function renderHoy(){const el=document.getElementById('healthIntel');if(!el)retu
 }
 /* Un 0 ya puesto se reemplaza al escribir. */
 document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.('input[type=number]')&&i.value==='0')i.select()});
-function quickSheet(){openDialog('¿Qué quieres registrar?',`<div class="quick">${[['check','Un chequeo','Algo que ya atendiste'],['event','Una cita','Algo por venir'],['invest','Una experiencia','Algo que viviste'],['give','Una ayuda','Lo que diste'],['goal','Una meta','La vida que quieres']].map(([k,t,n])=>`<button type="button" data-quick="${k}"><b>${t}</b><small>${n}</small></button>`).join('')}</div>`,()=>false)}
+function quickSheet(){openDialog('¿Qué quieres registrar?',`<div class="quick">${[['check','Un chequeo','Algo que ya atendiste'],['event','Una cita','Algo por venir'],['weight','Mi peso','Cuánto peso hoy'],['invest','Una experiencia','Algo que viviste'],['give','Una ayuda','Lo que diste'],['goal','Una meta','La vida que quieres']].map(([k,t,n])=>`<button type="button" data-quick="${k}"><b>${t}</b><small>${n}</small></button>`).join('')}</div>`,()=>false)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='quickAdd'){quickSheet();return}
  if(b.id==='hoyMore'){hoyOpen=!hoyOpen;renderHoy();return}
  if(b.hasAttribute('data-intel-new')){eventModal(null,{cat:'health'});return}
  if(b.dataset.hoyZone){show('salud');switchHealthTab('mapa');zoneSelect(b.dataset.hoyZone);return}
- const k=b.dataset.quick;if(!k)return;closeDialog();
+ const k=b.dataset.quick;if(!k)return;closeDialog();if(k==='weight'){weightModal();return}
  if(k==='check'){registerCheck(zoneInView());checkDone=()=>{show('salud');switchHealthTab('mapa')}}else if(k==='event'){eventModal(null,{cat:'health',date:currentView==='hoy'&&selectedDay||undefined});document.getElementById('modalTitle').textContent='Agendar una cita';const go=document.querySelector('#modalForm .dialog-buttons [type=submit]');if(go)go.textContent='Agendar cita'}else if(k==='invest')invest(null,'live');else if(k==='give')invest(null,'give');else goalModal(null)});
 document.getElementById('topAdd').onclick=quickSheet;
 const hoyBaseRender=render;render=function(){hoyBaseRender();renderHoy()};
@@ -2752,7 +2802,7 @@ new MutationObserver(linkLabels).observe(document.getElementById('modalForm'),{c
 (function(){
  document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.('input[type=number]')){i.inputMode='decimal';if(i.value==='0')i.value=''}});
  document.addEventListener('focusout',e=>{const i=e.target;if(i.matches?.('input[type=number]')&&i.value===''&&i.defaultValue==='0')i.value='0'});
- const ICON={check:'<path d="M4 12.5 9 17 20 6.5"/>',event:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',invest:'<path d="M4 17 10 11l4 4 6-7M15 8h5v5"/>',give:'<path d="M12 20s-8-4.6-8-10.4C4 6.8 6 5 8.3 5c1.6 0 3 .9 3.7 2.2C12.7 5.900 14.1 5 15.700 5 18 5 20 6.8 20 9.600 20 15.400 12 20 12 20Z"/>',goal:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'};
+ const ICON={check:'<path d="M4 12.5 9 17 20 6.5"/>',event:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',invest:'<path d="M4 17 10 11l4 4 6-7M15 8h5v5"/>',give:'<path d="M12 20s-8-4.6-8-10.4C4 6.8 6 5 8.3 5c1.6 0 3 .9 3.7 2.2C12.7 5.900 14.1 5 15.700 5 18 5 20 6.8 20 9.600 20 15.400 12 20 12 20Z"/>',weight:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M7.5 12a4.500 4.500 0 0 1 9 0ZM12 12l1.700-2.600"/>',goal:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'};
  const sheet=quickSheet;quickSheet=function(){sheet();const box=document.querySelector('#modalForm .quick');if(!box)return;box.classList.add('quick-icons');
   box.querySelectorAll('[data-quick]').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[b.dataset.quick]}</svg>`))};
  document.getElementById('topAdd').onclick=()=>quickSheet();
