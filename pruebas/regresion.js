@@ -418,7 +418,7 @@ await p.evaluate(()=>registerCheck('general'));await p.waitForTimeout(200);await
 check('Todo el cuerpo no cuenta como área',await p.evaluate(()=>document.getElementById('vxHealthStats').textContent.includes('2 / 18')));
 await p.reload();await p.waitForTimeout(600);
 check('Historial: por años y conserva todo al recargar',await p.evaluate(()=>{const y=[...document.querySelectorAll('[data-hist-year]')];return y.length===2&&y[0].open&&!y[1].open&&y[0].dataset.histYear>y[1].dataset.histYear&&state.checkups[1].dx==='<b>Menisco</b>'}));
-await p.evaluate(()=>{show('salud');switchHealthTab('resumen')});await p.selectOption('#histTipo','cirugia');
+await p.evaluate(()=>{show('salud');switchHealthTab('resumen');openHistory()});await p.selectOption('#histTipo','cirugia');
 check('Historial: filtra por tipo',await p.evaluate(()=>document.querySelectorAll('#healthHistory .body-history-row').length===1));
 await p.selectOption('#histTipo','all');await p.locator('[data-hist-year="2025"] summary').click();await p.locator('#healthHistory [data-check-view="1"]').click();await p.locator('#modalForm [data-check-edit]').click();await p.waitForTimeout(200);await submit(p,{tipo:'consulta',zone:'head'});
 check('Corregir: clasifica lo antiguo sin cambiarle el nombre',await p.evaluate(()=>{const c=state.checkups[0];return c.tipo==='consulta'&&c.zone==='head'&&c.name==='Consulta visual'&&state.movements[0].zone==='head'}));
@@ -467,12 +467,19 @@ check('Actividades: grupos en orden, sin perder ninguna',await p.evaluate(()=>{c
 check('La hora se lee en 12 horas',await p.evaluate(()=>[hora('00:05'),hora('12:00'),hora('16:30'),hora('')].join('|')==='12:05 a. m.|12:00 p. m.|4:30 p. m.|'));
 
 // Historial: registrar desde arriba
-p=await open({});await p.evaluate(()=>{show('salud')});await p.waitForTimeout(300);await p.click('#histNew',{timeout:5000});await p.waitForTimeout(300);
+p=await open({});await p.evaluate(()=>{show('salud')});await p.waitForTimeout(300);
+check('Historial: no ocupa el resumen',!await p.locator('.health-history').isVisible()&&await p.locator('#vxBodyAreaList').isVisible());
+await p.click('#histOpen',{timeout:5000});await p.waitForTimeout(200);check('Historial: el botón de arriba lo abre solo a él',await p.locator('.health-history').isVisible()&&!await p.locator('#vxBodyAreaList').isVisible()&&!await p.locator('#healthNewCheck').isVisible());
+await p.locator('#healthHistory [data-check-view]').first().click();await p.waitForTimeout(300);await p.click('#modalClose');await p.waitForTimeout(400);check('Historial: cerrar un registro te deja en el historial',await p.locator('.health-history').isVisible());
+await p.goBack();await p.waitForTimeout(300);check('Historial: atrás vuelve al resumen',!await p.locator('.health-history').isVisible()&&await p.evaluate(()=>currentView==='salud'));
+await p.click('#histOpen');await p.click('#histBack');await p.waitForTimeout(300);check('Historial: «Resumen» también',await p.locator('#vxBodyAreaList').isVisible());
+await p.click('#histOpen');await p.waitForTimeout(200);await p.evaluate(()=>show('hoy'));await p.waitForTimeout(500);await p.evaluate(()=>show('salud'));await p.waitForTimeout(400);check('Historial: al ir a Hoy y volver, Cuerpo abre en el resumen',await p.locator('#vxBodyAreaList').isVisible());
+await p.click('#histOpen');await p.waitForTimeout(200);await p.click('#histNew',{timeout:5000});await p.waitForTimeout(300);
 check('Historial: el botón de arriba abre el registro',await p.locator('#modalTitle').textContent()==='Registrar chequeo');
 
 // Registrar: el área se elige y una cita pendiente no se anota dos veces
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:8,cat:'health',tipo:'consulta',zone:'mouth',name:'Consulta · Boca y dientes',date:'2026-01-05',status:'planned',amount:0}]})}});
-await p.evaluate(()=>show('salud'));await p.waitForTimeout(200);await p.click('#histNew');await p.waitForTimeout(300);await submit(p,{amount:'10'});
+await p.evaluate(()=>show('salud'));await p.waitForTimeout(200);await p.click('#healthNewCheck');await p.waitForTimeout(300);await submit(p,{amount:'10'});
 check('Registrar: sin elegir área no se guarda en una al azar',await p.evaluate(()=>!state.checkups.length&&!document.getElementById('modal').hidden&&document.querySelector('#modalForm [name=zone]').value===''));
 await p.selectOption('#modalForm [name=zone]','heart');const sinCita=await p.locator('.cita-pendiente').isVisible();await p.selectOption('#modalForm [name=zone]','mouth');
 check('Registrar: avisa de la cita pendiente solo en su área',!sinCita&&await p.locator('.cita-pendiente').isVisible());
@@ -492,7 +499,7 @@ await p.click('[data-kpi=last]');await p.waitForTimeout(300);check('Ficha: el ú
 // Adaptable: historial y ficha en cada tamaño
 p=await open({device:'Desktop Chrome',seed:{[K]:JSON.stringify({...empty,checkups:[{id:1,zone:'mouth',tipo:'imagen',name:'Imagen · Boca y dientes',dx:'Caries en dos piezas del lado derecho',date:'2026-05-01',amount:25000}]})}});
 for(const [w,h] of [[320,568],[390,844],[768,1024],[1024,768],[1440,900],[1920,1080]]){await p.setViewportSize({width:w,height:h});await p.evaluate(()=>{show('salud');switchHealthTab('resumen')});await p.waitForTimeout(250);
-const r=await p.evaluate(()=>{const row=document.querySelector('#healthHistory .check-open').getBoundingClientRect(),box=document.getElementById('healthHistory').getBoundingClientRect(),g=[...document.querySelectorAll('.vx-body-group')].map(e=>e.getBoundingClientRect()),n=document.querySelector('.soma-nav').getBoundingClientRect();return {texto:row.width/box.width,hueco:Math.round(Math.max(...g.map(x=>x.right))-g.at(-1).right),menu:n.top,centro:Math.abs(n.left+n.width/2-innerWidth/2),desborde:document.documentElement.scrollWidth-innerWidth}});
+const r=await p.evaluate(()=>{const hp=document.getElementById('health-panel-resumen').classList;hp.add('ver-historial');const row=document.querySelector('#healthHistory .check-open').getBoundingClientRect(),box=document.getElementById('healthHistory').getBoundingClientRect();hp.remove('ver-historial');const g=[...document.querySelectorAll('.vx-body-group')].map(e=>e.getBoundingClientRect()),n=document.querySelector('.soma-nav').getBoundingClientRect();return {texto:row.width/box.width,hueco:Math.round(Math.max(...g.map(x=>x.right))-g.at(-1).right),menu:n.top,centro:Math.abs(n.left+n.width/2-innerWidth/2),desborde:document.documentElement.scrollWidth-innerWidth}});
 check('Adaptable: Cuerpo aprovecha el ancho a '+w+' px',r.texto>.65&&r.hueco<=1&&r.desborde<=0&&(w<761||(r.menu<40&&r.centro<12)),r);
 await p.evaluate(()=>{switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(250);
 const f=await p.evaluate(()=>{const a=document.querySelector('.ficha-hero').getBoundingClientRect(),l=document.getElementById('bodyCheckHistory').getBoundingClientRect();return {lado:l.left>=a.right,desborde:document.documentElement.scrollWidth-innerWidth}});

@@ -1887,6 +1887,14 @@ button.file-box{padding:0;width:100%;cursor:zoom-in;font:inherit}
 @media(min-width:761px){.group-late{display:none}}
 @media(max-width:760px){.health-history .check-open{padding-inline:2px;gap:12px}}
 @media(hover:hover){.health-history .check-open:hover{background:var(--mint)}.health-history .check-open:hover .row-icon{background:var(--surface)}}
+/* Historial aparte: en el resumen no se ve; abierto, solo él */
+#histBack,#health-panel-resumen:not(.ver-historial) .health-history{display:none}
+#health-panel-resumen.ver-historial>:not(.health-history):not(#histBack){display:none}
+#health-panel-resumen.ver-historial #histBack{display:inline-flex;min-height:44px;margin-bottom:10px;padding-inline:18px;border:1px solid var(--line);border-radius:100px;background:var(--surface);color:var(--green);font-weight:700}
+#view-salud:has(#health-panel-resumen.active.ver-historial) .view-intro{display:none!important}.health-history{margin-top:0}#histTitle:focus{outline:none}
+#view-salud .view-intro #histOpen{min-height:48px;padding-inline:22px;border:1px solid rgba(247,242,234,.4);border-radius:100px;background:rgba(247,242,234,.1);color:#f7f2ea;font-weight:700}#healthNewCheck{gap:4px}
+@media(max-width:760px){#view-salud .view-intro .intro-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#view-salud .view-intro .intro-actions .btn{width:100%;padding-inline:10px;justify-content:center;white-space:nowrap}#healthNewCheck{order:-1}#healthNewCheck span{display:none}}
+@media(hover:hover){#view-salud .view-intro #histOpen:hover{background:rgba(247,242,234,.2)}}
 </style>
 </head>
 <body>
@@ -1917,12 +1925,12 @@ button.file-box{padding:0;width:100%;cursor:zoom-in;font:inherit}
 <!-- inserts -->
 <!-- NUEVA VISTA: SALUD -->
 <section class="view" id="view-salud" aria-label="Mi salud integral"><h1 class="sr-only">Mi cuerpo</h1>
-<div class="view-intro"><div><span class="eyebrow">Tu cuerpo</span><h2>Cada parte, cuidada.</h2><p>Explora, registra y consulta lo que has atendido.</p></div><div class="intro-actions"><button class="btn primary" id="healthNewCheck">＋ Registrar chequeo</button></div></div>
+<div class="view-intro"><div><span class="eyebrow">Tu cuerpo</span><h2>Cada parte, cuidada.</h2><p>Explora, registra y consulta lo que has atendido.</p></div><div class="intro-actions"><button type="button" class="btn" id="histOpen">Ver historial</button><button class="btn primary" id="healthNewCheck" aria-label="Registrar chequeo">＋ Registrar<span>chequeo</span></button></div></div>
 <div class="vx-health-stats" id="vxHealthStats"></div>
 <div aria-label="Aspectos de salud" class="health-tabs" role="tablist"><button aria-selected="true" data-health-tab="resumen" role="tab" type="button">✳ Resumen de mi cuerpo</button><button aria-selected="false" data-health-tab="mapa" role="tab" type="button">◉ Mi cuerpo</button></div>
 <div class="health-panel active" id="health-panel-resumen" role="tabpanel">
 <div class="vx-body-summary-grid"><article class="panel vx-body-tracker"><div class="vx-body-tracker-head"><span class="eyebrow">UN REGISTRO PARA CADA ZONA</span><h3>Resumen por área</h3></div><div id="vxBodyAreaList"></div></article></div>
-<article class="panel health-history"><div class="health-history-head"><h3>Historial de salud</h3><label><span class="sr-only">Filtrar por tipo</span><select id="histTipo"></select></label><button type="button" class="btn primary sm" id="histNew" aria-label="Registrar chequeo">＋ Registrar<span>chequeo</span></button></div><div id="healthHistory"></div></article>
+<button type="button" class="btn textbtn sm" id="histBack">‹ Resumen</button><article class="panel health-history"><div class="health-history-head"><h3 id="histTitle" aria-level="2" tabindex="-1">Historial de salud</h3><label><span class="sr-only">Filtrar por tipo</span><select id="histTipo"></select></label><button type="button" class="btn primary sm" id="histNew" aria-label="Registrar chequeo">＋ Registrar<span>chequeo</span></button></div><div id="healthHistory"></div></article>
 <div class="vx-note">«Sin chequeos» solo significa que no has anotado ninguno ahí. <span class="demo-only">Los datos de ejemplo no son registros médicos reales.</span></div>
 </div>
 <div class="health-panel" id="health-panel-mapa" role="tabpanel">
@@ -2271,6 +2279,15 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-kpi]')?.da
 /* Lo recién guardado se señala un momento en su línea de tiempo. */
 function markNew(id){setTimeout(()=>{const b=document.querySelector(`#bodyCheckHistory [data-check-view="${id}"]`);if(!b||!b.offsetParent)return;const t=b.getBoundingClientRect();if(t.top<0||t.bottom>innerHeight-90)b.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});b.classList.add('is-new');setTimeout(()=>b.classList.remove('is-new'),2400)},420)}
 /* Historial completo, por año y con filtro por tipo. Se abre el año más reciente. */
+/* El historial se abre con su botón, como una ficha: «atrás» vuelve al resumen. */
+const histPanel=()=>$('health-panel-resumen'),histOn=()=>histPanel().classList.contains('ver-historial');
+function setHistory(on){if(on===histOn())return;histPanel().classList.toggle('ver-historial',on);scrollTo({top:0,behavior:'instant'});if(currentView==='salud'&&healthTab!=='mapa')$(on?'histTitle':'histOpen').focus({preventScroll:true})}
+function openHistory(){if(histOn())return;if(history.state?.view==='salud'&&!history.state.sheet)history.pushState({view:'salud',hist:true},'');setHistory(true)}
+function leaveHistory(){if(history.state?.hist)history.back();else setHistory(false)}
+{const go=show;show=function(view){go(view);if(view!=='salud'&&histOn())histPanel().classList.remove('ver-historial')}}
+$('histOpen').onclick=openHistory;$('histBack').onclick=leaveHistory;
+addEventListener('popstate',()=>setTimeout(()=>{if(histOn()&&!history.state?.hist&&!history.state?.sheet&&!history.state?.ficha)setHistory(false);else if(history.state?.hist&&currentView==='salud')setHistory(true)}));
+document.querySelector('.soma-nav').addEventListener('click',e=>{if(e.target.closest('[data-view="salud"]')&&currentView==='salud'&&healthTab!=='mapa'&&histOn())leaveHistory()},true);
 let histTipo='all';const histOpen={};
 function renderHistory(){const box=$('healthHistory');if(!box)return;const all=[...state.checkups].sort((a,b)=>b.date.localeCompare(a.date)),used=[...TIPOS.map(t=>t[0]),''].filter(t=>all.some(c=>(c.tipo||'')===t));
  if(histTipo!=='all'&&!used.includes(histTipo))histTipo='all';const pick=$('histTipo');pick.closest('label').hidden=used.length<2;

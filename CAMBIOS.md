@@ -10,6 +10,7 @@
 - Hasta 4 imágenes o PDF por registro, guardados solo en el dispositivo.
 - Las imágenes se amplían a pantalla completa, y los archivos se pueden compartir o descargar.
 - Al confirmar una cita se puede adjuntar su resultado.
+- El historial se abre con «Ver historial», arriba en Cuerpo.
 - Historial por año, con filtro por tipo. Toda la fila se toca; borrar está dentro del registro.
 - Al registrar, el área se elige; si tiene una cita pendiente, se puede confirmar ahí mismo.
 - En Hoy, la cita de hoy va primero; las actividades del mes en curso se agrupan en Hoy, Por venir, Por confirmar y Ya pasó.
