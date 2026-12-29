@@ -58,8 +58,8 @@ check('H11 no propone fecha futura',await p.evaluate(()=>{const i=document.query
 const n=await p.evaluate(()=>state.movements.length);await p.evaluate(()=>{closeDialog();invest()});await p.evaluate(()=>{const f=document.getElementById('modalForm');f.elements.date.removeAttribute('max')});await submit(p,{name:'futuro',amount:'5',date:'2031-01-01'});
 check('H11 rechaza «hecho» con fecha futura',await p.evaluate(()=>state.movements.length)===n);
 
-p=await open();await p.click('#quickAdd');await p.click('[data-quick=check]');await p.waitForTimeout(200);await p.evaluate(()=>{const a=document.querySelector('#modalForm [name=zone]');a.value='knees';a.onchange()});await submit(p,{amount:'300'});
-check('H08 el chequeo rápido permite elegir la zona',await p.evaluate(()=>{const c=state.checkups.at(-1);return c.zone==='knees'&&c.name==='Chequeo de rodillas'}));
+p=await open();await p.click('#quickAdd');await p.click('[data-quick=check]');await p.waitForTimeout(200);await p.evaluate(()=>{const a=document.querySelector('#modalForm [name=zone]');a.value='knees'});await submit(p,{amount:'300'});
+check('H08 el chequeo rápido permite elegir la zona',await p.evaluate(()=>{const c=state.checkups.at(-1);return c.zone==='knees'&&c.name==='Chequeo · Rodillas'}));
 
 await p.evaluate(()=>invest(null,'live'));await submit(p,{name:'ZZZ',amount:'1250'});await p.evaluate(()=>show('inicio'));await p.waitForTimeout(400);await p.click('#monthMoves summary');
 check('H06 la inversión aparece en la lista del mes',await p.locator('.move-row',{hasText:'ZZZ'}).count()===1);
@@ -221,7 +221,7 @@ p=await open();await p.waitForTimeout(400);await p.click('#quickAdd');
 check('El menú + trae un icono en cada opción',await p.locator('.quick-icons [data-quick] svg').count()===5);
 await p.click('[data-quick=check]');await p.waitForTimeout(400);await p.focus('#modalForm [name=amount]');
 check('El 0 del monto no hay que borrarlo',await p.evaluate(()=>{const i=document.querySelector('#modalForm [name=amount]');return i.value===''&&i.inputMode==='decimal'}));
-await p.focus('#modalForm [name=name]');check('Y vuelve si no escribes nada',await p.evaluate(()=>document.querySelector('#modalForm [name=amount]').value==='0'));
+await p.focus('#modalForm [name=dx]');check('Y vuelve si no escribes nada',await p.evaluate(()=>document.querySelector('#modalForm [name=amount]').value==='0'));
 
 p=await open();await p.waitForTimeout(600);
 const roll=async y=>{await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);await p.waitForTimeout(450)};
@@ -288,8 +288,8 @@ check('Chequeos: la cita vencida se dice atrasada',await p.evaluate(()=>document
 await p.locator('#bodyRegister').click();await p.waitForTimeout(300);await p.locator('[data-when="6"]').click();
 check('Chequeos: «En 6 meses» pone la fecha',await p.evaluate(()=>{const f=document.getElementById('modalForm');return f.elements.next.value===addMonths(f.elements.date.value,6)&&document.getElementById('modalTitle').textContent==='Registrar chequeo'}));
 await submit(p,{amount:'700'});await p.waitForTimeout(500);
-const made=await p.evaluate(()=>state.checkups.at(-1).id);await p.locator(`#view-salud [data-check-edit="${made}"]`).click();await p.waitForTimeout(300);await submit(p,{name:'Revisión corregida',amount:'950'});await p.waitForTimeout(400);
-check('Chequeos: corregir uno cambia también su monto en el mes',await p.evaluate(id=>{const c=state.checkups.find(x=>x.id===id),m=state.movements.filter(x=>x.checkId===id);return c.name==='Revisión corregida'&&c.amount===950&&m.length===1&&m[0].amount===950&&m[0].name===c.name},made));
+const made=await p.evaluate(()=>state.checkups.at(-1).id);await p.locator(`#bodyCheckHistory [data-check-view="${made}"]`).click();await p.locator('#modalForm [data-check-edit]').click();await p.waitForTimeout(300);await submit(p,{dx:'Revisión corregida',amount:'950'});await p.waitForTimeout(400);
+check('Chequeos: corregir uno cambia también su monto en el mes',await p.evaluate(id=>{const c=state.checkups.find(x=>x.id===id),m=state.movements.filter(x=>x.checkId===id);return c.dx==='Revisión corregida'&&c.amount===950&&m.length===1&&m[0].amount===950&&m[0].name===c.name},made));
 check('Chequeos: la lista por áreas marca lo atrasado',await p.evaluate(()=>{switchHealthTab('resumen');return document.querySelector('#vxBodyAreaList').textContent.includes('Atrasado')}));
 
 p=await open();await p.waitForTimeout(500);await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.waitForTimeout(500);
@@ -325,12 +325,12 @@ p=await open({device:'iPhone 13'});await p.waitForTimeout(600);
 const tapOut=()=>p.evaluate(()=>document.getElementById('modal').dispatchEvent(new MouseEvent('click',{bubbles:true}))),abierto=()=>p.evaluate(()=>!document.getElementById('modal').hidden);
 await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(400);await tapOut();await p.waitForTimeout(500);
 check('Formulario sin tocar: un toque fuera lo cierra',!(await abierto()));
-await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(400);await p.fill('#modalForm [name=name]','Algo escrito');await tapOut();await p.waitForTimeout(500);
-check('Formulario con texto: un toque fuera no lo borra',await abierto()&&await p.inputValue('#modalForm [name=name]')==='Algo escrito');
+await p.evaluate(()=>registerCheck('eyes'));await p.waitForTimeout(400);await p.fill('#modalForm [name=dx]','Algo escrito');await tapOut();await p.waitForTimeout(500);
+check('Formulario con texto: un toque fuera no lo borra',await abierto()&&await p.inputValue('#modalForm [name=dx]')==='Algo escrito');
 await p.click('#modalClose');await p.waitForTimeout(500);check('Y con × se cierra',!(await abierto()));
 
 for(const device of ['iPhone 13','iPhone SE','Desktop Chrome']){p=await open({device});await p.waitForTimeout(600);await p.evaluate(()=>eventModal());await p.waitForTimeout(400);
-check('Actividad: todos los campos a la vista en '+device,await p.evaluate(()=>{const f=document.getElementById('modalForm'),d=document.querySelector('#modal .dialog');return !f.querySelector('details')&&['name','date','time','amount','kind','cat','status','frequency','remind','place','note'].every(n=>f.elements[n].offsetParent)&&d.scrollWidth<=d.clientWidth+1&&f.textContent.includes('¿Cuánto vas a gastar?')}));
+check('Actividad: todos los campos a la vista en '+device,await p.evaluate(()=>{const f=document.getElementById('modalForm'),d=document.querySelector('#modal .dialog');return !f.querySelector('details')&&['name','date','time','amount','tipo','zone','cat','status','frequency','remind','place','note'].every(n=>f.elements[n].offsetParent)&&d.scrollWidth<=d.clientWidth+1&&f.textContent.includes('¿Cuánto vas a gastar?')}));
 await p.selectOption('#modalForm [name=status]','done');check('Actividad: si ya pasó pregunta cuánto gastaste, en '+device,await p.evaluate(()=>document.getElementById('modalForm').textContent.includes('¿Cuánto gastaste?')))}
 
 p=await open({device:'iPhone 13'});await p.waitForTimeout(600);
@@ -362,14 +362,14 @@ for(const device of ['iPhone 13','Desktop Chrome']){p=await open({device,seed:{[
  await p.click('#profileBtn');await p.waitForTimeout(400);await p.locator('[data-me-zone]').click();await p.waitForTimeout(800);check('Perfil: «Ver» abre la ficha, en '+device,await donde()==='salud/mapa/ficha',await donde());
  await p.click('#backMap');await p.waitForTimeout(600);check('Ficha: «‹ Resumen» vuelve, en '+device,await donde()==='salud/resumen',await donde());
  await p.evaluate(()=>show('hoy'));await p.waitForTimeout(500);await p.evaluate(()=>quickSheet());await p.waitForTimeout(400);await p.click('[data-quick=check]');await p.waitForTimeout(500);await p.click('#modalClose');await p.waitForTimeout(700);check('«+ Un chequeo» y cancelar te deja donde estabas, en '+device,(await donde()).startsWith('hoy'),await donde());
- await p.evaluate(()=>quickSheet());await p.waitForTimeout(400);await p.click('[data-quick=check]');await p.waitForTimeout(500);await envia({zone:'heart',name:'Presión',amount:'50'});await p.waitForTimeout(400);
+ await p.evaluate(()=>quickSheet());await p.waitForTimeout(400);await p.click('[data-quick=check]');await p.waitForTimeout(500);await envia({zone:'heart',dx:'Presión',amount:'50'});await p.waitForTimeout(400);
  check('«+ Un chequeo» y guardar enseña su ficha, en '+device,await donde()==='salud/mapa/ficha'&&await p.locator('#bodyZoneTitle').textContent()==='Corazón',await donde())}
 await p.click('.soma-nav [data-view=salud]');await p.waitForTimeout(600);check('Tocar «Cuerpo» dentro de una ficha vuelve al resumen',await donde()==='salud/resumen',await donde());
 
 p=await open({seed:cita()});await p.waitForTimeout(500);await p.evaluate(()=>completeEvent(41));await p.waitForTimeout(300);await envia({date:await hace(3),amount:'1200'});
 check('Cita hecha: el calendario enseña lo que se gastó',await p.evaluate(()=>{calMonth='2026-01';renderAgenda();return document.getElementById('agendaEvents').textContent.includes('1,200')}));
 await p.evaluate(()=>eventModal(41));await p.waitForTimeout(300);await envia({amount:'1500'});check('Cita hecha: corregir el monto corrige el gasto y el chequeo',await p.evaluate(()=>state.movements[0].amount===1500&&state.checkups[0].amount===1500));
-await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.locator('#view-salud [data-check-edit]').click();await p.waitForTimeout(300);await envia({amount:'900'});check('Chequeo de una cita: corregirlo corrige el gasto',await p.evaluate(()=>state.movements[0].amount===900));
+await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('eyes')});await p.locator('#bodyCheckHistory [data-check-view]').click();await p.locator('#modalForm [data-check-edit]').click();await p.waitForTimeout(300);await envia({amount:'900'});check('Chequeo de una cita: corregirlo corrige el gasto',await p.evaluate(()=>state.movements[0].amount===900));
 await p.evaluate(()=>{window.confirm=()=>true;document.querySelector('#view-salud [data-check-delete]').click()});await p.waitForTimeout(300);check('Chequeo de una cita: borrarlo no deja el gasto suelto',await p.evaluate(()=>!state.checkups.length&&!state.movements.length&&state.events.length===1));
 
 p=await open({seed:cita({kind:'General',frequency:'Semanal'})});await p.waitForTimeout(500);await p.evaluate(()=>completeEvent(41));await p.waitForTimeout(300);await envia({date:await hace(3),zone:'heart'});
@@ -406,6 +406,47 @@ await p.evaluate(()=>{state.events=[];selectedDay=null;renderAgenda();const d=is
 await p.fill('#modalForm [name=name]','A medias');await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Esc no borra lo que estabas escribiendo',await p.inputValue('#modalForm [name=name]')==='A medias'&&await abierto());
 await p.evaluate(()=>{persist();document.getElementById('modal').hidden});await p.click('#modalClose');await p.waitForTimeout(400);
 await p.evaluate(()=>{state.goals.push({id:77,title:'Meta de prueba',why:'',saved:0,target:0,origin:'',icon:'',type:'custom',status:'explorando'});persist();show('metas')});await p.waitForTimeout(400);await p.locator('[data-own-goal="77"]').click();await p.waitForTimeout(300);await p.locator('[data-goal-delete]').click();await p.waitForTimeout(300);await p.locator('#toast button').click();await p.waitForTimeout(300);check('Deshacer una meta eliminada',await p.evaluate(()=>state.goals.some(g=>g.id===77)));
+
+// Esquema de salud: tipos cerrados, diagnóstico e historial
+p=await open({seed:{[K]:JSON.stringify({...empty,checkups:[{id:1,zone:'eyes',name:'Consulta visual',date:'2025-03-01',amount:5}],movements:[{id:2,checkId:1,cat:'health',name:'Consulta visual',date:'2025-03-01',amount:5}]})}});
+check('Historial: un registro antiguo sigue igual, sin tipo inventado',await p.evaluate(()=>{const c=state.checkups[0];return c.name==='Consulta visual'&&!('tipo' in c)&&document.getElementById('healthHistory').textContent.includes('Consulta visual')}));
+await p.evaluate(()=>registerCheck('knees'));await p.waitForTimeout(200);
+check('Tipo: es una lista cerrada',await p.evaluate(()=>{const f=document.getElementById('modalForm');return f.elements.tipo.tagName==='SELECT'&&f.elements.tipo.options.length===TIPOS.length&&!f.elements.name}));
+await submit(p,{tipo:'cirugia',date:'2025-05-14',amount:'100',dx:'<b>Menisco</b>',info:'Reposo'});
+check('Registro: guarda tipo, diagnóstico y referencia',await p.evaluate(()=>{const c=state.checkups.at(-1);return c.tipo==='cirugia'&&c.dx==='<b>Menisco</b>'&&c.info==='Reposo'&&c.name==='Cirugía · Rodillas'&&!document.querySelector('.check-dx b')}));
+await p.evaluate(()=>registerCheck('general'));await p.waitForTimeout(200);await submit(p,{tipo:'vacuna'});
+check('Todo el cuerpo no cuenta como área',await p.evaluate(()=>document.getElementById('vxHealthStats').textContent.includes('2 / 18')));
+await p.reload();await p.waitForTimeout(600);
+check('Historial: por años y conserva todo al recargar',await p.evaluate(()=>{const y=[...document.querySelectorAll('[data-hist-year]')];return y.length===2&&y[0].open&&!y[1].open&&y[0].dataset.histYear>y[1].dataset.histYear&&state.checkups[1].dx==='<b>Menisco</b>'}));
+await p.evaluate(()=>{show('salud');switchHealthTab('resumen')});await p.selectOption('#histTipo','cirugia');
+check('Historial: filtra por tipo',await p.evaluate(()=>document.querySelectorAll('#healthHistory .body-history-row').length===1));
+await p.selectOption('#histTipo','all');await p.locator('[data-hist-year="2025"] summary').click();await p.locator('#healthHistory [data-check-view="1"]').click();await p.locator('#modalForm [data-check-edit]').click();await p.waitForTimeout(200);await submit(p,{tipo:'consulta',zone:'head'});
+check('Corregir: clasifica lo antiguo sin cambiarle el nombre',await p.evaluate(()=>{const c=state.checkups[0];return c.tipo==='consulta'&&c.zone==='head'&&c.name==='Consulta visual'&&state.movements[0].zone==='head'}));
+await p.evaluate(()=>scheduleCheck('eyes'));await p.waitForTimeout(200);await p.selectOption('#modalForm [name=tipo]','procedimiento');
+check('Agendar: el nombre sigue al tipo',await p.inputValue('#modalForm [name=name]')==='Procedimiento · Ojos y visión');
+await submit(p,{date:await today(p),place:'Clínica'});await p.evaluate(()=>completeEvent(state.events.at(-1).id));await p.waitForTimeout(200);
+check('Confirmar: no repite lo que ya se sabe',await p.evaluate(()=>{const f=document.getElementById('modalForm').elements;return !f.tipo&&!f.zone&&!!f.dx}));await submit(p,{dx:'Todo bien'});
+check('Confirmar: pasa al historial con su tipo',await p.evaluate(()=>{const c=state.checkups.at(-1);return c.tipo==='procedimiento'&&c.dx==='Todo bien'&&c.info==='Clínica'&&c.zone==='eyes'}));
+check('El diagnóstico no aparece en Hoy ni en el calendario exportado',await p.evaluate(()=>{show('hoy');selectedDay=localToday();renderAgenda();return !document.getElementById('view-hoy').textContent.includes('Todo bien')&&!calendarFile(state.events.at(-1)).includes('Todo bien')}));
+
+// Línea de tiempo y archivos
+p=await open({seed:{[K]:JSON.stringify({...empty,checkups:[1,2,3].map(i=>({id:i,zone:'mouth',tipo:'consulta',name:'Consulta · Boca y dientes',dx:'Diagnóstico '+i,date:`202${i+2}-05-0${i}`,amount:0}))})}});
+await p.evaluate(()=>registerCheck('mouth'));await p.waitForTimeout(200);
+const png=Buffer.from(await p.evaluate(()=>{const c=document.createElement('canvas');c.width=2400;c.height=1200;c.getContext('2d').fillRect(0,0,2400,1200);return c.toDataURL().split(',')[1]}),'base64');
+await p.setInputFiles('#fileInput',[{name:'placa.png',mimeType:'image/png',buffer:png},{name:'informe.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%%EOF')},{name:'falso.pdf',mimeType:'application/pdf',buffer:Buffer.from('hola')}]);await p.waitForTimeout(900);
+check('Archivos: acepta imagen y PDF, y rechaza un PDF falso',await p.locator('.file-chip').count()===2);
+await submit(p,{tipo:'imagen',date:'2026-01-10',dx:'Caries'});await p.reload();await p.waitForTimeout(600);await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(500);
+check('Línea de tiempo: en orden, con sus cuadritos iguales',await p.evaluate(()=>{const l=[...document.querySelectorAll('.line-card')],b=[...l[0].querySelectorAll('.file-box')].map(x=>x.getBoundingClientRect());return l.length===4&&l[0].textContent.includes('Caries')&&l[3].textContent.includes('Diagnóstico 1')&&b.length===2&&Math.abs(b[0].height-b[1].height)<1&&document.documentElement.scrollWidth<=innerWidth}));
+check('Archivos: la imagen sigue al recargar, reducida a 1600 px',await p.evaluate(()=>document.querySelector('.line-card img').naturalWidth)===1600);
+await p.locator('.line-card').first().click();await p.waitForTimeout(300);await p.locator('[data-line-move="-1"]').click();
+check('Línea de tiempo: izquierda va a lo anterior',(await p.locator('.line-view').innerText()).includes('Diagnóstico 3'));
+await p.keyboard.press('ArrowRight');check('Línea de tiempo: derecha vuelve a lo reciente y ahí termina',(await p.locator('.line-view').innerText()).includes('Caries')&&await p.locator('[data-line-move="1"]').isDisabled());
+await p.waitForTimeout(200);check('Archivos: el PDF se puede abrir',await p.evaluate(()=>[...document.querySelectorAll('.line-view [data-file-link]')].every(a=>a.href.startsWith('blob:'))));
+await p.click('#modalClose');const guardados=()=>p.evaluate(()=>fileDo('readonly',o=>o.count()));
+await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);const antes=await guardados();await p.locator('#toast button').click();await p.waitForTimeout(400);
+check('Archivos: «Deshacer» los recupera',antes===2&&await p.locator('.line-card img').count()===1);
+await p.reload();await p.waitForTimeout(600);const sigue=await guardados();await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.locator('#bodyCheckHistory [data-check-delete]').first().click();await p.waitForTimeout(300);await p.reload();await p.waitForTimeout(700);
+check('Archivos: lo borrado se elimina del teléfono, lo guardado no',sigue===2&&await guardados()===0,[sigue,await guardados()]);
 
 // Carga con internet lento: sin saltos
 for(const device of ['iPhone 13','Desktop Chrome']){const c=await browser.newContext({...devices[device],serviceWorkers:'block'}),l=await c.newPage();await l.addInitScript(()=>{window.__s=0;new PerformanceObserver(x=>x.getEntries().forEach(e=>{if(!e.hadRecentInput)__s+=e.value})).observe({type:'layout-shift',buffered:true})});

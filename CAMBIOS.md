@@ -2,6 +2,13 @@
 
 ## Después de 1.1 · diciembre de 2026
 
+**Historial de salud**
+- Los tipos son una lista cerrada: chequeo, consulta, seguimiento, laboratorio, imagen, procedimiento, cirugía, vacuna, terapia y urgencia.
+- Cada registro admite un diagnóstico breve e información de referencia.
+- Línea de tiempo en cada zona, con izquierda y derecha para pasar de una fecha a otra.
+- Hasta 4 imágenes o PDF por registro, guardados solo en el dispositivo.
+- Historial por año, con filtro por tipo.
+
 **Experiencia de uso**
 - Reprogramar una cita pide solo el día y la hora.
 - «Deshacer» al borrar, reprogramar o marcar «Ya lo hice».

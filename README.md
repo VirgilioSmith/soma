@@ -9,7 +9,7 @@ Tus chequeos de salud, tu agenda y tus metas en un solo lugar, simple y claro.
 ## Qué hace
 
 - **Hoy:** tu siguiente paso, el calendario del mes y las citas atrasadas.
-- **Cuerpo:** 18 áreas con su último chequeo y la próxima visita.
+- **Cuerpo:** 18 áreas con su último chequeo y la próxima visita, y un historial por año con tipo, diagnóstico breve, información de referencia e imágenes o PDF.
 - **La vida que quiero:** tus metas, con el porqué de cada una.
 - **Registrar:** un chequeo, una cita, una experiencia, una ayuda o una meta.
 
