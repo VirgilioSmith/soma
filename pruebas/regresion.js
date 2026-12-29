@@ -458,6 +458,14 @@ p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:6,cat:'health',tipo
 await p.evaluate(()=>completeEvent(6));await p.waitForTimeout(300);await p.setInputFiles('#fileInput',{name:'resultado.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4')});await p.waitForTimeout(400);await submit(p,{dx:'Colesterol normal'});
 check('Confirmar una cita guarda también su PDF',await p.evaluate(()=>{const c=state.checkups[0];return c.files.length===1&&c.files[0].type==='pdf'&&c.dx==='Colesterol normal'}));
 
+// Hoy: lo de hoy va primero
+p=await open({seed:{[K]:JSON.stringify(empty)}});
+await p.evaluate(()=>{const t=localToday(),ev=(id,name,date,time='',status='planned')=>({id,cat:'health',tipo:'consulta',zone:'skin',name,date,time,status,amount:0,kind:'',place:'',note:'',frequency:'Una vez',remind:3});state.events=[ev(1,'Vieja',plusDays(t,-40)),ev(2,'La de hoy',t,'13:05'),ev(3,'Lejana',plusDays(t,40),'09:00')];hoyOpen=false;selectedDay=null;agendaCat='all';calMonth=t.slice(0,7);persist()});await p.waitForTimeout(200);
+check('Hoy: la cita de hoy manda sobre la atrasada',await p.evaluate(()=>document.getElementById('intelTitle').textContent==='Hoy tienes una cita'&&document.querySelector('.intel-action').textContent.includes('La de hoy')&&document.querySelector('.intel-action').textContent.includes('a la 1:05 p. m.')&&document.getElementById('hoyMore').textContent.startsWith('Ver ')));
+check('Hoy: las atrasadas y la siguiente siguen a un toque',await p.evaluate(()=>{document.getElementById('hoyMore').click();const t=document.getElementById('intelActions').textContent;return t.includes('Vieja')&&t.includes('Lejana')}));
+check('Actividades: grupos en orden, sin perder ninguna',await p.evaluate(()=>{const t=localToday(),b=state.events[1];state.events=[{...b,id:1,name:'Hecha',status:'done'},{...b,id:2,name:'De hoy'},{...b,id:3,name:'Otra de hoy',time:'08:00'}];renderAgenda();const g=[...document.querySelectorAll('.agenda-group')].map(x=>x.textContent),n=[...document.querySelectorAll('#agendaEvents .name')].map(x=>x.textContent);return g.join()==='Hoy,Ya pasó'&&n.join()==='Otra de hoy,De hoy,Hecha'}));
+check('La hora se lee en 12 horas',await p.evaluate(()=>[hora('00:05'),hora('12:00'),hora('16:30'),hora('')].join('|')==='12:05 a. m.|12:00 p. m.|4:30 p. m.|'));
+
 // Ficha: lo tuyo primero y todo se toca
 p=await open({seed:{[K]:JSON.stringify({...empty,events:[{id:5,cat:'health',zone:'mouth',name:'Limpieza',date:'2026-01-02',status:'planned',amount:0}]})}});
 await p.evaluate(()=>{show('salud');switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(400);

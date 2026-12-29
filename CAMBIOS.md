@@ -11,6 +11,8 @@
 - Las imágenes se amplían a pantalla completa, y los archivos se pueden compartir o descargar.
 - Al confirmar una cita se puede adjuntar su resultado.
 - Historial por año, con filtro por tipo.
+- En Hoy, la cita de hoy va primero; las actividades del mes en curso se agrupan en Hoy, Por venir, Por confirmar y Ya pasó.
+- Las horas se leen como «4:30 p. m.».
 
 **Experiencia de uso**
 - Reprogramar una cita pide solo el día y la hora.
