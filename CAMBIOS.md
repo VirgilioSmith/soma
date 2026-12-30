@@ -10,6 +10,7 @@
 - Hasta 4 imágenes o PDF por registro, guardados solo en el dispositivo.
 - Las imágenes se amplían a pantalla completa, y los archivos se pueden compartir o descargar.
 - Al confirmar una cita se puede adjuntar su resultado.
+- Iconos propios de un solo trazo para las áreas del cuerpo y las metas, en lugar de emojis.
 - En el teléfono, cada grupo de Cuerpo dice qué áreas tienen registros; los avisos ya no tapan «volver»; un mes vacío enlaza a la próxima cita.
 - Si falta algo en un formulario, el aviso sale en español debajo del campo.
 - Botones más grandes en el teléfono, letra pequeña más legible y listas donde el monto ya no aprieta el nombre; sin costo no se muestra RD$0.
