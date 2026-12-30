@@ -1913,6 +1913,10 @@ button.me-row{width:100%;min-height:52px;padding:6px 4px;border:0;background:non
 /* Todo lo que se toca mide al menos 44 px en el teléfono, y nada se lee por debajo de 11 px */
 #smartPill small{font-size:11.5px}#hoyRing small,#hoyRing i{font-size:11px!important}
 @media(max-width:760px){#profileBtn,#themeBtn{width:44px!important;height:44px!important;min-width:44px;min-height:44px!important}#hoyMore,#agendaToday,#agendaAdd{min-height:44px!important}#agendaToday{min-width:48px}#view-metas .inspector-hero.ficha-hero{gap:10px}#view-metas .inspector-hero.ficha-hero h3{font-size:24px!important;text-wrap:wrap}#view-metas .inspector-hero.ficha-hero .goal-icon{font-size:22px;padding:9px}}
+/* Aviso propio debajo del campo que falta */
+.field-error{margin:0;font-size:12.5px;font-weight:600;line-height:1.35;color:#a93420}body.dark .field-error,.dark .field-error{color:#ffab91}
+#modalForm .formgrid:has(.field-error){align-items:start!important}
+#modalForm [aria-invalid=true]{border-color:#c4472f!important}.dark #modalForm [aria-invalid=true]{border-color:#ff9b80!important}
 </style>
 </head>
 <body>
@@ -2645,7 +2649,8 @@ const sheetOpen=()=>!sheet.hidden||giveSheet.open,here=()=>history.state?.view||
 let skipPop=false,popping=false;
 /* En pantallas táctiles el teclado solo sale cuando tocas un campo. */
 const calm=()=>{if(touch.matches)setTimeout(()=>{const a=document.activeElement;if(a&&a.matches('input,select,textarea'))a.blur()},90)};
-for(const el of [document.getElementById('modalForm'),giveSheet])new MutationObserver(calm).observe(el,{childList:true,subtree:true});
+for(const el of [document.getElementById('modalForm'),giveSheet])new MutationObserver(list=>{/* Los avisos de un campo aparecen y se van mientras escribes: no deben cerrar el teclado. */
+ const aviso=n=>n.nodeType===1&&n.matches('.field-error');if(list.some(m=>!aviso(m.target)&&![...m.addedNodes,...m.removedNodes].every(aviso)))calm()}).observe(el,{childList:true,subtree:true});
 function record(view){const old=here();if(view===old)return;if(view==='hoy'){skipPop=true;history.back()}else history[old==='hoy'?'pushState':'replaceState']({view},'')}
 /* Una ficha abierta desde otra ventana o pantalla sigue abierta al cerrarse esa ventana. */
 function keepFicha(){if(!skipPop&&currentView==='salud'&&healthTab==='mapa'&&history.state?.view==='salud'&&!history.state.ficha&&!history.state.sheet)history.pushState({view:'salud',ficha:true},'')}
@@ -2949,6 +2954,26 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
 /* Subtítulos en su nivel para lectores de pantalla, sin cambiar cómo se ven. */
 (function(){const fix=()=>document.querySelectorAll('.vision-board-head h3,#view-metas .gallery-title,#bodyZoneTitle,#view-inicio .panel-heading h3').forEach(h=>h.setAttribute('aria-level','2'));
  fix();new MutationObserver(fix).observe(document.getElementById('view-metas'),{childList:true,subtree:true})})();
+</script>
+<script>
+/* Lo que falta se dice en español y debajo del campo, sin el globo del navegador que tapaba el siguiente. */
+(function(){const form=document.getElementById('modalForm');let first=null;
+ const text=el=>{const v=el.validity,n=el.type==='number';
+  if(v.badInput)return n?'Escribe solo números.':'Completa la fecha.';
+  if(v.valueMissing)return el.tagName==='SELECT'?'Elige una opción.':el.type==='date'?'Elige la fecha.':n?'Escribe un número.':'Falta escribir esto.';
+  if(v.rangeOverflow)return el.type==='date'?'La fecha no puede pasar del '+shortDate(el.max)+'.':'Es demasiado alto.';
+  if(v.rangeUnderflow)return el.type==='date'?'La fecha no puede ser antes del '+shortDate(el.min)+'.':'Tiene que ser '+el.min+' o más.';
+  if(v.stepMismatch)return el.step==='1'?'Sin decimales.':'Usa hasta dos decimales.';
+  if(v.tooShort)return 'Escribe un poco más: mínimo '+el.minLength+' letras.';
+  return el.validationMessage||'Revisa este dato.'};
+ const box=el=>el.id&&document.getElementById(el.id+'-error');
+ const refs=(el,id,on)=>{const l=(el.getAttribute('aria-describedby')||'').split(' ').filter(x=>x&&x!==id);if(on)l.push(id);l.length?el.setAttribute('aria-describedby',l.join(' ')):el.removeAttribute('aria-describedby')};
+ const clear=el=>{const b=box(el);if(!b)return;b.remove();refs(el,b.id,false);el.removeAttribute('aria-invalid')};
+ const say=el=>{if(!el.id)el.id='campo-'+Math.random().toString(36).slice(2);let b=box(el);if(!b){b=document.createElement('p');b.className='field-error';b.id=el.id+'-error';el.after(b)}b.textContent=text(el);refs(el,b.id,true);el.setAttribute('aria-invalid','true')};
+ form.addEventListener('invalid',e=>{const el=e.target;e.preventDefault();say(el);if(first)return;first=el;
+  setTimeout(()=>{first=null;if(!el.isConnected)return;el.focus({preventScroll:true});(el.closest('.field')||el).scrollIntoView({block:'center'})})},true);
+ const check=e=>{const el=e.target;if(el.validity&&box(el))el.validity.valid?clear(el):box(el).textContent=text(el)};
+ form.addEventListener('input',check);form.addEventListener('change',check)})();
 </script>
 </body>
 </html>
