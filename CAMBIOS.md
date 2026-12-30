@@ -2,6 +2,9 @@
 
 ## Después de 1.1 · diciembre de 2026
 
+**Hoy**
+- El saludo va primero: se quitó la fecha de arriba, que ya está en el teléfono y en el calendario.
+
 **Historial de salud**
 - Los tipos son una lista cerrada: chequeo, consulta, seguimiento, laboratorio, imagen, procedimiento, cirugía, vacuna, terapia y urgencia.
 - Cada registro admite un diagnóstico breve e información de referencia.

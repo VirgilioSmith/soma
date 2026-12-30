@@ -1397,7 +1397,7 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 .soma-nav svg,#quickAdd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .soma-nav button[aria-current=page]{background:var(--mint);color:var(--green)}
 .soma-nav #quickAdd{background:var(--coral);color:#1d0d07;width:44px;justify-content:center;padding:0}
-.hoy-head{margin-bottom:18px}.hoy-date{color:var(--muted);font-size:13px}.hoy-date::first-letter{text-transform:uppercase}.hoy-head h1{font-size:clamp(38px,7vw,60px);margin:2px 0}.hoy-thanks{color:var(--green);font-size:15px}
+.hoy-head{margin-bottom:18px}.hoy-head h1{font-size:clamp(38px,7vw,60px);margin:2px 0}.hoy-thanks{color:var(--green);font-size:15px}
 .hoy-grid{display:grid;align-items:start;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
 .focus{background:var(--hero);color:#F6F1EA;border-radius:28px;padding:22px}.focus .eyebrow{color:#FFB499}.focus h2{font-size:clamp(23px,3vw,30px);margin-top:5px}
 .focus-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
@@ -1436,7 +1436,7 @@ h1,h2,h3,.brand,.intel-card strong,.vital b{font-family:"Fraunces",Georgia,serif
 @media(max-width:760px){
  .app{padding-top:10px!important}.app>header.top{margin-bottom:8px}.brand{font-size:23px}.mark{width:26px;height:26px}.app>header.top .btn.icon{width:38px;min-height:38px;height:38px}
  #view-hoy.active{display:flex;flex-direction:column}#view-hoy .hoy-grid{display:contents}#view-hoy .hoy-give{order:9;margin-top:12px;padding:13px 16px}
- .hoy-head{margin-bottom:10px}.hoy-date{font-size:12px}.hoy-head h1{font-size:31px!important;margin:0;line-height:1.15}.hoy-thanks{font-size:12.5px}
+ .hoy-head{margin-bottom:10px}.hoy-head h1{font-size:31px!important;margin:0;line-height:1.15}.hoy-thanks{font-size:12.5px}
  .focus{padding:13px;border-radius:22px}.focus-top{gap:12px;margin-bottom:10px}.focus h2{font-size:20px!important;margin-top:2px;line-height:1.15}.focus .eyebrow{font-size:11px}.vital{width:58px;height:58px}.vital b{font-size:18px}.vital small{display:none}
  .intel-action{gap:8px;padding:11px 13px;border-radius:15px}.intel-action b{font-size:13.5px}.intel-action span{font-size:12px;line-height:1.35}.intel-buttons .btn{min-height:36px}.more{padding:7px 4px 0;min-height:32px;font-size:12.5px}
  #healthIntel{margin-top:8px;gap:8px}#view-hoy .intel-card{padding:8px 13px;gap:0;border-radius:16px}#view-hoy .intel-card strong{font-size:19px}#view-hoy .intel-card span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1743,7 +1743,6 @@ body .eyebrow{font-size:12px!important}
 body .btn,body .idea-pill{font-size:13.5px}
 body .btn.sm,body .btn.textbtn{font-size:13px!important}
 body .fine,body .vx-note,body .vx-note span,body .goal-foot,body .goal-foot span,body .form-help{font-size:12.5px!important;line-height:1.5}
-#view-hoy .hoy-date{font-size:14px!important}
 #view-hoy .hoy-goal span{font-size:13px!important}
 #view-hoy .vida-question{font-size:13px!important}
 #view-hoy #wellbeing-calendar .weekday span,#view-hoy #wellbeing-calendar .legend-item{font-size:12px!important}
@@ -1818,7 +1817,7 @@ body.dark #view-metas .goal-remove{color:#ff9d7e}
 }
 @media(max-width:760px){#view-hoy #wellbeing-calendar .agenda-entry button{min-height:42px!important}#view-metas .goal-next .btn{min-height:46px}#modal .dialog-buttons .btn{padding-inline:15px;white-space:nowrap}}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.hoy-goal,.vision-card{transition:transform .2s,box-shadow .2s}.hoy-goal:hover,.vision-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,50,40,.12)}}
-@media(orientation:landscape) and (max-height:500px){#view-hoy .hoy-date{font-size:12px!important;line-height:1.2}#view-hoy .focus .eyebrow{line-height:1.2}#view-hoy .intel-action span{line-height:1.3}#modalForm .formgrid,#modalForm .formgrid.activity{gap:10px!important}#modalForm input:not([type=checkbox]),#modalForm select{min-height:42px}}
+@media(orientation:landscape) and (max-height:500px){#view-hoy .focus .eyebrow{line-height:1.2}#view-hoy .intel-action span{line-height:1.3}#modalForm .formgrid,#modalForm .formgrid.activity{gap:10px!important}#modalForm input:not([type=checkbox]),#modalForm select{min-height:42px}}
 #toast{font-size:14px;padding:13px 20px}#toast:has(button){display:flex;align-items:center;gap:14px;padding:6px 7px 6px 20px;width:max-content}#toast[hidden]{display:none!important}
 #toast button{border:0;border-radius:100px;min-height:40px;padding:0 16px;font-size:14px;font-weight:700;background:var(--surface);color:var(--ink);cursor:pointer}
 #agendaEvents .empty .btn{margin-top:12px}
@@ -1936,7 +1935,7 @@ button>.line-icon{display:inline-block;vertical-align:-.3em}
 <nav aria-label="Secciones" class="nav soma-nav"><button aria-label="Hoy" type="button" data-view="hoy" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Hoy</span></button><button aria-label="Cuerpo" type="button" data-view="salud"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.8" r="2.3"/><path d="M5 9.5h14M12 9v6M12 15l-3.5 6M12 15l3.5 6"/></svg><span>Cuerpo</span></button><button type="button" id="smartPill"><i aria-hidden="true"><svg viewBox="0 0 24 24"></svg></i><span><b></b><small></small></span></button><button type="button" id="quickAdd" aria-label="Registrar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M12 5v14M5 12h14'/></svg></button></nav>
 <main>
 <section class="view active" id="view-hoy" aria-label="Hoy">
- <header class="hoy-head"><p class="hoy-date" id="hoyDate"></p><h1 id="hoyHello"></h1><p class="hoy-thanks">Gracias a Dios por la vida. Vamos a cuidarla.</p></header>
+ <header class="hoy-head"><h1 id="hoyHello"></h1><p class="hoy-thanks">Gracias a Dios por la vida. Vamos a cuidarla.</p></header>
  <div class="hoy-grid">
   <article class="focus"><div class="focus-top"><div class="vital" id="hoyRing"></div><div><span class="eyebrow">Tu siguiente paso</span><h2 id="intelTitle"></h2></div></div><div class="intel-actions" id="intelActions" aria-live="polite"></div><button type="button" class="more" id="hoyMore" aria-expanded="false" hidden></button></article>
   <div class="intel-grid" id="healthIntel"></div>
@@ -2586,7 +2585,6 @@ body.patrimony-bienes .app{padding:8px clamp(6px,.65vw,12px)!important;max-width
 let hoyOpen=false;
 function renderHoy(){const el=document.getElementById('healthIntel');if(!el)return;
  const now=new Date(),today=isoDay(now),h=now.getHours();
- document.getElementById('hoyDate').textContent=now.toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long'});
  document.getElementById('hoyHello').textContent=h<12?'Buenos días.':h<19?'Buenas tardes.':'Buenas noches.';
  const open=state.events.filter(e=>e.cat==='health'&&e.status!=='done'&&e.status!=='cancelled').sort((a,b)=>a.date.localeCompare(b.date));
  const late=open.filter(e=>e.date<today),todays=open.filter(e=>e.date===today).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),next=open.find(e=>e.date>today);
