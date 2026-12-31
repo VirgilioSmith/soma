@@ -4,7 +4,7 @@
   "private": true,
   "description": "Tus chequeos de salud, tu agenda y tus metas en un solo lugar.",
   "scripts": {
-    "test": "node pruebas/regresion.js"
+    "test": "node pruebas/regresion.js && node pruebas/conexion.js"
   },
   "devDependencies": {
     "playwright": "^1.40.0"

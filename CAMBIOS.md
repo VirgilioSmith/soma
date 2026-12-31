@@ -2,6 +2,10 @@
 
 ## Después de 1.1 · diciembre de 2026
 
+**Conexión con Vive**
+- En Mi perfil puedes entrar con tu cuenta de Vive: tus dispositivos quedan al día y tu peso sale en el balance anual. Es opcional; sin conectar, todo sigue solo en el dispositivo.
+- Las fotos y los PDF no se suben.
+
 **Hoy**
 - El saludo va primero: se quitó la fecha de arriba, que ya está en el teléfono y en el calendario.
 

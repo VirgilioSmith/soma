@@ -17,7 +17,9 @@ Funciona en teléfono y computadora, en claro y oscuro, y también sin internet.
 
 ## Tus datos
 
-Todo se guarda solo en tu navegador, sin cuenta ni servidor. Los datos no pasan de un dispositivo a otro, y se guardan sin cifrar. Si borras los datos del navegador o quitas la app instalada, puedes perderlos.
+Sin conectar, todo se guarda solo en tu navegador, sin cifrar. Si borras los datos del navegador o quitas la app instalada, puedes perderlos.
+
+**Con Vive:** en *Mi perfil → Conectar con Vive* entras con tu misma cuenta. Tus registros se guardan también en ella (tabla `soma_registros` de la base de Vive, visible solo con tu cuenta), tus dispositivos quedan al día y tu peso aparece en el balance anual de Vive. Las fotos y los PDF se quedan en cada dispositivo. soma nunca lee ni cambia tus finanzas.
 
 soma organiza lo que anotas; no da diagnósticos ni sustituye a un profesional de la salud.
 
@@ -30,6 +32,7 @@ soma organiza lo que anotas; no da diagnósticos ni sustituye a un profesional d
 | `manifest.webmanifest` | Nombre, colores e iconos al instalarla |
 | `iconos/` | Iconos de la app |
 | `pruebas/regresion.js` | Pruebas automáticas en teléfono y computadora |
+| `pruebas/conexion.js` | Pruebas de la conexión con Vive, con una base simulada |
 | `CAMBIOS.md` | Qué cambió en cada etapa |
 | `CERTIFICACION.md` | Revisión de calidad: resultados y reservas |
 
