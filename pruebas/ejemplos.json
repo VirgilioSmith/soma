@@ -1,0 +1,42 @@
+{
+"movements":[
+{"id":101,"cat":"health","name":"Consulta médica","amount":2500,"date":"2026-11-06","note":"Una revisión para cuidarme mejor.","mood":"Tranquilidad","prueba":true},
+{"id":102,"cat":"give","name":"Ayuda a una familia","amount":1500,"date":"2026-11-08","note":"Compartir también me hace bien.","mood":"Gratitud","prueba":true},
+{"id":103,"cat":"live","name":"Una salida especial","amount":650,"date":"2026-11-12","note":"Tiempo de calidad sin prisas.","mood":"Alegría","prueba":true},
+{"id":104,"cat":"live","name":"Lectura y aprendizaje","amount":500,"date":"2026-11-03","note":"Aprender algo para mí.","mood":"Orgullo","catAntes":"grow","prueba":true},
+{"id":105,"cat":"health","name":"Laboratorio preventivo","amount":2100,"date":"2026-10-18","note":"Chequeo indicado en consulta.","mood":"Tranquilidad","prueba":true},
+{"id":106,"cat":"give","name":"Compra de alimentos solidarios","amount":1700,"date":"2026-10-12","mood":"Gratitud","prueba":true},
+{"id":107,"cat":"live","name":"Escapada de fin de semana","amount":4200,"date":"2026-10-04","note":"Un descanso necesario.","mood":"Alegría","prueba":true},
+{"id":108,"cat":"live","name":"Taller creativo","amount":1350,"date":"2026-10-24","mood":"Orgullo","catAntes":"grow","prueba":true},
+{"id":109,"cat":"health","name":"Consulta odontológica","amount":1900,"date":"2026-09-20","mood":"Tranquilidad","prueba":true},
+{"id":110,"cat":"give","name":"Apoyo comunitario","amount":1100,"date":"2026-09-08","mood":"Gratitud","prueba":true},
+{"id":111,"cat":"live","name":"Viaje a la montaña","amount":5900,"date":"2026-09-14","mood":"Alegría","prueba":true},
+{"id":112,"cat":"live","name":"Un libro que quería leer","amount":900,"date":"2026-09-25","mood":"Alegría","catAntes":"grow","prueba":true},
+{"id":113,"cat":"health","name":"Revisión general","amount":1800,"date":"2026-08-11","mood":"Tranquilidad","prueba":true},
+{"id":114,"cat":"live","name":"Cena en familia","amount":2750,"date":"2026-08-21","mood":"Gratitud","prueba":true},
+{"id":115,"cat":"give","name":"Donación solidaria","amount":1200,"date":"2026-08-27","mood":"Gratitud","prueba":true},
+{"id":116,"cat":"live","name":"Curso de fotografía","amount":2800,"date":"2026-07-16","mood":"Orgullo","catAntes":"grow","prueba":true},
+{"id":117,"cat":"health","name":"Cuidado dental","amount":1650,"date":"2026-07-28","mood":"Tranquilidad","prueba":true},
+{"id":118,"cat":"live","name":"Día junto al mar","amount":3200,"date":"2026-07-02","mood":"Alegría","prueba":true},
+{"id":119,"cat":"give","name":"Regalo para alguien especial","amount":1600,"date":"2026-06-10","mood":"Gratitud","prueba":true},
+{"id":120,"cat":"health","name":"Consulta de seguimiento","amount":2400,"date":"2026-06-17","mood":"Tranquilidad","prueba":true},
+{"id":121,"cat":"live","name":"Una tarde para desconectar","amount":1200,"date":"2026-06-26","mood":"Alegría","prueba":true}],
+"events":[
+{"id":1,"name":"Chequeo de la vista","cat":"health","date":"2026-11-20","time":"09:30","amount":1800,"frequency":"Según indicación","status":"planned","remind":3,"place":"Consulta oftalmológica","kind":"Vista","note":"Preguntar por revisión de la visión.","prueba":true},
+{"id":2,"name":"Consulta odontológica","cat":"health","date":"2026-11-28","time":"10:00","amount":2200,"frequency":"Según indicación","status":"confirmed","remind":7,"place":"Consultorio dental","kind":"Dental","prueba":true},
+{"id":3,"name":"Aporte solidario","cat":"give","date":"2026-11-30","time":"","amount":1500,"frequency":"Mensual","status":"planned","remind":1,"place":"","kind":"Solidaridad","prueba":true},
+{"id":4,"name":"Tiempo para descansar","cat":"live","date":"2026-11-23","time":"17:00","amount":0,"frequency":"Semanal","status":"planned","remind":1,"place":"En casa","kind":"Descanso","catAntes":"grow","prueba":true},
+{"id":5,"name":"Una excursión especial","cat":"live","date":"2026-12-05","time":"08:00","amount":3000,"frequency":"Una vez","status":"planned","remind":7,"place":"Por decidir","kind":"Experiencia","prueba":true},
+{"id":6,"name":"Chequeo de rutina","cat":"health","date":"2026-12-12","time":"11:00","amount":2400,"frequency":"Según indicación","status":"planned","remind":3,"place":"Centro de salud","kind":"General","prueba":true},
+{"id":7,"name":"Un detalle para alguien","cat":"give","date":"2026-12-22","time":"","amount":1200,"frequency":"Una vez","status":"planned","remind":3,"place":"","kind":"Solidaridad","prueba":true}],
+"goals":[
+{"id":8201,"title":"Hacerme un chequeo integral","icon":"🩺","type":"health","origin":"yes","why":"Quiero priorizar mi salud y dejar de posponer el tiempo que dedico a cuidarme.","audience":"yes","impact":"Sentirme acompañado por información profesional y estar más atento a mi salud.","tradeoff":"Reservar tiempo y presupuesto.","target":8500,"saved":2500,"horizon":"Próximos meses","status":"explorando","prueba":true},
+{"id":8203,"title":"Hacer un viaje que me ilusione","icon":"🌅","type":"trip","origin":"unsure","why":"Quiero experiencias y recuerdos, pero deseo elegir un viaje que de verdad me emocione.","audience":"yes","impact":"Regalarme tiempo y recuerdos.","tradeoff":"Equilibrar seguridad financiera y disfrute.","target":45000,"saved":12000,"horizon":"En 12 meses","status":"explorando","prueba":true},
+{"id":8204,"title":"Ayudar a alguien de corazón","icon":"🤲","type":"help","origin":"yes","why":"Quiero tener la posibilidad de apoyar a personas sin perder mi propia estabilidad.","audience":"yes","impact":"Compartir desde la generosidad y la responsabilidad.","tradeoff":"Definir una cantidad sostenible.","target":12000,"saved":4000,"horizon":"Este año","status":"explorando","prueba":true},
+{"id":8205,"title":"¿De verdad quiero una casa?","icon":"🏡","type":"home","origin":"unsure","why":"No sé si busco estabilidad a mi manera o si estoy persiguiendo una expectativa social.","audience":"unsure","impact":"Entender qué significa hogar para mí antes de asumir una deuda.","tradeoff":"Compromiso financiero y libertad de movimiento.","target":2800000,"saved":95000,"horizon":"Sin fecha impuesta","status":"explorando","prueba":true},
+{"id":8206,"title":"Cambiar mi teléfono","icon":"📱","type":"tech","origin":"no","why":"Mi teléfono aún funciona. Quizá me interesa la novedad más que una necesidad propia.","audience":"no","impact":"Evaluar si una mejora real justifica el gasto.","tradeoff":"Dinero que podría usar para salud o experiencias.","target":85000,"saved":0,"horizon":"Por decidir","status":"pausada","prueba":true}],
+"checkups":[
+{"id":9301,"zone":"eyes","date":"2026-08-07","name":"Consulta visual","amount":0,"prueba":true},
+{"id":9302,"zone":"mouth","date":"2026-09-20","name":"Consulta dental","amount":0,"prueba":true},
+{"id":9303,"zone":"chest","date":"2026-11-06","name":"Consulta general","amount":0,"prueba":true}]
+}

@@ -9,9 +9,11 @@ const server=http.createServer((q,r)=>{let f=decodeURIComponent(new URL(q.url,'h
 let passed=0;const failed=[];
 const check=(name,ok,detail='')=>{if(ok)passed++;else failed.push(name+(detail?' → '+JSON.stringify(detail):''));console.log((ok?'  ok  ':'FALLA ')+name)};
 (async()=>{await new Promise(r=>server.listen(0,r));const URL_=`http://localhost:${server.address().port}/`;const browser=await chromium.launch();const all=[];
-async function open({seed,device='iPhone 13',examples=false}={}){const c=await browser.newContext({...devices[device],acceptDownloads:true});
- if(seed)await c.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
- if(!examples)await c.addInitScript(()=>localStorage.setItem('soma-sin-ejemplos','1'));
+/* Datos de prueba y una sesión simulada: soma no se abre sin cuenta. Nada sale a la red. */
+const EJEMPLOS=fs.readFileSync(path.join(__dirname,'ejemplos.json'),'utf8'),SESION=JSON.stringify({uid:'prueba',email:'prueba@x.do',token:'t',refresh:'r',until:4e12});
+async function open({seed,device='iPhone 13'}={}){const c=await browser.newContext({...devices[device],acceptDownloads:true});await c.route('https://*.supabase.co/**',r=>r.abort());
+ seed={[K]:EJEMPLOS,'soma-nube':SESION,...seed};
+ await c.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
  const p=await c.newPage();p.errors=[];all.push(p);p.on('pageerror',e=>p.errors.push(e.message));p.on('console',m=>{if(/Content Security Policy/.test(m.text()))p.errors.push(m.text())});p.on('dialog',d=>d.accept());
  await p.goto(URL_);await p.waitForTimeout(600);return p}
 const submit=async(p,values={},form='modalForm')=>{await p.evaluate(([values,form])=>{const f=document.getElementById(form);for(const k in values)f.elements[k].value=values[k];f.requestSubmit()},[values,form]);await p.waitForTimeout(250)};
@@ -99,14 +101,13 @@ check('H13 un guardado fallido se ve',(await p.locator('#toast').textContent()).
 p=await open();await p.evaluate(()=>{invest()});await submit(p,{name:'   ',amount:'1'});check('H24 nombre vacío avisa',await p.locator('#toast').textContent()==='Escribe qué hiciste');
 
 // Plantilla, perfil y píldora
-p=await open({examples:true});
-check('Una instalación nueva trae la plantilla',await p.evaluate(()=>state.events.length===7&&state.movements.length>20&&state.goals.length===5));
+p=await open({seed:{[K]:JSON.stringify({})}});
+check('Una cuenta nueva empieza limpia',await p.evaluate(()=>!state.events.length&&!state.movements.length&&!state.goals.length&&!state.checkups.length&&!v7.give.length));
+check('Las plantillas de metas se quedan',await p.evaluate(()=>{show('metas');return document.querySelectorAll('#visionGrid [data-vision-key]').length>3&&!!document.querySelector('[data-new-goal]')}));
 check('Sin textos de ejemplo ni menú de datos',await p.evaluate(()=>!document.body.innerText.includes('Datos de ejemplo')&&!document.getElementById('dataBtn')));
-const tpl={id:1,name:'Chequeo de la vista',cat:'health',date:'2026-11-20',time:'09:30',amount:1800,frequency:'Según indicación',status:'planned',remind:3,place:'Consulta oftalmológica',kind:'Vista',note:'Nota'};
-p=await open({examples:true,seed:{[K]:JSON.stringify({...empty,events:[{id:60,cat:'live',name:'MIA',date:'2026-12-28',status:'planned'}]}),'soma-sin-ejemplos':'1','soma-ejemplos-retirados':JSON.stringify({events:[tpl],goals:[{id:8201,title:'Meta vieja'}],cifras:{tech:18900,saving:25000}})}});
-check('La plantilla retirada vuelve sin perder lo tuyo',await p.evaluate(()=>state.events.length===2&&state.events.some(e=>e.name==='MIA')&&state.events.some(e=>e.id===1)&&state.goals.length===1&&state.tech===18900));
-await p.evaluate(()=>{state.events=state.events.filter(e=>e.id!==1);persist()});await p.reload();await p.waitForTimeout(600);
-check('Si borras algo repuesto, no vuelve',await p.evaluate(()=>!state.events.some(e=>e.id===1)));
+const tpl={...JSON.parse(EJEMPLOS).events[0]};delete tpl.prueba;const tocada={...JSON.parse(EJEMPLOS).goals[0],title:'La hice mía'};delete tocada.prueba;
+p=await open({seed:{[K]:JSON.stringify({...empty,events:[tpl,{id:60,cat:'live',name:'MIA',date:'2026-12-28',status:'planned'}],goals:[tocada]})}});
+check('El ejemplo sin tocar se retira; lo tuyo y lo que editaste se queda',await p.evaluate(()=>state.events.length===1&&state.events[0].name==='MIA'&&state.goals.length===1&&state.goals[0].title==='La hice mía'));
 p=await open({seed:{[K]:JSON.stringify(empty)}});
 check('Sin nada: un solo aviso y la píldora lleva al cuerpo',(await p.locator('#smartPill b').textContent())==='Nada agendado'&&!await p.locator('#agendaFilters').isVisible()&&(await p.locator('#agendaEvents').innerText()).includes('Sin actividades este mes.'));
 await p.click('#smartPill');await p.waitForTimeout(400);check('La píldora vacía lleva al cuerpo',await p.evaluate(()=>currentView==='salud'));await p.evaluate(()=>show('hoy'));await p.waitForTimeout(300);
@@ -194,7 +195,7 @@ check('Barra: queda pegada abajo',await p.evaluate(()=>innerHeight-document.quer
 
 p=await open();await p.evaluate(()=>show('inicio'));await p.waitForTimeout(300);
 check('Vida: sin espejo financiero',await p.evaluate(()=>!document.getElementById('view-inicio').textContent.includes('espejo')&&!document.getElementById('mirrorBars')&&!!document.getElementById('planList').offsetParent));
-const kept=await p.evaluate(()=>[state.tech,state.saving]);await p.evaluate(()=>editPlan());await submit(p);
+const kept=await p.evaluate(()=>{state.tech=18900;state.saving=25000;return [state.tech,state.saving]});await p.evaluate(()=>editPlan());await submit(p);
 check('Editar el plan conserva las cifras guardadas',await p.evaluate(k=>state.tech===k[0]&&state.saving===k[1]&&k[0]>0,kept));
 
 p=await open();await p.waitForTimeout(300);
@@ -542,9 +543,9 @@ const f=await p.evaluate(()=>{const a=document.querySelector('.ficha-hero').getB
 check('Adaptable: la línea de tiempo va '+(w>960?'al lado':'debajo')+' a '+w+' px',f.lado===(w>960)&&f.desborde<=0,f)}
 
 // Carga con internet lento: sin saltos
-for(const device of ['iPhone 13','Desktop Chrome']){const c=await browser.newContext({...devices[device],serviceWorkers:'block'}),l=await c.newPage();await l.addInitScript(()=>{window.__s=0;new PerformanceObserver(x=>x.getEntries().forEach(e=>{if(!e.hadRecentInput)__s+=e.value})).observe({type:'layout-shift',buffered:true})});
+for(const device of ['iPhone 13','Desktop Chrome'])for(const dentro of [true,false]){const c=await browser.newContext({...devices[device],serviceWorkers:'block'}),l=await c.newPage();await l.route('https://*.supabase.co/**',r=>r.abort());if(dentro)await l.addInitScript(s=>localStorage.setItem('soma-nube',s),SESION);await l.addInitScript(()=>{window.__s=0;new PerformanceObserver(x=>x.getEntries().forEach(e=>{if(!e.hadRecentInput)__s+=e.value})).observe({type:'layout-shift',buffered:true})});
 const n=await c.newCDPSession(l);await n.send('Network.enable');await n.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:90000});await l.goto(URL_);await l.waitForTimeout(1200);const salto=await l.evaluate(()=>__s);
-check('Carga lenta: la pantalla no salta, en '+device,salto<=.1&&await l.locator('#intelTitle').isVisible(),salto);await c.close()}
+check(`Carga lenta: ${dentro?'la app':'la entrada'} no salta, en `+device,salto<=.1&&await l.locator(dentro?'#intelTitle':'#gateForm').isVisible(),salto);await c.close()}
 
 // Cambio de día y registro de fallos (al final: el fallo se provoca a propósito)
 const ctx=await browser.newContext(devices['iPhone 13']);await ctx.clock.install({time:new Date('2030-01-31T23:00:00')});const q=await ctx.newPage();await q.goto(URL_);await q.clock.runFor(800);

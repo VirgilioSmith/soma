@@ -2,8 +2,13 @@
 
 ## Después de 1.1 · diciembre de 2026
 
-**Conexión con Vive**
-- En Mi perfil puedes entrar con tu cuenta de Vive: tus dispositivos quedan al día y tu peso sale en el balance anual. Es opcional; sin conectar, todo sigue solo en el dispositivo.
+**Entrada con tu cuenta**
+- soma se abre con el correo y la contraseña de Vive, y todo queda guardado en tu cuenta.
+- Cerrar sesión quita tus registros del dispositivo; siguen en la cuenta.
+- Ya no trae datos de ejemplo. Los que nadie tocó se retiran; lo editado se queda, igual que las plantillas de metas.
+
+**Con Vive**
+- Tu peso sale en el balance anual, los gastos llegan por confirmar y cada meta muestra lo ahorrado.
 - Las fotos y los PDF no se suben.
 
 **Hoy**

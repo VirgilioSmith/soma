@@ -21,7 +21,7 @@ const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=
  const open=async(seed,device='iPhone 13')=>{const c=await browser.newContext({...(devices[device]||{viewport:{width:1550,height:900}}),serviceWorkers:'block'});await c.route(HOST+'/**',api);
   if(seed)await c.addInitScript(s=>{if(!sessionStorage.getItem('s')){sessionStorage.setItem('s','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
   const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(/Content Security/.test(m.text()))errors.push(m.text())});p.on('dialog',d=>p.no?d.dismiss():d.accept());await p.goto(URL_);await p.waitForTimeout(400);return p};
- const login=async(p,email='ana@x.do',pass='clave1')=>{await p.click('#profileBtn');await p.click('[data-cloud]');await p.fill('#modalForm [name=email]',email);await p.fill('#modalForm [name=password]',pass);await p.click('#modalForm [type=submit]');await p.waitForTimeout(700)};
+ const login=async(p,email='ana@x.do',pass='clave1')=>{await p.fill('#gateEmail',email);await p.fill('#gatePass',pass);await p.click('#gateForm [type=submit]');await p.waitForTimeout(1300)},locked=p=>p.evaluate(()=>!document.querySelector('.app').offsetParent&&!!document.getElementById('gateForm').offsetParent),salir=async p=>{await p.click('#profileBtn');await p.click('[data-cloud]');await p.click('[data-cloud-off]');await p.waitForTimeout(1300)};
  const sync=async p=>{await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(500)};
  const ev=(p,f,a)=>p.evaluate(f,a),kg=p=>ev(p,()=>weightList().map(w=>w.kg));
  const empty={categories:[],movements:[],events:[],goals:[],checkups:[],tech:0,saving:0},W=(id,date,kg)=>({id,date,kg});
@@ -29,19 +29,22 @@ const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=
  // Sin conectar, nada sale
  let calls=0;const tel=await open({[K]:JSON.stringify({...empty,weightUnit:'lb',weights:[W(11,'2026-10-05',82),W(12,'2026-11-05',81)],checkups:[{id:21,zone:'eyes',name:'Vista mía',date:'2026-11-03',amount:900}]}),'soma-nacimiento':'1990-05-05'});
  tel.on('request',r=>{if(r.url().startsWith(HOST))calls++});await ev(tel,()=>persist());await tel.waitForTimeout(1000);check('Sin conectar no sale ningún dato',calls===0&&db.rows.size===0);
- check('Avisa que se guarda solo aquí',(await tel.textContent('#savedWhere')).includes('solo en este dispositivo'));
- await login(tel,'ana@x.do','mala');check('Contraseña equivocada: lo dice claro y no conecta',(await tel.textContent('.cloud-error')).includes('no coinciden')&&!await ev(tel,()=>localStorage.getItem('soma-nube')));
- await tel.fill('#modalForm [name=password]','clave1');await tel.click('#modalForm [type=submit]');await tel.waitForTimeout(700);
+ check('Sin sesión no se ve nada de la app',await locked(tel)&&!(await tel.evaluate(()=>document.body.innerText)).includes('Hoy'));
+ await login(tel,'ana@x.do','');check('Sin contraseña lo dice claro',(await tel.textContent('#gate .cloud-error')).includes('contraseña'));
+ await login(tel,'ana@x.do','mala');check('Contraseña equivocada: lo dice claro y no entra',(await tel.textContent('#gate .cloud-error')).includes('no coinciden')&&await locked(tel)&&!await ev(tel,()=>localStorage.getItem('soma-nube')));
+ db.down=true;await login(tel);check('Sin conexión no entra y lo explica',(await tel.textContent('#gate .cloud-error')).includes('No hay conexión')&&await locked(tel));db.down=false;
+ await login(tel);check('Con la clave de Vive se abre',!await locked(tel));
  check('Conecta y sube lo del teléfono',of('uno','weights').length===2&&of('uno','checkups').length===1&&of('uno','ajustes').some(r=>r.id==='nacimiento'));
  check('La contraseña no se guarda',!await ev(tel,()=>JSON.stringify(localStorage).includes('clave1')));
  let n=db.posts;await sync(tel);check('Sin cambios no vuelve a escribir',db.posts===n,db.posts-n);
 
- // Computadora con lo suyo y los ejemplos
- const pc=await open(null,'pc');const ex=await ev(pc,()=>[state.movements.length,state.events.length,state.goals.length,state.checkups.length]);
+ // Computadora con lo suyo y los ejemplos de versiones anteriores
+ const EJ=JSON.parse(fs.readFileSync(path.join(__dirname,'ejemplos.json'),'utf8'));for(const k in EJ)EJ[k].forEach(x=>delete x.prueba);
+ const pc=await open({[K]:JSON.stringify(EJ)},'pc');const ex=await ev(pc,()=>[state.movements.length,state.events.length,state.goals.length,state.checkups.length]);
  await ev(pc,()=>{state.weights=[{id:31,date:'2026-12-05',kg:80}];state.goals.push({id:41,title:'Meta mía'});persist()});await login(pc);
  check('La PC recibe lo del teléfono y conserva lo suyo',JSON.stringify(await kg(pc))==='[82,81,80]'&&await ev(pc,()=>state.checkups.some(c=>c.id===21)&&state.goals.some(g=>g.id===41)));
  check('Llegan la fecha de nacimiento y la unidad',await ev(pc,()=>localStorage.getItem('soma-nacimiento')==='1990-05-05'&&state.weightUnit==='lb'));
- check('Los ejemplos se quedan en la PC y no suben',(await ev(pc,()=>[state.movements.length,state.events.length,state.goals.length,state.checkups.length])).join()===[ex[0],ex[1],ex[2]+1,ex[3]+1].join()&&!of('uno','movements').length&&!of('uno','events').length&&of('uno','goals').length===1,ex);
+ check('Los ejemplos se retiran y no suben',ex.join()==='0,0,0,0'&&(await ev(pc,()=>[state.movements.length,state.events.length,state.goals.length,state.checkups.length])).join()==='0,0,1,1'&&!of('uno','movements').length&&!of('uno','events').length&&of('uno','goals').length===1,ex);
  check('Antes de unir guarda una copia de lo que había',await ev(pc,()=>JSON.parse(JSON.parse(localStorage.getItem('soma-antes-de-conectar')).salud).goals.some(g=>g.id===41)));
  await pc.reload();await pc.waitForTimeout(1200);/* la meta mínima de arriba se completa una vez */n=db.posts;await pc.reload();await pc.waitForTimeout(1200);await sync(pc);check('Reabrir no vuelve a subir lo mismo',db.posts===n,db.posts-n);
  await sync(tel);check('El teléfono recibe lo de la PC',JSON.stringify(await kg(tel))==='[82,81,80]');
@@ -59,10 +62,10 @@ const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=
 
  // Sesión
  db.access.clear();await sync(tel);check('Pase vencido: se renueva solo',await ev(tel,()=>!JSON.parse(localStorage.getItem('soma-nube')).expired)&&db.access.size===1);
- db.access.clear();db.refresh.clear();await ev(tel,()=>{state.weights.push({id:14,date:'2026-12-24',kg:78});persist()});await tel.waitForTimeout(1500);await tel.click('#profileBtn');
- check('Sesión terminada: pide entrar y no pierde nada',(await tel.textContent('[data-cloud] small')).includes('volver a entrar')&&(await kg(tel)).includes(78));
- await ev(tel,()=>closeDialog());await login(tel);check('Al entrar sube lo pendiente',of('uno','weights').some(r=>r.id==='14'));
- await login(pc).catch(()=>{});
+ db.access.clear();db.refresh.clear();await ev(tel,()=>{state.weights.push({id:14,date:'2026-12-24',kg:78});persist()});await tel.waitForTimeout(1500);
+ check('Sesión terminada: se cierra la vista y no pierde nada',await locked(tel)&&(await kg(tel)).includes(78));await tel.reload();await tel.waitForTimeout(700);check('Y sigue cerrada al recargar, con tu correo puesto',await locked(tel)&&await tel.inputValue('#gateEmail')==='ana@x.do');
+ await login(tel);check('Al entrar sube lo pendiente',!await locked(tel)&&of('uno','weights').some(r=>r.id==='14'));
+ await sync(pc);await login(pc);
 
  // Datos dañados o borrados: la cuenta los devuelve, nunca se vacía
  const alive=()=>[...db.rows.values()].filter(r=>!r.borrado).length,before=alive();
@@ -79,9 +82,28 @@ const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=
  await ev(tel,()=>{for(let i=0;i<1200;i++)state.movements.push({id:5000+i,cat:'health',name:'M'+i,date:'2026-01-01',amount:1});persist()});await tel.waitForTimeout(3000);await ev(pc,()=>sessionStorage.setItem('s','1'));
  const nuevo=await open(null);await login(nuevo);await nuevo.waitForTimeout(1200);check('Trae más de mil registros',await ev(nuevo,()=>state.movements.filter(m=>m.id>=5000).length)===1200);
 
- // Otra cuenta y desconectar
- await ev(tel,()=>document.getElementById('modal').hidden||closeDialog());await tel.click('#profileBtn');await tel.click('[data-cloud]');await tel.click('[data-cloud-off]');await tel.waitForTimeout(400);
- check('Desconectar deja los datos en el teléfono',(await kg(tel)).length===7&&!await ev(tel,()=>localStorage.getItem('soma-nube')),await kg(tel));
- tel.no=true;await login(tel,'leo@x.do','clave2');check('Otra cuenta: pregunta antes, y si dices no, no mezcla',!of('dos','weights').length&&!await ev(tel,()=>localStorage.getItem('soma-nube')));
+ // Lo ahorrado lo escribe Vive: soma lo muestra y no lo toca
+ const meta={id:41,title:'Meta mía',target:10000,saved:500};await ev(tel,m=>{Object.assign(state.goals.find(g=>g.id===41),m);persist()},meta);await tel.waitForTimeout(1500);
+ db.rows.set('uno/ajustes/ahorro-41',{tipo:'ajustes',id:'ahorro-41',datos:{v:2500.5},borrado:false});await sync(tel);
+ check('Muestra lo ahorrado en Vive',await ev(tel,()=>{show('metas');selectedGoal=41;renderGoals();return document.getElementById('goalInspector').textContent})
+  .then(t=>t.includes('Ahorrado en Vive')&&/RD\$2,50[01] de RD\$10,000/.test(t)));
+ await ev(tel,()=>goalModal(41));check('Y no se edita aquí',await ev(tel,()=>{const i=document.querySelector('#modalForm [name=saved]');return i.readOnly&&i.checkValidity()}));
+ await ev(tel,()=>{const f=document.getElementById('modalForm');f.elements.why.value='Porque la quiero yo';f.elements.origin.value='yes';f.requestSubmit()});await tel.waitForTimeout(1500);
+ check('Editar la meta no pisa lo de Vive',of('uno','goals').find(r=>r.id==='41').datos.saved===500&&of('uno','ajustes').find(r=>r.id==='ahorro-41').datos.v===2500.5);
+ db.rows.get('uno/ajustes/ahorro-41').borrado=true;await sync(tel);check('Si Vive lo suelta, vuelve lo anotado',await ev(tel,()=>ahorrado(goalMeta(41)))===500);
+
+ // Fotos: solo en el dispositivo, y cerrar sesión no las borra
+ await ev(tel,async()=>{await fileDo('readwrite',o=>o.put(new Blob(['x']),'foto1'));trashFiles(['foto1']);state.checkups[0].files=[{id:'foto1',type:'image',name:'a'}];persist()});await tel.waitForTimeout(1500);
+ // Cerrar sesión y otra cuenta
+ const antes=await kg(tel);await salir(tel);
+ check('Cerrar sesión no deja tus registros en el dispositivo',await locked(tel)&&!await ev(tel,()=>/vive-bienestar-v2|soma-nube/.test(Object.keys(localStorage).join())));
+ await login(tel,'leo@x.do','clave2');check('Otra cuenta entra limpia y no recibe nada ajeno',!await locked(tel)&&(await kg(tel)).length===0&&!of('dos','weights').length&&!of('dos','checkups').length);
+ await ev(tel,()=>{state.weights=[{id:900,date:'2026-12-01',kg:60}];persist()});await tel.waitForTimeout(1500);await salir(tel);await login(tel);
+ check('Al volver con la tuya está todo, y las fotos también',(await kg(tel)).join()===antes.join()&&!(await kg(tel)).includes(60)&&await ev(tel,async()=>!!await fileDo('readonly',o=>o.get('foto1'))&&state.checkups[0].files[0].id==='foto1'));
+ db.down=true;await ev(tel,()=>{state.weights.push({id:950,date:'2026-12-29',kg:74});persist()});await tel.waitForTimeout(1200);tel.no=true;await salir(tel);
+ check('Con algo sin guardar avisa antes de salir',!await locked(tel)&&(await kg(tel)).includes(74));tel.no=false;
+ await ev(tel,()=>localStorage.setItem('soma-nube',JSON.stringify({...JSON.parse(localStorage.getItem('soma-nube')),expired:true})));await tel.reload();await tel.waitForTimeout(700);db.down=false;
+ await login(tel,'leo@x.do','clave2');check('Otra cuenta no pisa cambios sin guardar',await locked(tel)&&(await tel.textContent('#gate .cloud-error')).includes('Entra primero'));
+ await login(tel);check('Y con la tuya se guardan',!await locked(tel)&&of('uno','weights').some(r=>r.id==='950'));
  check('Sin errores ni bloqueos',!errors.length,[...new Set(errors)]);
  console.log(`\n${passed} pasan, ${failed.length} fallan`);await browser.close();server.close();process.exit(failed.length?1:0)})().catch(e=>{console.error(e);process.exit(2)});

@@ -17,9 +17,12 @@ Funciona en teléfono y computadora, en claro y oscuro, y también sin internet.
 
 ## Tus datos
 
-Sin conectar, todo se guarda solo en tu navegador, sin cifrar. Si borras los datos del navegador o quitas la app instalada, puedes perderlos.
+soma se abre con tu cuenta de Vive: el mismo correo y la misma contraseña. Sin entrar no se ve nada.
 
-**Con Vive:** en *Mi perfil → Conectar con Vive* entras con tu misma cuenta. Tus registros se guardan también en ella (tabla `soma_registros` de la base de Vive, visible solo con tu cuenta), tus dispositivos quedan al día y tu peso aparece en el balance anual de Vive. Las fotos y los PDF se quedan en cada dispositivo. soma nunca lee ni cambia tus finanzas.
+- **Dónde se guarda:** en tu cuenta (tabla `soma_registros` de la base de Vive, visible solo para ti), con una copia sin cifrar en el dispositivo para abrir sin internet.
+- **Fotos y PDF:** se quedan solo en el dispositivo donde los pusiste.
+- **Cerrar sesión:** *Mi perfil → Tu cuenta*. Quita tus registros de ese dispositivo; siguen en tu cuenta.
+- **Con Vive:** le llegan tu peso, los gastos por confirmar y tus metas. Vive devuelve cuánto llevas ahorrado para cada meta. soma nunca lee ni cambia tus finanzas.
 
 soma organiza lo que anotas; no da diagnósticos ni sustituye a un profesional de la salud.
 
