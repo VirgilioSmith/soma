@@ -7,9 +7,13 @@
 - Cerrar sesión quita tus registros del dispositivo; siguen en la cuenta.
 - Ya no trae datos de ejemplo. Los que nadie tocó se retiran; lo editado se queda, igual que las plantillas de metas.
 
+**Citas**
+- La repetición puede ser la que quieras: cada 2 meses, cada 10 días, cada 2 años.
+- El gasto previsto se escribe al agendar.
+
 **Con Vive**
 - Tu peso sale en el balance anual, los gastos llegan por confirmar y cada meta muestra lo ahorrado.
-- Las fotos y los PDF no se suben.
+- Las fotos y los PDF se guardan en tu cuenta y se ven en todos tus dispositivos.
 
 **Hoy**
 - El saludo va primero: se quitó la fecha de arriba, que ya está en el teléfono y en el calendario.
@@ -19,7 +23,7 @@
 - Cada registro admite un diagnóstico breve e información de referencia.
 - Línea de tiempo en cada zona, con izquierda y derecha para pasar de una fecha a otra.
 - En la ficha, tu línea de tiempo va antes que los consejos, y el último chequeo y la próxima cita se abren al tocarlos.
-- Hasta 4 imágenes o PDF por registro, guardados solo en el dispositivo.
+- Hasta 4 imágenes o PDF por registro, guardados en tu cuenta.
 - Las imágenes se amplían a pantalla completa, y los archivos se pueden compartir o descargar.
 - Al confirmar una cita se puede adjuntar su resultado.
 - Iconos propios de un solo trazo para las áreas del cuerpo y las metas, en lugar de emojis.

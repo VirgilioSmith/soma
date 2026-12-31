@@ -178,7 +178,7 @@ p=await open();await p.waitForTimeout(300);
 check('Agenda: filtros en una sola fila',await p.evaluate(()=>new Set([...document.querySelectorAll('#agendaFilters .filter')].map(f=>Math.round(f.offsetTop))).size===1));
 check('Agenda: la página no se ensancha',await p.evaluate(()=>document.documentElement.scrollWidth<=390&&innerWidth<=390),await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]));
 
-p=await open();const orphan=[];for(const f of ['invest()','eventModal()','goalModal()','registerCheck()','editPlan()','completeEvent(1)']){await p.evaluate(x=>{closeDialog();eval(x)},f);await p.waitForTimeout(150);orphan.push(...await p.evaluate(x=>[...document.querySelectorAll('#modalForm input,#modalForm select,#modalForm textarea')].filter(e=>!e.labels.length).map(e=>x+' '+e.name),f))}
+p=await open();const orphan=[];for(const f of ['invest()','eventModal()','goalModal()','registerCheck()','editPlan()','completeEvent(1)']){await p.evaluate(x=>{closeDialog();eval(x)},f);await p.waitForTimeout(150);orphan.push(...await p.evaluate(x=>[...document.querySelectorAll('#modalForm input,#modalForm select,#modalForm textarea')].filter(e=>!e.labels.length&&!e.ariaLabel).map(e=>x+' '+e.name),f))}
 check('Formularios: cada campo tiene su nombre',!orphan.length,orphan);
 
 // Señal débil
@@ -541,6 +541,17 @@ check('Adaptable: Cuerpo aprovecha el ancho a '+w+' px',r.texto>.65&&r.hueco<=1&
 await p.evaluate(()=>{switchHealthTab('mapa');zoneSelect('mouth')});await p.waitForTimeout(250);
 const f=await p.evaluate(()=>{const a=document.querySelector('.ficha-hero').getBoundingClientRect(),l=document.getElementById('bodyCheckHistory').getBoundingClientRect();return {lado:l.left>=a.right,desborde:document.documentElement.scrollWidth-innerWidth}});
 check('Adaptable: la línea de tiempo va '+(w>960?'al lado':'debajo')+' a '+w+' px',f.lado===(w>960)&&f.desborde<=0,f)}
+
+// Repetición personalizada y gasto previsto
+p=await open({seed:{[K]:JSON.stringify(empty)}});await p.evaluate(()=>eventModal(null,{date:'2026-01-31'}));
+check('Cita: pregunta cuánto vas a gastar',await p.evaluate(()=>{const a=document.querySelector('#modalForm [name=amount]');return a.offsetParent&&a.closest('.field').textContent.includes('¿Cuánto vas a gastar?')&&a.value===''}));
+check('Repetición: el número solo aparece si la personalizas',!await p.locator('[name=everyN]').isVisible());
+await p.selectOption('[name=frequency]','otra');check('Personalizada propone cada 2 meses',await p.locator('[name=everyN]').isVisible()&&await p.inputValue('[name=everyN]')==='2'&&await p.inputValue('[name=everyUnit]')==='meses');
+await p.fill('[name=everyN]','0');await submit(p,{name:'Dentista'});check('No acepta repetir cada 0',await p.evaluate(()=>state.events.length===0));
+await p.fill('[name=everyN]','2');await submit(p,{name:'Dentista',amount:'2500'});check('Guarda la repetición y el gasto previsto',await p.evaluate(()=>state.events[0].frequency==='Cada 2 meses'&&state.events[0].amount===2500));
+await p.evaluate(()=>eventModal(state.events[0].id));check('Al editar la recuerda',await p.inputValue('[name=frequency]')==='otra'&&await p.inputValue('[name=everyN]')==='2');await p.selectOption('[name=frequency]','Una vez');await submit(p);check('Y se puede quitar',await p.evaluate(()=>state.events[0].frequency==='Una vez'));
+check('Las fechas caen bien, también a fin de mes',await p.evaluate(()=>[repeatDate('2026-01-31','Cada 1 mes',1),repeatDate('2026-01-31','Cada 2 meses',1),repeatDate('2026-01-31','Cada 10 días',1),repeatDate('2026-01-31','Cada 3 semanas',2),repeatDate('2024-02-29','Cada 1 año',1),repeatDate('2026-01-31','Trimestral',1),repeatDate('2026-01-31','Semanal',1),repeatDate('2026-01-31','Una vez',1),repeatDate('2026-01-31','Cada x',1)].join())==='2026-02-28,2026-03-31,2026-02-10,2026-03-14,2025-02-28,2026-04-30,2026-02-07,,');
+await p.evaluate(()=>{const d=plusDays(localToday(),-1);state.events=[{...state.events[0],date:d,frequency:'Cada 45 días'}];persist();completeEvent(state.events[0].id)});await submit(p);check('Al completarla nace la siguiente',await p.evaluate(()=>{const n=state.events.find(e=>e.status==='planned');return n.date===plusDays(localToday(),44)&&n.frequency==='Cada 45 días'&&n.amount===2500}));
 
 // Carga con internet lento: sin saltos
 for(const device of ['iPhone 13','Desktop Chrome'])for(const dentro of [true,false]){const c=await browser.newContext({...devices[device],serviceWorkers:'block'}),l=await c.newPage();await l.route('https://*.supabase.co/**',r=>r.abort());if(dentro)await l.addInitScript(s=>localStorage.setItem('soma-nube',s),SESION);await l.addInitScript(()=>{window.__s=0;new PerformanceObserver(x=>x.getEntries().forEach(e=>{if(!e.hadRecentInput)__s+=e.value})).observe({type:'layout-shift',buffered:true})});

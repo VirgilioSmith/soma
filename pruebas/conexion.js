@@ -4,16 +4,21 @@ const ROOT=path.join(__dirname,'..'),K='vive-bienestar-v2',HOST='https://sghlpmh
 const server=http.createServer((q,r)=>{const f=q.url.split('?')[0]==='/'?'/index.html':q.url.split('?')[0];fs.readFile(path.join(ROOT,f),(e,d)=>{r.writeHead(e?404:200,{'content-type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream'});r.end(d)})});
 let passed=0;const failed=[],check=(n,ok,d='')=>{ok?passed++:failed.push(n);console.log((ok?'  ok  ':'FALLA ')+n+(ok||d===''?'':' → '+JSON.stringify(d)))};
 /* Base simulada: cuentas, llaves de un solo uso y campos devueltos en otro orden, como hace la real. */
-const db={rows:new Map(),access:new Map(),refresh:new Map(),users:{'ana@x.do':['uno','clave1'],'leo@x.do':['dos','clave2']},n:0,down:false,posts:0,reject:null};
+const db={rows:new Map(),files:new Map(),subidas:0,sinEspacio:false,access:new Map(),refresh:new Map(),users:{'ana@x.do':['uno','clave1'],'leo@x.do':['dos','clave2']},n:0,down:false,posts:0,reject:null};
 const flip=v=>Array.isArray(v)?v.map(flip):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort((a,b)=>a.length-b.length||(a<b?-1:1)).map(k=>[k,flip(v[k])])):v;
 const grant=(uid,email)=>{const a='a'+ ++db.n,r='r'+db.n;db.access.set(a,uid);db.refresh.set(r,[uid,email]);return {access_token:a,refresh_token:r,expires_in:3600,user:{id:uid,email}}};
 async function api(route){const q=route.request(),u=new URL(q.url()),h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
  if(q.method()==='OPTIONS')return route.fulfill({status:204,headers:h});if(db.down)return route.abort();
- const send=(status,body)=>route.fulfill({status,headers:h,contentType:'application/json',body:body===undefined?'':JSON.stringify(body)}),b=q.postData()?JSON.parse(q.postData()):null;
+ const send=(status,body)=>route.fulfill({status,headers:h,contentType:'application/json',body:body===undefined?'':JSON.stringify(body)}),b=(q.headers()['content-type']||'').includes('json')&&q.postData()?JSON.parse(q.postData()):null;
  if(u.pathname==='/auth/v1/token'){if(u.searchParams.get('grant_type')==='password'){const x=db.users[b.email];return x&&x[1]===b.password?send(200,grant(x[0],b.email)):send(400,{error_code:'invalid_credentials'})}
   const x=db.refresh.get(b.refresh_token);db.refresh.delete(b.refresh_token);return x?send(200,grant(...x)):send(400,{error_code:'refresh_token_not_found'})}
  if(u.pathname==='/auth/v1/logout')return send(204);
- const uid=db.access.get((q.headers().authorization||'').slice(7));if(!uid)return send(401,{code:'PGRST301'});
+ const uid=db.access.get((q.headers().authorization||'').slice(7));if(!uid)return u.pathname.startsWith('/storage')?send(400,{statusCode:'403',message:'"exp" claim timestamp check failed'}):send(401,{code:'PGRST301'});
+ if(u.pathname.startsWith('/storage/v1/object')){const p=u.pathname.slice(18).replace('/authenticated',''),m=p.match(/^\/soma-archivos\/([^/]+)\/([^/]+)$/);
+  if(p==='/list/soma-archivos')return send(200,b.prefix===uid?[...db.files].filter(([k])=>k.startsWith(uid+'/')).map(([k,f])=>({name:k.split('/')[1],id:k,created_at:f.at})).slice(b.offset,b.offset+b.limit):[]);
+  if(!m||m[1]!==uid)return send(400,{statusCode:'403',message:'new row violates row-level security policy'});const k=uid+'/'+m[2];
+  if(q.method()==='POST'){if(db.sinEspacio)return send(400,{statusCode:'413'});if(db.files.has(k))return send(400,{statusCode:'409',error:'Duplicate'});db.subidas++;const body=q.postDataBuffer();db.files.set(k,{type:q.headers()['content-type'],body,at:new Date().toISOString()});return send(200,{Key:k})}
+  const f=db.files.get(k);if(!f)return send(400,{statusCode:'404'});if(q.method()==='DELETE'){db.files.delete(k);return send(200,{})}return route.fulfill({status:200,headers:h,contentType:f.type,body:f.body})}
  if(q.method()==='POST'){db.posts++;if(db.reject&&b.some(r=>r.id===db.reject))return send(400,{code:'23514'});for(const r of b){if(r.user_id!==uid)return send(403,{code:'42501'});db.rows.set(uid+'/'+r.tipo+'/'+r.id,{tipo:r.tipo,id:r.id,datos:flip(r.datos),borrado:r.borrado})}return send(201)}
  const all=[...db.rows].filter(([k])=>k.startsWith(uid+'/')).map(x=>x[1]).sort((a,b)=>(a.tipo+a.id<b.tipo+b.id?-1:1)),o=+u.searchParams.get('offset');return send(200,all.slice(o,o+Number(u.searchParams.get('limit'))))}
 const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=>x[1]);
@@ -92,14 +97,26 @@ const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=
  check('Editar la meta no pisa lo de Vive',of('uno','goals').find(r=>r.id==='41').datos.saved===500&&of('uno','ajustes').find(r=>r.id==='ahorro-41').datos.v===2500.5);
  db.rows.get('uno/ajustes/ahorro-41').borrado=true;await sync(tel);check('Si Vive lo suelta, vuelve lo anotado',await ev(tel,()=>ahorrado(goalMeta(41)))===500);
 
- // Fotos: solo en el dispositivo, y cerrar sesión no las borra
- await ev(tel,async()=>{await fileDo('readwrite',o=>o.put(new Blob(['x']),'foto1'));trashFiles(['foto1']);state.checkups[0].files=[{id:'foto1',type:'image',name:'a'}];persist()});await tel.waitForTimeout(1500);
+ // Fotos y PDF: también en la cuenta
+ const foto=(p,id,txt='foto',type='image/jpeg')=>ev(p,async([id,txt,type])=>{await fileDo('readwrite',o=>o.put(new Blob([txt],{type}),id));trashFiles([id])},[id,txt,type]),local=(p,id)=>ev(p,async id=>!!await fileDo('readonly',o=>o.get(id)),id),ver=(p,id)=>ev(p,async id=>{try{await fileUrl(id);return await fileBlobs.get(id).text()}catch{return ''}},id);
+ await foto(tel,'foto1','imagen');await foto(tel,'pdf1','%PDF','application/pdf');await ev(tel,()=>{state.checkups[0].files=[{id:'foto1',type:'image',name:'a'},{id:'pdf1',type:'pdf',name:'b'}];persist()});await tel.waitForTimeout(1900);
+ check('La foto y el PDF suben a la cuenta',db.files.get('uno/foto1')?.type==='image/jpeg'&&db.files.get('uno/pdf1')?.type==='application/pdf');
+ /* El navegador de pruebas no entrega el contenido de un archivo binario: se pone a mano para comprobar la bajada. */
+ db.files.get('uno/foto1').body=Buffer.from('imagen');db.files.get('uno/pdf1').body=Buffer.from('%PDF');
+ let sub=db.subidas;await sync(tel);await tel.reload();await tel.waitForTimeout(1500);check('No se suben dos veces',db.subidas===sub);
+ await sync(pc);check('En el otro dispositivo se ven y quedan guardadas',await ver(pc,'foto1')==='imagen'&&await local(pc,'foto1'));
+ db.access.clear();check('Con el pase vencido se renueva y se ve',await ver(pc,'pdf1')==='%PDF');
+ await foto(tel,'foto2');db.sinEspacio=true;await ev(tel,()=>{state.checkups[0].files.push({id:'foto2',type:'image',name:'c'});persist()});await tel.waitForTimeout(1900);await tel.click('#profileBtn');
+ check('Si una no sube, lo dice y se queda aquí',(await tel.textContent('[data-cloud] small')).includes('Falta subir')&&await local(tel,'foto2'));await ev(tel,()=>closeDialog());db.sinEspacio=false;await sync(tel);await tel.waitForTimeout(400);check('Y se reintenta sola',db.files.has('uno/foto2'));
+ await ev(tel,()=>{state.checkups[0].files=state.checkups[0].files.filter(f=>f.id!=='foto2');persist()});await tel.waitForTimeout(1500);await tel.reload();await tel.waitForTimeout(1500);check('Quitar una reciente no la borra aún de la cuenta',db.files.has('uno/foto2'));
+ for(const k of ['foto1','pdf1','foto2'])db.files.get('uno/'+k).at='2020-01-01T00:00:00Z';db.files.set('dos/ajena',{type:'image/jpeg',body:Buffer.from('x'),at:'2020-01-01T00:00:00Z'});
+ await tel.reload();await tel.waitForTimeout(1600);check('Pasado un día se borra solo la que ya no usas',!db.files.has('uno/foto2')&&db.files.has('uno/foto1')&&db.files.has('uno/pdf1')&&db.files.has('dos/ajena'));
  // Cerrar sesión y otra cuenta
  const antes=await kg(tel);await salir(tel);
- check('Cerrar sesión no deja tus registros en el dispositivo',await locked(tel)&&!await ev(tel,()=>/vive-bienestar-v2|soma-nube/.test(Object.keys(localStorage).join())));
+ check('Cerrar sesión no deja tus registros ni fotos en el dispositivo',await locked(tel)&&!await local(tel,'foto1')&&!await ev(tel,()=>/vive-bienestar-v2|soma-nube/.test(Object.keys(localStorage).join())));
  await login(tel,'leo@x.do','clave2');check('Otra cuenta entra limpia y no recibe nada ajeno',!await locked(tel)&&(await kg(tel)).length===0&&!of('dos','weights').length&&!of('dos','checkups').length);
  await ev(tel,()=>{state.weights=[{id:900,date:'2026-12-01',kg:60}];persist()});await tel.waitForTimeout(1500);await salir(tel);await login(tel);
- check('Al volver con la tuya está todo, y las fotos también',(await kg(tel)).join()===antes.join()&&!(await kg(tel)).includes(60)&&await ev(tel,async()=>!!await fileDo('readonly',o=>o.get('foto1'))&&state.checkups[0].files[0].id==='foto1'));
+ check('Al volver con la tuya está todo, y las fotos también',(await kg(tel)).join()===antes.join()&&!(await kg(tel)).includes(60)&&await ver(tel,'foto1')==='imagen'&&await ver(tel,'pdf1')==='%PDF');
  db.down=true;await ev(tel,()=>{state.weights.push({id:950,date:'2026-12-29',kg:74});persist()});await tel.waitForTimeout(1200);tel.no=true;await salir(tel);
  check('Con algo sin guardar avisa antes de salir',!await locked(tel)&&(await kg(tel)).includes(74));tel.no=false;
  await ev(tel,()=>localStorage.setItem('soma-nube',JSON.stringify({...JSON.parse(localStorage.getItem('soma-nube')),expired:true})));await tel.reload();await tel.waitForTimeout(700);db.down=false;

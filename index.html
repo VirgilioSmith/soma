@@ -1926,6 +1926,7 @@ button>.line-icon{display:inline-block;vertical-align:-.3em}
 
 /* Conexión con Vive */
 .cloud-row{margin-top:10px}.cloud-error{color:#b3401f;font-size:14px;margin:10px 0 0}.cloud-error:empty{display:none}body.dark .cloud-error{color:#ff9d80}
+.every{display:grid;grid-template-columns:58px 1fr;gap:6px}.field .every select{padding-left:11px;padding-right:27px;background-position:right 9px center}
 /* Entrada: soma solo se abre con tu cuenta. */
 #gate{display:none}.locked #gate{display:grid;place-items:center;min-height:100dvh;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
 .locked .app,.locked .overlay,.locked dialog{display:none!important}
@@ -2148,7 +2149,12 @@ function removeMovement(m){state.movements=state.movements.filter(x=>x!==m);
 function syncCheckup(m,was){const c=state.checkups.find(c=>m.checkId?c.id===m.checkId:m.eventId&&c.eventId===m.eventId&&c.date===was);if(c)Object.assign(c,{name:m.name,date:m.date,amount:m.amount})}
 function editPlan(){openDialog('Editar mis prioridades',`<p class="form-help">Montos mensuales.</p><div class="formgrid">${state.categories.map(c=>`<div class="field"><label>${esc(c.name)} · RD$</label><input type="number" name="${c.id}" min="0" step="1" value="${c.goal}" required></div>`).join('')}<div class="field full"><label>Mes de referencia</label><input type="month" name="referenceMonth" value="${esc(state.referenceMonth)}" required></div></div><div class="dialog-buttons"><button type="submit" class="btn primary">Guardar mis prioridades</button></div>`,f=>{state.categories.forEach(c=>c.goal=Number(f.get(c.id)));state.referenceMonth=f.get('referenceMonth');toast('Tu plan se actualizó')})}
 const KIND_ZONE={Vista:'eyes',Dental:'mouth',Mental:'mental'};
-function eventModal(id=null,defaults={}){let e=id?state.events.find(x=>x.id===id):null,now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;let v={cat:defaults.cat||'health',name:defaults.name||'',kind:defaults.kind||'',zone:defaults.zone||'',tipo:defaults.tipo||'',date:defaults.date||today,time:'',amount:0,status:'planned',frequency:'Una vez',remind:3,place:'',note:'',...e};if(doneMove(e))v.amount=doneMove(e).amount;openDialog(e?'Editar actividad':'Nueva actividad',`<p class="form-help">Las fechas las pones tú; no son indicaciones médicas.</p><div class="formgrid"><div class="field full"><label>Actividad *</label><input name="name" required maxlength="90" value="${esc(v.name)}" placeholder="Ej. Chequeo de la vista"></div><div class="field"><label>Categoría</label><select name="cat">${catOptions(v.cat)}</select></div><div class="field"><label>Tipo / área</label><select name="kind">${['','Vista','Dental','General','Mental','Solidaridad','Experiencia','Descanso','Formación','Otro'].map(x=>`<option value="${x}" ${v.kind===x?'selected':''}>${x||'Sin especificar'}</option>`).join('')}</select></div><div class="field"><label>Tipo</label><select name="tipo">${tipoOptions(v.tipo||(e?'':'rutina'),e&&!e.tipo)}</select></div><div class="field"><label>Área</label><select name="zone">${zoneOptions(v.zone||KIND_ZONE[v.kind],'Sin especificar')}</select></div><div class="field"><label>Fecha *</label><input name="date" type="date" value="${dateInput(v.date)}" required></div><div class="field"><label>Hora</label><input name="time" type="time" value="${esc(v.time||'')}"></div><div class="field"><label>Reserva RD$</label><input name="amount" type="number" step="0.01" min="0" value="${v.amount}" required></div><div class="field"><label>Repetición</label><select name="frequency">${['Una vez','Semanal','Mensual','Trimestral','Semestral','Anual','Según indicación'].map(x=>`<option ${v.frequency===x?'selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>Aviso al pasarla al calendario</label><select name="remind">${[[0,'Sin aviso'],[1,'1 día antes'],[3,'3 días antes'],[7,'7 días antes'],[14,'14 días antes']].map(([x,t])=>`<option value="${x}" ${Number(v.remind)===x?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Estado</label><select name="status">${[['planned','Por realizar'],['confirmed','Confirmado'],['done','Realizado'],['cancelled','Cancelado']].map(([x,t])=>`<option value="${x}" ${v.status===x?'selected':''}>${t}</option>`).join('')}</select></div><div class="field full"><label>Lugar o referencia (opcional)</label><input name="place" maxlength="100" value="${esc(v.place)}" placeholder="Centro médico, lugar por decidir…"></div><div class="field full"><label>Una nota para mí</label><textarea name="note" maxlength="240" placeholder="¿Qué debo recordar?">${esc(v.note)}</textarea></div></div><div class="dialog-buttons">${e?'<button class="btn" type="button" id="deleteEvent">Eliminar</button>':''}<button class="btn primary" type="submit">${e?'Guardar':'Agendar actividad'}</button></div>`,f=>{let record={id:e?.id||uid(),name:String(f.get('name')).trim(),cat:f.get('cat'),kind:f.get('kind'),date:f.get('date'),time:f.get('time'),amount:Number(f.get('amount')),frequency:f.get('frequency'),remind:Number(f.get('remind')),status:f.get('status'),place:String(f.get('place')).trim(),note:String(f.get('note')).trim(),zone:v.zone||''};if(record.cat==='health'){record.tipo=f.get('tipo')||'';record.zone=f.get('zone')||'';record.kind=record.zone?zoneMeta(record.zone).kind:KIND_ZONE[v.kind]?'General':v.kind}else if(e?.tipo)record.tipo='';if(!record.name){toast('Escribe el nombre de la actividad');return false}if(!Number.isFinite(record.amount)||record.amount<0)return false;
+/* Repetición: las de siempre o «Cada 2 meses», con el número y la unidad que elijas. */
+const FREQS={Semanal:[1,'semanas'],Mensual:[1,'meses'],Trimestral:[3,'meses'],Semestral:[6,'meses'],Anual:[1,'años']},UNITS=['días','semanas','meses','años'],ONE={'día':'días',semana:'semanas',mes:'meses','año':'años'};
+function repeatOf(f){if(FREQS[f])return FREQS[f];const m=/^Cada (\d{1,3}) (\S+)$/.exec(f||''),n=m?Number(m[1]):0,u=m&&(ONE[m[2]]||m[2]);return n>0&&UNITS.includes(u)?[n,u]:null}
+const repeatText=(n,u)=>`Cada ${n} ${n===1?Object.keys(ONE).find(k=>ONE[k]===u):u}`;
+const repeatDate=(iso,f,turn)=>{const r=repeatOf(f);if(!r)return null;const n=r[0]*turn;return r[1]==='días'?plusDays(iso,n):r[1]==='semanas'?plusDays(iso,7*n):addMonths(iso,r[1]==='años'?12*n:n)};
+function eventModal(id=null,defaults={}){let e=id?state.events.find(x=>x.id===id):null,now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;let v={cat:defaults.cat||'health',name:defaults.name||'',kind:defaults.kind||'',zone:defaults.zone||'',tipo:defaults.tipo||'',date:defaults.date||today,time:'',amount:0,status:'planned',frequency:'Una vez',remind:3,place:'',note:'',...e};if(doneMove(e))v.amount=doneMove(e).amount;openDialog(e?'Editar actividad':'Nueva actividad',`<p class="form-help">Las fechas las pones tú; no son indicaciones médicas.</p><div class="formgrid"><div class="field full"><label>Actividad *</label><input name="name" required maxlength="90" value="${esc(v.name)}" placeholder="Ej. Chequeo de la vista"></div><div class="field"><label>Categoría</label><select name="cat">${catOptions(v.cat)}</select></div><div class="field"><label>Tipo / área</label><select name="kind">${['','Vista','Dental','General','Mental','Solidaridad','Experiencia','Descanso','Formación','Otro'].map(x=>`<option value="${x}" ${v.kind===x?'selected':''}>${x||'Sin especificar'}</option>`).join('')}</select></div><div class="field"><label>Tipo</label><select name="tipo">${tipoOptions(v.tipo||(e?'':'rutina'),e&&!e.tipo)}</select></div><div class="field"><label>Área</label><select name="zone">${zoneOptions(v.zone||KIND_ZONE[v.kind],'Sin especificar')}</select></div><div class="field"><label>Fecha *</label><input name="date" type="date" value="${dateInput(v.date)}" required></div><div class="field"><label>Hora</label><input name="time" type="time" value="${esc(v.time||'')}"></div><div class="field"><label>¿Cuánto vas a gastar? RD$</label><input name="amount" type="number" inputmode="decimal" step="0.01" min="0" value="${v.amount||''}" placeholder="Ej. 2500"></div><div class="field"><label>Repetición</label><select name="frequency">${['Una vez','Semanal','Mensual','Trimestral','Semestral','Anual'].map(x=>`<option ${v.frequency===x?'selected':''}>${x}</option>`).join('')}<option value="otra" ${!FREQS[v.frequency]&&repeatOf(v.frequency)?'selected':''}>Personalizada…</option><option ${v.frequency==='Según indicación'?'selected':''}>Según indicación</option></select></div><div class="field" ${!FREQS[v.frequency]&&repeatOf(v.frequency)?'':'hidden'}><label>Repetir cada *</label><div class="every"><input name="everyN" type="number" inputmode="numeric" min="1" max="999" step="1" value="${(repeatOf(v.frequency)||[2])[0]}"><select name="everyUnit" aria-label="Días, semanas, meses o años">${UNITS.map(u=>`<option ${u===(repeatOf(v.frequency)||[0,'meses'])[1]?'selected':''}>${u}</option>`).join('')}</select></div></div><div class="field"><label>Aviso al pasarla al calendario</label><select name="remind">${[[0,'Sin aviso'],[1,'1 día antes'],[3,'3 días antes'],[7,'7 días antes'],[14,'14 días antes']].map(([x,t])=>`<option value="${x}" ${Number(v.remind)===x?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Estado</label><select name="status">${[['planned','Por realizar'],['confirmed','Confirmado'],['done','Realizado'],['cancelled','Cancelado']].map(([x,t])=>`<option value="${x}" ${v.status===x?'selected':''}>${t}</option>`).join('')}</select></div><div class="field full"><label>Lugar o referencia (opcional)</label><input name="place" maxlength="100" value="${esc(v.place)}" placeholder="Centro médico, lugar por decidir…"></div><div class="field full"><label>Una nota para mí</label><textarea name="note" maxlength="240" placeholder="¿Qué debo recordar?">${esc(v.note)}</textarea></div></div><div class="dialog-buttons">${e?'<button class="btn" type="button" id="deleteEvent">Eliminar</button>':''}<button class="btn primary" type="submit">${e?'Guardar':'Agendar actividad'}</button></div>`,f=>{let record={id:e?.id||uid(),name:String(f.get('name')).trim(),cat:f.get('cat'),kind:f.get('kind'),date:f.get('date'),time:f.get('time'),amount:Number(f.get('amount')),frequency:f.get('frequency')==='otra'?repeatText(Number(f.get('everyN')),f.get('everyUnit')):f.get('frequency'),remind:Number(f.get('remind')),status:f.get('status'),place:String(f.get('place')).trim(),note:String(f.get('note')).trim(),zone:v.zone||''};if(record.cat==='health'){record.tipo=f.get('tipo')||'';record.zone=f.get('zone')||'';record.kind=record.zone?zoneMeta(record.zone).kind:KIND_ZONE[v.kind]?'General':v.kind}else if(e?.tipo)record.tipo='';if(!record.name){toast('Escribe el nombre de la actividad');return false}if(!Number.isFinite(record.amount)||record.amount<0)return false;
  /* «Realizado» pasa siempre por la confirmación, que anota el historial y la repetición. */
  const finishing=record.status==='done'&&e?.status!=='done';if(finishing)record.status=e?.status==='confirmed'?'confirmed':'planned';
  if(e){const real=doneMove(e);if(real&&record.status==='done'){const c=state.checkups.find(c=>c.eventId===e.id&&c.date===real.date);Object.assign(real,{name:record.name,cat:record.cat,amount:record.amount});if(c)Object.assign(c,{name:record.name,amount:record.amount})}Object.assign(e,record)}
@@ -2167,8 +2173,7 @@ function completeEvent(id){let e=state.events.find(x=>x.id===id);if(!e||e.status
  const record={eventId:e.id,name:e.name,cat:e.cat,date,amount,note:String(f.get('note')).trim(),mood:f.get('mood'),zone:e.zone||'',kind:e.kind||''},old=state.movements.find(m=>m.eventId===e.id&&m.date===date);
  if(old)Object.assign(old,record);else state.movements.push({id:uid(),...record});
  if(health&&zone){const c=state.checkups.find(c=>c.eventId===e.id&&c.date===date),all={zone,date,name:e.name,amount,...data};if(c)Object.assign(c,all,{dx:data.dx||c.dx||'',info:c.info||data.info,...(data.files?{files:[...(c.files||[]),...data.files].slice(0,4)}:{})});else state.checkups.push({id:uid(),eventId:e.id,...all})}
- let months={Mensual:1,Trimestral:3,Semestral:6,Anual:12};
- const step=n=>months[e.frequency]?addMonths(e.date,months[e.frequency]*n):e.frequency==='Semanal'?plusDays(e.date,7*n):null;
+ const step=n=>repeatDate(e.date,e.frequency,n);
  /* La siguiente cae después del día en que se hizo: nunca nace ya vencida. */
  let turn=1,next=step(1);while(next&&(next<=date||next<localToday()))next=step(++turn);
  if(next&&!state.events.some(x=>x.originId===e.id))state.events.push({...e,id:uid(),date:next,status:'planned',originId:e.id});toastAction('Actividad completada','Deshacer',back);
@@ -2220,7 +2225,9 @@ const fileDo=async(mode,run)=>{const db=await fileDb();try{return await new Prom
 const usedFiles=()=>new Set((state.checkups||[]).flatMap(c=>(c.files||[]).map(f=>f.id)));
 function trashFiles(ids){try{const l=JSON.parse(localStorage.getItem(FILE_TRASH)||'[]');localStorage.setItem(FILE_TRASH,JSON.stringify([...new Set([...l,...ids])]))}catch{}}
 async function sweepFiles(){if(rescued||document.documentElement.classList.contains('locked'))return;try{const l=JSON.parse(localStorage.getItem(FILE_TRASH)||'[]'),used=usedFiles();if(!l.length)return;for(const id of l)if(!used.has(id))await fileDo('readwrite',o=>o.delete(id));localStorage.removeItem(FILE_TRASH)}catch{}}
-async function fileUrl(id){if(!fileUrls.has(id)){const blob=await fileDo('readonly',o=>o.get(id));if(!blob)throw new Error('sin archivo');fileBlobs.set(id,blob);fileUrls.set(id,URL.createObjectURL(blob))}return fileUrls.get(id)}
+/* Si el archivo no está en este dispositivo, se trae de tu cuenta y se queda aquí para verlo sin internet. */
+let cloudFile=async()=>null;
+async function fileUrl(id){if(!fileUrls.has(id)){let blob=await fileDo('readonly',o=>o.get(id));if(!blob){blob=await cloudFile(id);if(blob)await fileDo('readwrite',o=>o.put(blob,id)).catch(()=>{})}if(!blob)throw new Error('sin archivo');fileBlobs.set(id,blob);fileUrls.set(id,URL.createObjectURL(blob))}return fileUrls.get(id)}
 /* Las fotos se reducen a 1600 px: se leen bien y no llenan el teléfono. */
 async function shrink(file){const url=URL.createObjectURL(file);try{const i=new Image();i.src=url;await i.decode();const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.84));if(!b)throw new Error('imagen');return b}finally{URL.revokeObjectURL(url)}}
 async function addFile(file){const pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);let blob;
@@ -2231,7 +2238,7 @@ async function addFile(file){const pdf=file.type==='application/pdf'||/\.pdf$/i.
 const PDF_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 15.500h6"/></svg>';
 const fileBox=(f,open)=>{const inner=f.type==='pdf'?`<span class="file-pdf">${PDF_ICON}<b>PDF</b><small>${esc(f.name)}</small></span>`:`<img data-file="${esc(f.id)}" alt="${esc(f.name||'Imagen')}">`;return open?f.type==='image'?`<button type="button" class="file-box" data-photo="${esc(f.id)}" aria-label="Ampliar ${esc(f.name||'imagen')}">${inner}</button>`:`<a class="file-box" data-file-link="${esc(f.id)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(f.name||'archivo')}">${inner}</a>`:`<span class="file-box">${inner}</span>`};
 const fileChips=()=>formFiles.map(f=>`<div class="file-chip">${fileBox(f)}<button type="button" data-file-off="${esc(f.id)}" aria-label="Quitar ${esc(f.name||'archivo')}">×</button></div>`).join('');
-function paintFiles(root){root.querySelectorAll('[data-file]:not([src]),[data-file-link]:not([href])').forEach(async el=>{try{const u=await fileUrl(el.dataset.file||el.dataset.fileLink);el.dataset.file?el.src=u:el.href=u}catch{const box=el.closest('.file-box');if(box)box.innerHTML=`<span class="file-pdf"><small>${localStorage.getItem(CLOUD)?'No está en este dispositivo':'Archivo no disponible'}</small></span>`}})}
+function paintFiles(root){root.querySelectorAll('[data-file]:not([src]),[data-file-link]:not([href])').forEach(async el=>{try{const u=await fileUrl(el.dataset.file||el.dataset.fileLink);el.dataset.file?el.src=u:el.href=u}catch{const box=el.closest('.file-box');if(box)box.innerHTML=`<span class="file-pdf"><small>${navigator.onLine?'Aún no ha llegado a tu cuenta':'Se verá cuando tengas internet'}</small></span>`}})}
 function redrawFiles(){const l=$('fileList');if(!l)return;l.innerHTML=fileChips();$('fileAdd').hidden=formFiles.length>=4;paintFiles(l)}
 document.addEventListener('change',async e=>{if(e.target.id!=='fileInput')return;const input=e.target,form=formFiles,room=4-form.length,list=[...input.files];input.value='';if(list.length>room)toast('Hasta 4 archivos por registro');filesBusy++;
  for(const file of list.slice(0,room)){const f=await addFile(file);if(form!==formFiles)return;if(f)formFiles.push(f)}filesBusy--;redrawFiles()});
@@ -2274,7 +2281,7 @@ async function shareFiles(id){const c=state.checkups.find(x=>x.id===id);if(!c?.f
  catch(e){if(e?.name!=='AbortError')toast('No se pudo compartir el archivo')}}
 /* La imagen a pantalla completa, sin salir de soma. Un toque acerca donde tocas; atrás o × vuelve al registro. */
 const photo=$('photoView');let photos=[],photoAt=0;
-async function paintPhoto(){const f=photos[photoAt],img=$('photoImg');photo.classList.remove('zoom');$('photoCount').textContent=photos.length>1?`${photoAt+1} de ${photos.length}`:'';$('photoPrev').hidden=$('photoNext').hidden=photos.length<2;img.alt=f.name||'Imagen';try{img.src=await fileUrl(f.id)}catch{toast('Archivo no disponible')}}
+async function paintPhoto(){const f=photos[photoAt],img=$('photoImg');photo.classList.remove('zoom');$('photoCount').textContent=photos.length>1?`${photoAt+1} de ${photos.length}`:'';$('photoPrev').hidden=$('photoNext').hidden=photos.length<2;img.alt=f.name||'Imagen';try{img.src=await fileUrl(f.id)}catch{toast(navigator.onLine?'Aún no ha llegado a tu cuenta':'Se verá cuando tengas internet')}}
 function openPhoto(id){const c=state.checkups.find(x=>(x.files||[]).some(f=>f.id===id));if(!c)return;photos=c.files.filter(f=>f.type==='image');photoAt=photos.findIndex(f=>f.id===id);photo.showModal();history.pushState({...history.state,photo:true},'');paintPhoto()}
 const movePhoto=n=>{if(photos.length<2)return;photoAt=(photoAt+n+photos.length)%photos.length;paintPhoto()};
 addEventListener('popstate',e=>{if(photo.open){e.stopImmediatePropagation();photo.close();document.querySelector(`[data-photo="${photos[photoAt]?.id}"]`)?.focus({preventScroll:true})}},true);
@@ -2911,14 +2918,15 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
  const money=()=>{const f=form(),a=f.elements.amount,st=f.elements.status;if(!a||!st)return;a.closest('.field').querySelector('label').textContent=st.value==='done'?'¿Cuánto gastaste? RD$':'¿Cuánto vas a gastar? RD$'};
  const base=eventModal;eventModal=function(id=null,defaults={}){base(id,defaults);const f=form(),grid=f.querySelector('.formgrid');if(!grid||!f.elements.status)return;
   grid.classList.add('activity');
-  for(const n of ['name','date','time','amount','kind','tipo','zone','cat','status','frequency','remind','place','note']){const x=f.elements[n]?.closest('.field');if(x)grid.append(x)}
+  for(const n of ['name','date','time','amount','kind','tipo','zone','cat','status','frequency','everyN','remind','place','note']){const x=f.elements[n]?.closest('.field');if(x)grid.append(x)}
   /* Cada categoría enseña su propia clasificación. En una cita nueva el nombre sigue al tipo y al área. */
   const el=f.elements,isNew=!id,known=!!el.zone.value;let typed=false;const swap=()=>{const h=el.cat.value==='health';el.kind.closest('.field').hidden=h;el.tipo.closest('.field').hidden=!h;el.zone.closest('.field').hidden=!h||known;
    const last=el.remind.closest('.field');last.classList.remove('full');last.classList.toggle('full',[...grid.children].filter(x=>!x.hidden&&!x.matches('.full,.visit-date')&&!['name','place','note'].some(n=>x.contains(el[n]))).length%2===1)};
-  el.name.addEventListener('input',()=>typed=true);el.cat.addEventListener('change',swap);
+  const every=()=>{const on=el.frequency.value==='otra';el.everyN.closest('.field').hidden=!on;el.everyN.required=on;el.everyN.disabled=!on;swap()};
+  el.name.addEventListener('input',()=>typed=true);el.cat.addEventListener('change',swap);el.frequency.addEventListener('change',()=>{every();if(!el.everyN.disabled)el.everyN.select()});
   const old=state.events.find(x=>x.id===id);let auto=isNew?!!defaults.zone||!el.name.value:!!old.tipo&&old.name===healthName(old.tipo,old.zone);
   for(const x of [el.tipo,el.zone])x.addEventListener('change',()=>{if(auto&&!typed)el.name.value=healthName(el.tipo.value,el.zone.value||'general')});
-  swap();money()};
+  every();money()};
  form().addEventListener('change',e=>{if(e.target.name==='status')money()});
  const done=completeEvent;completeEvent=function(id){done(id);const a=form().elements.amount;if(a&&form().elements.date&&form().elements.mood)a.closest('.field').querySelector('label').textContent='¿Cuánto gastaste? RD$'};
 })();
@@ -3022,6 +3030,27 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
   catch(e){if(e.status!==400)throw e;if(rows.length===1){skipped++;return}const half=rows.length>>1;await send(rows.slice(0,half),done);return send(rows.slice(half),done)}
   done(rows)}
 
+ /* Fotos y PDF: una copia en la carpeta privada de tu cuenta. En `inCloud` está lo que ya llegó. */
+ const BOX='soma-archivos';let inCloud=null,inCloudOf='',filesRun=null,filesLeft=0;
+ async function storage(path,{method='GET',body,json}={},fresh){const stop=new AbortController(),t=setTimeout(()=>stop.abort(),120000);
+  try{const r=await fetch(API+'/storage/v1/object'+path,{method,signal:stop.signal,cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+await token(fresh),...(json?{'Content-Type':'application/json'}:body?{'Content-Type':body.type}:{})},body:json?JSON.stringify(json):body});
+   if(r.ok)return r;const e=await r.json().catch(()=>({})),code=Number(e.statusCode)||r.status;
+   if((r.status===401||code===401||/exp|jwt|jws/i.test(e.message||''))&&!fresh)return storage(path,{method,body,json},true);
+   throw Object.assign(new Error('archivo '+code),{status:code})}finally{clearTimeout(t)}}
+ cloudFile=async id=>{const s=session();if(!s||s.expired)return null;try{const b=await (await storage(`/authenticated/${BOX}/${s.uid}/${id}`)).blob();return ['image/jpeg','application/pdf'].includes(b.type)?b:null}catch{return null}};
+ async function runFiles(){const uid=session()?.uid,mine=()=>session()?.uid===uid&&!session().expired;if(!uid||rescued||!mine())return;
+  if(!inCloud||inCloudOf!==uid){const all=[];for(let offset=0;;offset+=1000){const page=await (await storage('/list/'+BOX,{method:'POST',json:{prefix:uid,limit:1000,offset}})).json();all.push(...page.filter(f=>f.id));if(page.length<1000)break}
+   if(!mine())return;inCloud=new Set(all.map(f=>f.name));inCloudOf=uid;
+   /* Lo que ya no usa ningún registro se borra también de la cuenta. Se espera un día por si otro dispositivo aún está subiendo el suyo. */
+   if(!skipped)for(const f of all)if(!usedFiles().has(f.name)&&Date.now()-Date.parse(f.created_at)>864e5&&mine()){await storage(`/${BOX}/${uid}/${f.name}`,{method:'DELETE'});inCloud.delete(f.name)}}
+  const seen=new Set();let left=0;
+  for(;;){const id=[...usedFiles()].find(x=>!inCloud.has(x)&&!seen.has(x));if(!id||!mine())break;seen.add(id);
+   const blob=await fileDo('readonly',o=>o.get(id));if(!blob)continue;filesLeft=left+1;
+   try{await storage(`/${BOX}/${uid}/${id}`,{method:'POST',body:blob});inCloud.add(id)}
+   catch(e){if(e.status===409)inCloud.add(id);else{left++;if(!e.status||e.login||e.status>=500)break}}}
+  filesLeft=left}
+ const files=()=>filesRun||(filesRun=runFiles().catch(()=>{}).finally(()=>{filesRun=null}));
+
  const formOpen=()=>!$('modal').hidden||$('v7Dialog').open;
  async function run(){const s=session();if(!s||s.expired)return;
   const remote=new Map((await fetchAll()).map(r=>[r.tipo+'/'+r.id,r]));
@@ -3044,7 +3073,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
   skipped=0;for(let i=0;i<rows.length;i+=200)await send(rows.slice(i,i+200),ok=>{for(const r of ok)if(r.print)next[r.key]=r.print;else delete next[r.key];note()});
   if(session()?.uid===s.uid)write(CLOUD,{...session(),last:Date.now()})}
  async function sync(){clearTimeout(timer);const s=session();if(!s||s.expired)return;if(busy){again=true;return}busy=true;
-  try{await (navigator.locks?navigator.locks.request('soma-nube',run):run());problem=skipped?`${skipped} ${skipped===1?'registro no se pudo':'registros no se pudieron'} subir`:''}
+  try{await (navigator.locks?navigator.locks.request('soma-nube',run):run());problem=skipped?`${skipped} ${skipped===1?'registro no se pudo':'registros no se pudieron'} subir`:'';files()}
   catch(e){if(e.login)lock();problem=e.login?'Vuelve a entrar':e.status?'Vive no respondió; se reintentará sola':'Sin conexión; se enviará sola'}
   finally{busy=false;if(again){again=false;later(300)}}}
  function later(ms){clearTimeout(timer);timer=setTimeout(sync,ms)}
@@ -3055,18 +3084,18 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
 
  /* Pantallas */
  const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'ahora mismo':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:'el '+nearDate(isoDay(new Date(t)))};
- const stateLine=s=>problem||(s.last?'Al día '+ago(s.last):'Conectando…');
+ const stateLine=s=>problem||(filesLeft?'Falta subir algún archivo; se reintentará sola':s.last?'Al día '+ago(s.last):'Conectando…');
  cloudRow=()=>{const s=session();return s?`<div class="quick cloud-row"><button type="button" data-cloud><b>Tu cuenta</b><small>${esc(stateLine(s))}</small></button></div>`:''};
- cloudNote=()=>'Se guarda en tu cuenta y en este dispositivo. Las fotos y los PDF, solo aquí.';
- const paintNote=()=>{$('savedWhere').textContent='Tu historial se guarda en tu cuenta de Vive, privado, y en este dispositivo. Las fotos y los PDF, solo aquí.'};
+ cloudNote=()=>'Todo se guarda en tu cuenta, también las fotos y los PDF, con una copia en este dispositivo.';
+ const paintNote=()=>{$('savedWhere').textContent='Tu historial, con sus fotos y PDF, se guarda en tu cuenta de Vive, privado, y en este dispositivo.'};
  /* Cambios que todavía no están en la cuenta. */
  const pending=()=>{const base=read(CLOUD_BASE)?.of||{},local=collect();let n=0;for(const [k,v] of local){const mine=print(v);if(base[k]!==mine&&!samples.has(k+'/'+mine))n++}for(const k in base)if(!local.has(k))n++;return n};
  /* La sesión terminó: se cierra la vista, sin interrumpir un formulario a medias. Nada se borra. */
  function lock(){if(formOpen()){setTimeout(lock,2000);return}if(!session()||session().expired){document.documentElement.classList.add('locked');gateReady()}}
  const gate=$('gateForm');
  function gateReady(){const mail=session()?.email||read('sb-sghlpmhiihmnaulibcja-auth-token')?.user?.email||'';if(mail&&!gate.elements.email.value)gate.elements.email.value=mail}
- /* Sale de verdad: quita del dispositivo lo que ya está en la cuenta. Las fotos y los PDF no se borran y vuelven a verse al entrar. */
- function clearDevice(){const used=usedFiles();try{localStorage.setItem(FILE_TRASH,JSON.stringify(JSON.parse(localStorage.getItem(FILE_TRASH)||'[]').filter(id=>!used.has(id))))}catch{}
+ /* Sale de verdad: quita del dispositivo lo que ya está en la cuenta. Un archivo que no ha subido no se borra: vuelve a verse al entrar. */
+ async function clearDevice(){const used=usedFiles();if(inCloud&&inCloudOf===(session()?.uid||read(CLOUD_BASE)?.uid))for(const id of used)if(inCloud.has(id))await fileDo('readwrite',o=>o.delete(id)).catch(()=>{});try{localStorage.setItem(FILE_TRASH,JSON.stringify(JSON.parse(localStorage.getItem(FILE_TRASH)||'[]').filter(id=>!used.has(id))))}catch{}
   for(const k of ['vive-bienestar-v2','vive-bienestar-v1',V7_STORAGE,'soma-nacimiento',CLOUD_BASE,BEFORE,CLOUD])localStorage.removeItem(k)}
  gate.addEventListener('submit',e=>{e.preventDefault();enter(gate.elements.email.value.trim(),gate.elements.password.value)});
  async function enter(email,password){const btn=gate.querySelector('[type=submit]'),say=gate.querySelector('.cloud-error');if(btn.disabled)return;
@@ -3076,13 +3105,13 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
   try{const d=await call('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}}),before=read(CLOUD_BASE);
    if(before&&before.uid!==d.user.id){
     if(pending())return back(`Aquí hay cambios de ${before.email} sin guardar. Entra primero con esa cuenta.`);
-    clearDevice();keep(d);location.reload();return}
+    await clearDevice();keep(d);location.reload();return}
    keep(d);btn.textContent='Trayendo lo tuyo…';await sync();location.reload()}
   catch(e){back(e.status===429?'Demasiados intentos. Espera un momento.':e.status===400&&e.code==='email_not_confirmed'?'Confirma tu correo primero.':e.status===400?'El correo o la contraseña no coinciden.':e.status?'Vive no respondió. Intenta otra vez.':'No hay conexión. Intenta otra vez.')}}
  function account(){const s=session();if(!s)return;openDialog('Tu cuenta',`<p class="form-help">${esc(s.email)} · ${esc(stateLine(s))}</p><p class="form-help">${cloudNote()}</p><button type="button" class="line-del" data-cloud-off>Cerrar sesión</button><div class="dialog-buttons"><button type="submit" class="btn primary">Actualizar ahora</button></div>`,()=>{closeDialog();sync().then(()=>toast(problem||'Todo al día'));return false})}
- async function leave(){closeDialog();await sync();const s=session(),n=pending();
-  if(!confirm(n?`Hay ${n} ${n===1?'cambio':'cambios'} sin guardar en tu cuenta. Si sales ahora, se ${n===1?'pierde':'pierden'}. ¿Salir igual?`:'¿Cerrar sesión? Todo está guardado en tu cuenta.'))return;
-  clearDevice();if(s)call('/auth/v1/logout?scope=local',{method:'POST',token:s.token}).catch(()=>{}).finally(()=>location.reload());else location.reload()}
+ async function leave(){closeDialog();toast('Guardando…');await sync();await files();const s=session(),n=pending(),f=[...usedFiles()].filter(x=>!inCloud?.has(x)).length;
+  if(!confirm(n?`Hay ${n} ${n===1?'cambio':'cambios'} sin guardar en tu cuenta. Si sales ahora, se ${n===1?'pierde':'pierden'}. ¿Salir igual?`:f?'Hay fotos o PDF que no están en tu cuenta. Los de este dispositivo se quedan aquí hasta que vuelvas a entrar. ¿Cerrar sesión?':'¿Cerrar sesión? Todo está guardado en tu cuenta.'))return;
+  await clearDevice();if(s)call('/auth/v1/logout?scope=local',{method:'POST',token:s.token}).catch(()=>{}).finally(()=>location.reload());else location.reload()}
  document.addEventListener('click',e=>{if(e.target.closest('[data-cloud]'))account();else if(e.target.closest('[data-cloud-off]'))leave()});
  /* Entrar o salir en otra ventana vale también para esta. */
  addEventListener('storage',e=>{if((e.key===CLOUD||e.key===null)&&(!session()||document.documentElement.classList.contains('locked')&&!session().expired))location.reload()});
