@@ -10,9 +10,12 @@ let passed=0;const failed=[];
 const check=(name,ok,detail='')=>{if(ok)passed++;else failed.push(name+(detail?' → '+JSON.stringify(detail):''));console.log((ok?'  ok  ':'FALLA ')+name)};
 (async()=>{await new Promise(r=>server.listen(0,r));const URL_=`http://localhost:${server.address().port}/`;const browser=await chromium.launch();const all=[];
 /* Datos de prueba y una sesión simulada: soma no se abre sin cuenta. Nada sale a la red. */
+/* Los ejemplos son de diciembre de 2026: se corren al mes en que se prueba. */
+const alMes=t=>{const h=new Date(),n=(h.getFullYear()-2026)*12+h.getMonth()-11;return t.replace(/"(\d{4})-(\d\d)-(\d\d)"/g,(_,y,m,d)=>{const x=new Date(y,m-1+n,1),f=new Date(y,m+n,0).getDate();return `"${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(Math.min(d,f)).padStart(2,'0')}"`})};
 const EJEMPLOS=fs.readFileSync(path.join(__dirname,'ejemplos.json'),'utf8'),SESION=JSON.stringify({uid:'prueba',email:'prueba@x.do',token:'t',refresh:'r',until:4e12});
+const ESTE_MES=alMes(EJEMPLOS);
 async function open({seed,device='iPhone 13'}={}){const c=await browser.newContext({...devices[device],acceptDownloads:true});await c.route('https://*.supabase.co/**',r=>r.abort());
- seed={[K]:EJEMPLOS,'soma-nube':SESION,...seed};
+ seed={[K]:ESTE_MES,'soma-nube':SESION,...seed};
  await c.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
  const p=await c.newPage();p.errors=[];all.push(p);p.on('pageerror',e=>p.errors.push(e.message));p.on('console',m=>{if(/Content Security Policy/.test(m.text()))p.errors.push(m.text())});p.on('dialog',d=>d.accept());
  await p.goto(URL_);await p.waitForTimeout(600);return p}
@@ -231,7 +234,7 @@ await roll(150);await roll(420);check('La barra se aparta al bajar',await gone()
 await roll(340);check('Y vuelve al subir',!(await gone()));
 await roll(100000);check('Al final de la página está a la vista',!(await gone()));
 await roll(150);await roll(420);await p.evaluate(()=>show('salud'));await p.waitForTimeout(500);check('Al cambiar de vista vuelve',!(await gone()));
-await p.evaluate(()=>show('hoy'));await p.waitForTimeout(400);await p.locator('#calendarDays [data-calday$="-28"]').click();await p.waitForTimeout(200);
+await p.evaluate(()=>show('hoy'));await p.waitForTimeout(400);await p.locator('#calendarDays .day:not(.outside)[data-calday$="-28"]').click();await p.waitForTimeout(200);
 await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await p.waitForTimeout(400);await p.click('#quickAdd');await p.click('[data-quick=event]');await p.waitForTimeout(300);
 check('El + usa el día elegido en el calendario',(await p.locator('#modalForm [name=date]').inputValue()).endsWith('-28'));
 
@@ -350,8 +353,8 @@ check('Arriba solo dice soma, sin dibujo',await p.evaluate(()=>{const b=document
 
 p=await open({device:'Desktop Chrome'});await p.waitForTimeout(600);
 check('Teclado: el calendario es una sola parada de Tab',await p.evaluate(()=>document.querySelectorAll('#calendarDays [data-calday][tabindex="0"]').length===1&&document.querySelectorAll('#calendarDays [data-calday][tabindex="-1"]').length>27));
-const day=()=>p.evaluate(()=>document.activeElement.dataset.calday);await p.focus('#calendarDays [tabindex="0"]');const d0=await day();await p.keyboard.press('ArrowRight');const d1=await day();await p.keyboard.press('ArrowUp');const d2=await day();
-check('Teclado: las flechas mueven por días y semanas',d1>d0&&d2<d1,[d0,d1,d2]);
+const day=()=>p.evaluate(()=>document.activeElement.dataset.calday);await p.focus('#calendarDays [tabindex="0"]');const d0=await day();await p.keyboard.press('ArrowRight');const d1=await day();await p.keyboard.press('ArrowDown');const d2=await day();await p.keyboard.press('ArrowUp');const d3=await day();
+check('Teclado: las flechas mueven por días y semanas',d1>d0&&d2>d1&&d3===d1,[d0,d1,d2,d3]);
 check('Cada pantalla tiene su título principal',await p.evaluate(()=>['view-hoy','view-salud','view-metas','view-inicio'].every(v=>document.getElementById(v).querySelector('h1'))));
 
 // Caza de errores: cada uno se comprobó antes de corregirlo

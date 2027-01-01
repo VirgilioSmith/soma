@@ -4,7 +4,7 @@ const ROOT=path.join(__dirname,'..'),K='vive-bienestar-v2',HOST='https://sghlpmh
 const server=http.createServer((q,r)=>{const f=q.url.split('?')[0]==='/'?'/index.html':q.url.split('?')[0];fs.readFile(path.join(ROOT,f),(e,d)=>{r.writeHead(e?404:200,{'content-type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream'});r.end(d)})});
 let passed=0;const failed=[],check=(n,ok,d='')=>{ok?passed++:failed.push(n);console.log((ok?'  ok  ':'FALLA ')+n+(ok||d===''?'':' → '+JSON.stringify(d)))};
 /* Base simulada: cuentas, llaves de un solo uso y campos devueltos en otro orden, como hace la real. */
-const db={rows:new Map(),files:new Map(),subidas:0,sinEspacio:false,access:new Map(),refresh:new Map(),users:{'ana@x.do':['uno','clave1'],'leo@x.do':['dos','clave2']},n:0,down:false,posts:0,reject:null};
+const db={rows:new Map(),files:new Map(),subidas:0,sinEspacio:false,access:new Map(),refresh:new Map(),users:{'ana@x.do':['uno','clave1'],'leo@x.do':['dos','clave2']},n:0,down:false,google:{listo:false,de:'',pesos:[],pedidos:[],cae:false},posts:0,reject:null};
 const flip=v=>Array.isArray(v)?v.map(flip):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort((a,b)=>a.length-b.length||(a<b?-1:1)).map(k=>[k,flip(v[k])])):v;
 const grant=(uid,email)=>{const a='a'+ ++db.n,r='r'+db.n;db.access.set(a,uid);db.refresh.set(r,[uid,email]);return {access_token:a,refresh_token:r,expires_in:3600,user:{id:uid,email}}};
 async function api(route){const q=route.request(),u=new URL(q.url()),h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};
@@ -19,10 +19,14 @@ async function api(route){const q=route.request(),u=new URL(q.url()),h={'access-
   if(!m||m[1]!==uid)return send(400,{statusCode:'403',message:'new row violates row-level security policy'});const k=uid+'/'+m[2];
   if(q.method()==='POST'){if(db.sinEspacio)return send(400,{statusCode:'413'});if(db.files.has(k))return send(400,{statusCode:'409',error:'Duplicate'});db.subidas++;const body=q.postDataBuffer();db.files.set(k,{type:q.headers()['content-type'],body,at:new Date().toISOString()});return send(200,{Key:k})}
   const f=db.files.get(k);if(!f)return send(400,{statusCode:'404'});if(q.method()==='DELETE'){db.files.delete(k);return send(200,{})}return route.fulfill({status:200,headers:h,contentType:f.type,body:f.body})}
+ if(u.pathname==='/functions/v1/google-peso'){const g=db.google;g.pedidos.push(b);if(g.cae)return send(502,{code:'google'});if(!g.listo)return send(200,{listo:false,conectado:false});
+  if(b.accion==='conectar')return send(200,{url:URL_+'?state=e1&code=c1&scope=x'});if(b.accion==='terminar'){if(b.estado!=='e1'||b.codigo!=='c1')return send(400,{code:'estado_invalido'});g.de=uid;return send(200,{listo:true,conectado:true})}
+  if(b.accion==='quitar'){g.de='';return send(200,{listo:true,conectado:false})}return send(200,g.de===uid?{listo:true,conectado:true,pesos:g.pesos.filter(x=>!db.rows.get(uid+'/weights/'+x.id)?.borrado)}:{listo:true,conectado:false})}
  if(q.method()==='POST'){db.posts++;if(db.reject&&b.some(r=>r.id===db.reject))return send(400,{code:'23514'});for(const r of b){if(r.user_id!==uid)return send(403,{code:'42501'});db.rows.set(uid+'/'+r.tipo+'/'+r.id,{tipo:r.tipo,id:r.id,datos:flip(r.datos),borrado:r.borrado})}return send(201)}
  const all=[...db.rows].filter(([k])=>k.startsWith(uid+'/')).map(x=>x[1]).sort((a,b)=>(a.tipo+a.id<b.tipo+b.id?-1:1)),o=+u.searchParams.get('offset');return send(200,all.slice(o,o+Number(u.searchParams.get('limit'))))}
 const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=>x[1]);
-(async()=>{await new Promise(r=>server.listen(0,r));const URL_=`http://localhost:${server.address().port}/`,browser=await chromium.launch(),errors=[];
+let URL_='';
+(async()=>{await new Promise(r=>server.listen(0,r));URL_=`http://localhost:${server.address().port}/`;const browser=await chromium.launch(),errors=[];
  const open=async(seed,device='iPhone 13')=>{const c=await browser.newContext({...(devices[device]||{viewport:{width:1550,height:900}}),serviceWorkers:'block'});await c.route(HOST+'/**',api);
   if(seed)await c.addInitScript(s=>{if(!sessionStorage.getItem('s')){sessionStorage.setItem('s','1');for(const k in s)localStorage.setItem(k,s[k])}},seed);
   const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(/Content Security/.test(m.text()))errors.push(m.text())});p.on('dialog',d=>p.no?d.dismiss():d.accept());await p.goto(URL_);await p.waitForTimeout(400);return p};
@@ -111,6 +115,20 @@ const of=(uid,t)=>[...db.rows].filter(([k])=>k.startsWith(uid+'/'+t+'/')).map(x=
  await ev(tel,()=>{state.checkups[0].files=state.checkups[0].files.filter(f=>f.id!=='foto2');persist()});await tel.waitForTimeout(1500);await tel.reload();await tel.waitForTimeout(1500);check('Quitar una reciente no la borra aún de la cuenta',db.files.has('uno/foto2'));
  for(const k of ['foto1','pdf1','foto2'])db.files.get('uno/'+k).at='2020-01-01T00:00:00Z';db.files.set('dos/ajena',{type:'image/jpeg',body:Buffer.from('x'),at:'2020-01-01T00:00:00Z'});
  await tel.reload();await tel.waitForTimeout(1600);check('Pasado un día se borra solo la que ya no usas',!db.files.has('uno/foto2')&&db.files.has('uno/foto1')&&db.files.has('uno/pdf1')&&db.files.has('dos/ajena'));
+ // Peso de Google
+ const caja=p=>p.evaluate(()=>{const e=document.getElementById('googlePeso');return e.hidden?'':e.innerText}),peso=async p=>{await ev(p,()=>{show('salud');switchHealthTab('resumen');openPane('peso')});await p.waitForTimeout(300)},gp=async(p,a)=>{await p.click(`[data-gp=${a}]`);await p.waitForTimeout(1500)},hora=p=>ev(p,()=>{const g=JSON.parse(localStorage.getItem('soma-peso-google'));localStorage.setItem('soma-peso-google',JSON.stringify({...g,tried:0}))});
+ check('Google sin configurar: no se ve nada',await caja(tel)==='');const G=(d,kg)=>({id:+d.replaceAll('-',''),date:d,kg});
+ db.google.listo=true;db.google.pesos=[G('2026-11-20',77.5),G('2026-12-05',99),G('2026-12-10',76.2)];await hora(tel);await sync(tel);await peso(tel);check('Configurado: ofrece conectar',(await caja(tel)).includes('Conectar'));
+ const antesG=(await kg(tel)).length;await gp(tel,'conectar');await tel.waitForTimeout(900);
+ check('Al volver de Google entran los pesos y la dirección queda limpia',(await kg(tel)).length===antesG+2&&(await kg(tel)).includes(76.2)&&!tel.url().includes('code'),[await kg(tel),tel.url()]);
+ check('Lo anotado a mano no se cambia',(await kg(tel)).includes(80)&&!(await kg(tel)).includes(99));check('Lo dice en Mi peso',(await caja(tel)).includes('Google Health'));
+ await tel.waitForTimeout(1200);check('Quedan en la cuenta',of('uno','weights').some(r=>r.id==='20261120'&&r.datos.kg===77.5));await sync(pc);check('Y en la PC sin repetirse',(await kg(pc)).join()===(await kg(tel)).join(),[await kg(pc),await kg(tel)]);
+ db.google.pesos[2].kg=76.8;await gp(tel,'traer');check('Si Google corrige un día, se corrige',(await kg(tel)).includes(76.8)&&!(await kg(tel)).includes(76.2));check('Después pide solo lo reciente',/^\d{4}-/.test(db.google.pedidos.at(-1).desde));
+ let pg=db.google.pedidos.length;await sync(tel);check('No pregunta a Google a cada rato',db.google.pedidos.length===pg);
+ await ev(tel,()=>weightModal(20261210));await tel.fill('#modalForm [name=weight]','170');await tel.click('#modalForm [type=submit]');await tel.waitForTimeout(1300);const mio=await ev(tel,()=>state.weights.find(w=>w.date==='2026-12-10').kg);await gp(tel,'traer');check('El que corriges tú se respeta',mio!==76.8&&await ev(tel,()=>state.weights.find(w=>w.date==='2026-12-10').kg)===mio);
+ await ev(tel,()=>{state.weights=state.weights.filter(w=>w.id!==20261120);persist()});await tel.waitForTimeout(1400);await gp(tel,'traer');check('El que borras no vuelve',!(await kg(tel)).includes(77.5));
+ db.google.cae=true;const q0=(await kg(tel)).join();await gp(tel,'traer');check('Si Google falla, nada cambia y sigue conectado',(await kg(tel)).join()===q0&&(await caja(tel)).includes('Desconectar'));db.google.cae=false;
+ await gp(tel,'quitar');check('Desconectar deja los pesos',(await kg(tel)).join()===q0&&(await caja(tel)).includes('Conectar')&&!(await caja(tel)).includes('Desconectar'));
  // Cerrar sesión y otra cuenta
  const antes=await kg(tel);await salir(tel);
  check('Cerrar sesión no deja tus registros ni fotos en el dispositivo',await locked(tel)&&!await local(tel,'foto1')&&!await ev(tel,()=>/vive-bienestar-v2|soma-nube/.test(Object.keys(localStorage).join())));

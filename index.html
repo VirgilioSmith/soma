@@ -1926,6 +1926,8 @@ button>.line-icon{display:inline-block;vertical-align:-.3em}
 
 /* Conexión con Vive */
 .cloud-row{margin-top:10px}.cloud-error{color:#b3401f;font-size:14px;margin:10px 0 0}.cloud-error:empty{display:none}body.dark .cloud-error{color:#ff9d80}
+.google-peso{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin:16px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.google-peso[hidden]{display:none}.google-peso span{flex:1 1 100%;padding-top:8px}@media(min-width:560px){.google-peso span{flex:1 1 190px;padding:0}}.google-peso button{min-height:44px;padding:0;border:0;background:none;color:var(--green,inherit);font:inherit;font-weight:650;cursor:pointer}
+@media(max-width:340px){.ficha-hero .body-kpi b{font-size:11.5px!important}}
 .every{display:grid;grid-template-columns:58px 1fr;gap:6px}.field .every select{padding-left:11px;padding-right:27px;background-position:right 9px center}
 /* Entrada: soma solo se abre con tu cuenta. */
 #gate{display:none}.locked #gate{display:grid;place-items:center;min-height:100dvh;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
@@ -1983,7 +1985,7 @@ try{const s=JSON.parse(localStorage.getItem('soma-nube')||'null');document.docum
 <div class="health-panel active" id="health-panel-resumen" role="tabpanel">
 <div class="vx-body-summary-grid"><article class="panel vx-body-tracker"><div class="vx-body-tracker-head"><span class="eyebrow">UN REGISTRO PARA CADA ZONA</span><h3>Resumen por área</h3></div><div id="vxBodyAreaList"></div></article></div>
 <button type="button" class="btn textbtn sm" id="histBack">‹ Resumen</button><article class="panel health-history"><div class="health-history-head"><h3 id="histTitle" aria-level="2" tabindex="-1">Historial de salud</h3><label><span class="sr-only">Filtrar por tipo</span><select id="histTipo"></select></label><button type="button" class="btn primary sm" id="histNew" aria-label="Registrar chequeo">＋ Registrar<span>chequeo</span></button></div><div id="healthHistory"></div></article>
-<article class="panel health-history weight-panel"><div class="health-history-head"><h3 id="pesoTitle" aria-level="2" tabindex="-1">Mi peso</h3><button type="button" class="btn primary sm" id="pesoNew">＋ Anotar peso</button></div><div id="weightBox"></div></article>
+<article class="panel health-history weight-panel"><div class="health-history-head"><h3 id="pesoTitle" aria-level="2" tabindex="-1">Mi peso</h3><button type="button" class="btn primary sm" id="pesoNew">＋ Anotar peso</button></div><div id="weightBox"></div><p class="google-peso" id="googlePeso" hidden></p></article>
 <div class="vx-note">«Sin chequeos» solo significa que no has anotado ninguno ahí. </div>
 </div>
 <div class="health-panel" id="health-panel-mapa" role="tabpanel">
@@ -2077,7 +2079,7 @@ const tipoLabel=t=>(TIPOS.find(x=>x[0]===t)||[])[1]||'Sin clasificar';
 const tipoOf=v=>v===undefined?undefined:oneOf(v,TIPOS.map(x=>x[0]),'');
 const filesOf=v=>v===undefined?undefined:(Array.isArray(v)?v:[]).filter(f=>f&&safeKey(f.id)&&['image','pdf'].includes(f.type)).slice(0,4).map(f=>({id:safeKey(f.id),type:f.type,name:text(f.name,120)}));
 const fixCheckup=(x,i)=>fixed(x,{id:numericId(x.id,i),zone:safeKey(x.zone)||'head',name:text(x.name,200)||'Chequeo',date:dateOf(x.date),amount:amountOf(x.amount),eventId:link(x.eventId),tipo:tipoOf(x.tipo),dx:x.dx===undefined?undefined:text(x.dx,140),info:x.info===undefined?undefined:text(x.info),files:filesOf(x.files)});
-const fixWeight=(x,i)=>fixed(x,{id:numericId(x.id,i),date:dateOf(x.date),kg:amountOf(x.kg)});
+const fixWeight=(x,i)=>fixed(x,{id:numericId(x.id,i),date:dateOf(x.date),kg:amountOf(x.kg),...(x.g?{g:true}:{})});
 function load(){let found=readStore('vive-bienestar-v2');if(found.raw===null)found=readStore('vive-bienestar-v1');
  /* Sin datos guardados no hay nada que comparar: lo que falte vendrá de la cuenta. */
  if(found.raw===null)try{localStorage.removeItem(CLOUD_BASE)}catch{}
@@ -2349,6 +2351,8 @@ function weightModal(id=null){const w=id&&(state.weights||[]).find(x=>x.id===id)
   const n=Number(f.get('weight')),unit=f.get('unit')==='kg'?'kg':'lb',date=f.get('date'),kg=Math.round((unit==='lb'?n*LB:n)*1000)/1000;
   if(!Number.isFinite(kg)||kg<1||kg>500||!validDate(date)||date>today){toast('Revisa el peso, la unidad y la fecha');return false}
   const back=snapshot(),same=(state.weights||[]).find(x=>x.date===date&&x!==w);
+  /* Un peso de Google que corriges pasa a ser tuyo: Google ya no lo cambia. */
+  for(const x of [w,same])if(x)delete x.g;
   if(w){Object.assign(w,{date,kg});if(same)state.weights=state.weights.filter(x=>x!==same)}else if(same)same.kg=kg;else state.weights=[...(state.weights||[]),{id:uid(),date,kg}];
   state.weightUnit=unit;
   if(same)toastAction(`Ya había un peso del ${nearDate(date)}: se cambió`,'Deshacer',back);else if(paneOn()==='peso')toast('Peso guardado');else toastAction('Peso guardado','Ver',()=>{show('salud');switchHealthTab('resumen');openPane('peso')})})}
@@ -3051,6 +3055,31 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
   filesLeft=left}
  const files=()=>filesRun||(filesRun=runFiles().catch(()=>{}).finally(()=>{filesRun=null}));
 
+ /* Peso de Google Health: la cuenta lo lee, y aquí entra un peso por día. Lo que anotas a mano manda. */
+ const GPESO='soma-peso-google',gp=()=>read(GPESO)||{},gpSet=o=>write(GPESO,{...gp(),...o});let gpRun=false;
+ const gpCall=body=>rest('/functions/v1/google-peso',{method:'POST',body});
+ function gpPaint(say){const box=$('googlePeso'),g=gp();box.hidden=!g.listo;if(!g.listo)return;
+  box.innerHTML=g.conectado?`<span>${esc(say||(g.at?'Google Health · '+ago(g.at):'Google Health'))}</span><button type="button" data-gp="traer">Actualizar</button><button type="button" data-gp="quitar">Desconectar</button>`:`<span>${esc(say||'¿Tu peso está en Google Health?')}</span><button type="button" data-gp="conectar">Conectar</button>`}
+ function gpMerge(list){const have=new Map((state.weights||[]).map(w=>[w.date,w])),ids=new Set((state.weights||[]).map(w=>w.id));let n=0;
+  for(const p of list){if(!validDate(p.date)||p.date>localToday())continue;const w=have.get(p.date);if(w){if(w.g&&w.kg!==p.kg){w.kg=p.kg;n++}}else if(!ids.has(p.id)){(state.weights||(state.weights=[])).push({id:p.id,date:p.date,kg:p.kg,g:true});n++}}
+  if(n){persist();render()}return n}
+ async function googlePeso(now){const uid=session()?.uid,g=gp();if(gpRun||!uid||(!now&&Date.now()-(g.tried||0)<36e5))return;gpRun=true;gpSet({tried:Date.now()});
+  try{const d=await gpCall({accion:'traer',...(g.conectado&&g.at?{desde:plusDays(isoDay(new Date(g.at)),-30)}:{})});if(session()?.uid!==uid)return;
+   if(d.conectado&&formOpen()){gpSet({tried:0});return}
+   const n=d.conectado?gpMerge(d.pesos||[]):0;gpSet({listo:!!d.listo,conectado:!!d.conectado,...(d.conectado?{at:Date.now()}:{at:0})});
+   gpPaint(d.code==='reconectar'?'Google pide que conectes otra vez':'');if(now)toast(d.conectado?n?`${n} ${n===1?'peso nuevo':'pesos nuevos'} de Google`:'Tu peso está al día':'Conecta Google otra vez')}
+  catch(e){if(now)toast(e.status?'Google no respondió. Prueba más tarde':'Sin conexión')}finally{gpRun=false}}
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-gp]');if(!b||b.disabled)return;const a=b.dataset.gp;
+  if(a==='quitar'&&!confirm('¿Desconectar Google Health? Los pesos que ya entraron se quedan.'))return;b.disabled=true;
+  try{if(a==='conectar'){location.href=(await gpCall({accion:'conectar'})).url;return}
+   if(a==='quitar'){await gpCall({accion:'quitar'});gpSet({conectado:false,at:0});toast('Google Health desconectado')}else await googlePeso(true);gpPaint()}
+  catch(e){toast(e.status?'No se pudo. Prueba más tarde':'Sin conexión');gpPaint()}});
+ /* Regreso de Google: el código se usa una vez y sale de la dirección. Si hay que entrar primero, espera a que entres. */
+ async function gpBack(){const q=new URLSearchParams(location.search),estado=q.get('state');if(!estado||!session()||session().expired)return;history.replaceState(history.state,'',location.pathname);
+  show('salud');switchHealthTab('resumen');openPane('peso');if(!q.get('code')){toast('No se conectó Google Health');return}
+  try{await gpCall({accion:'terminar',codigo:q.get('code'),estado});gpSet({listo:true,conectado:true,at:0});await sync();await googlePeso(true);gpPaint()}
+  catch(e){toast(e.code==='sin_permiso'?'Falta marcar el permiso del peso en Google':'No se pudo conectar Google. Prueba otra vez')}}
+
  const formOpen=()=>!$('modal').hidden||$('v7Dialog').open;
  async function run(){const s=session();if(!s||s.expired)return;
   const remote=new Map((await fetchAll()).map(r=>[r.tipo+'/'+r.id,r]));
@@ -3073,7 +3102,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
   skipped=0;for(let i=0;i<rows.length;i+=200)await send(rows.slice(i,i+200),ok=>{for(const r of ok)if(r.print)next[r.key]=r.print;else delete next[r.key];note()});
   if(session()?.uid===s.uid)write(CLOUD,{...session(),last:Date.now()})}
  async function sync(){clearTimeout(timer);const s=session();if(!s||s.expired)return;if(busy){again=true;return}busy=true;
-  try{await (navigator.locks?navigator.locks.request('soma-nube',run):run());problem=skipped?`${skipped} ${skipped===1?'registro no se pudo':'registros no se pudieron'} subir`:'';files()}
+  try{await (navigator.locks?navigator.locks.request('soma-nube',run):run());problem=skipped?`${skipped} ${skipped===1?'registro no se pudo':'registros no se pudieron'} subir`:'';files();googlePeso()}
   catch(e){if(e.login)lock();problem=e.login?'Vuelve a entrar':e.status?'Vive no respondió; se reintentará sola':'Sin conexión; se enviará sola'}
   finally{busy=false;if(again){again=false;later(300)}}}
  function later(ms){clearTimeout(timer);timer=setTimeout(sync,ms)}
@@ -3096,7 +3125,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
  function gateReady(){const mail=session()?.email||read('sb-sghlpmhiihmnaulibcja-auth-token')?.user?.email||'';if(mail&&!gate.elements.email.value)gate.elements.email.value=mail}
  /* Sale de verdad: quita del dispositivo lo que ya está en la cuenta. Un archivo que no ha subido no se borra: vuelve a verse al entrar. */
  async function clearDevice(){const used=usedFiles();if(inCloud&&inCloudOf===(session()?.uid||read(CLOUD_BASE)?.uid))for(const id of used)if(inCloud.has(id))await fileDo('readwrite',o=>o.delete(id)).catch(()=>{});try{localStorage.setItem(FILE_TRASH,JSON.stringify(JSON.parse(localStorage.getItem(FILE_TRASH)||'[]').filter(id=>!used.has(id))))}catch{}
-  for(const k of ['vive-bienestar-v2','vive-bienestar-v1',V7_STORAGE,'soma-nacimiento',CLOUD_BASE,BEFORE,CLOUD])localStorage.removeItem(k)}
+  for(const k of ['vive-bienestar-v2','vive-bienestar-v1',V7_STORAGE,'soma-nacimiento',CLOUD_BASE,BEFORE,CLOUD,GPESO])localStorage.removeItem(k)}
  gate.addEventListener('submit',e=>{e.preventDefault();enter(gate.elements.email.value.trim(),gate.elements.password.value)});
  async function enter(email,password){const btn=gate.querySelector('[type=submit]'),say=gate.querySelector('.cloud-error');if(btn.disabled)return;
   const back=t=>{btn.disabled=false;btn.textContent='Entrar';say.textContent=t};
@@ -3116,7 +3145,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
  /* Entrar o salir en otra ventana vale también para esta. */
  addEventListener('storage',e=>{if((e.key===CLOUD||e.key===null)&&(!session()||document.documentElement.classList.contains('locked')&&!session().expired))location.reload()});
  gateReady();
- paintNote();if(session())later(400)})();
+ paintNote();gpPaint();gpBack();if(session())later(400)})();
 </script>
 </body>
 </html>

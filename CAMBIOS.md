@@ -7,6 +7,9 @@
 - Cerrar sesión quita tus registros del dispositivo; siguen en la cuenta.
 - Ya no trae datos de ejemplo. Los que nadie tocó se retiran; lo editado se queda, igual que las plantillas de metas.
 
+**Mi peso**
+- Se puede traer de Google Health: un peso por día, y lo que anotas a mano manda.
+
 **Citas**
 - La repetición puede ser la que quieras: cada 2 meses, cada 10 días, cada 2 años.
 - El gasto previsto se escribe al agendar.
