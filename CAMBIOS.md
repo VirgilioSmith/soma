@@ -1,5 +1,11 @@
 # Cambios
 
+## 2027-01-02
+
+- Campo «Doctor» en citas y chequeos, y lista «Mis doctores» en el perfil.
+- La ansiedad y el estrés se anotan en «Bienestar emocional».
+- Calendario por URL (TickTick, Google, iPhone), desde Mi perfil.
+
 ## Después de 1.1 · diciembre de 2026
 
 **Entrada con tu cuenta**
