@@ -3048,7 +3048,7 @@ function leaveFicha(){if(history.state?.ficha)history.back();else fichaToResumen
    if(v){if(i<0)list.push(v);else list[i]=v}else if(i>=0)list.splice(i,1);box[t]=list}
   localStorage.setItem('vive-bienestar-v2',JSON.stringify(next));localStorage.setItem(V7_STORAGE,JSON.stringify(nextGive));
   if(born)localStorage.setItem('soma-nacimiento',born);else if(born==='')localStorage.removeItem('soma-nacimiento');
-  reloadData()}
+  reloadData();feedSoon()}
 
  async function call(path,{method='GET',body,token,prefer}={}){const stop=new AbortController(),t=setTimeout(()=>stop.abort(),15000);
   try{const r=await fetch(API+path,{method,signal:stop.signal,cache:'no-store',headers:{apikey:KEY,...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{}),...(prefer?{Prefer:prefer}:{})},body:body&&JSON.stringify(body)});
