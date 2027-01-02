@@ -4,7 +4,7 @@
 
 - Campo «Doctor» en citas y chequeos, y lista «Mis doctores» en el perfil.
 - La ansiedad y el estrés se anotan en «Bienestar emocional».
-- Calendario por URL (TickTick, Google, iPhone), desde Mi perfil.
+- Calendario conectado (iPhone, TickTick, Google): se conecta una vez y cada actividad pasa sola, con su aviso.
 
 ## Después de 1.1 · diciembre de 2026
 
